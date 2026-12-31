@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="System Font Switcher"
-        Width="980" Height="660" MinWidth="860" MinHeight="580"
+        Width="990" Height="720" MinWidth="880" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="CanResizeWithGrip">
@@ -162,16 +162,18 @@
                                 <Grid Margin="0,0,0,8">
                                     <TextBlock x:Name="TxtPresetPreviewTitle" Text="Live DirectWrite Preview" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="BtnPresetBold" Content="Bold" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,8,0" Click="PreviewBold_Click"/>
                                         <Button Content="10pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="PreviewSize_Click" Tag="13.3"/>
                                         <Button Content="11pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="PreviewSize_Click" Tag="14.7"/>
                                         <Button Content="13pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Click="PreviewSize_Click" Tag="17.3"/>
                                     </StackPanel>
                                 </Grid>
-                                <TextBox x:Name="TxtLivePreview" TextWrapping="Wrap" AcceptsReturn="True" Height="82"
+                                <TextBox x:Name="TxtLivePreview" TextWrapping="Wrap" AcceptsReturn="True" Height="134"
+                                         VerticalScrollBarVisibility="Auto"
                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
                                          BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="10,8"
                                          FontSize="14.7"
-                                         Text="Windows 11 — 시스템 설정 — Cài đặt hệ thống 2026&#x0a;Tiếng Việt đầy đủ dấu: Tự động hóa, thiết kế (ắ, ệ, ộ, ử, ỹ) · 한국어 수정된 날짜 | 유형 | 크기&#x0a;C:\Apps\Demo\Demo.sln | 0123456789 | Il1 O0"/>
+                                         Text="H 한 · Aa 가나다 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v2.1\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị chữ rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ Ờ Ớ).&#x0a;한국어 UI: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽, 뚫, 닭)&#x0a;Mixed: Windows 11 Dark Mode 설정 — Tối ưu hóa giao diện 시스템 폰트 (100% Scale · 96 DPI · ClearType 1800) để đọc tài liệu và lập trình nhiều giờ không mỏi mắt."/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -221,15 +223,17 @@
                                     <TextBlock x:Name="TxtCustomPreviewHeader" Text="Live Mix Preview (Type anything to test alignment)"
                                                Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="BtnCustomBold" Content="Bold" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,8,0" Click="CustomPreviewBold_Click"/>
                                         <Button Content="10pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="CustomPreviewSize_Click" Tag="13.3"/>
                                         <Button Content="11pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="CustomPreviewSize_Click" Tag="14.7"/>
                                         <Button Content="13pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Click="CustomPreviewSize_Click" Tag="17.3"/>
                                     </StackPanel>
                                 </Grid>
                                 <TextBox x:Name="TxtCustomPreview" Grid.Row="1" TextWrapping="Wrap" AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
-                                         BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="12,10" FontSize="15"
-                                         Text="H 한 · The quick brown fox jumps over the lazy dog — 0123456789 | Il1 O0&#x0a;Tiếng Việt: Tự động hóa hệ thống công nghiệp, tối ưu hiển thị (ắ, ệ, ộ, ử, ỹ, Ể, Ứ, Ự)&#x0a;한국어: 한국어 글꼴 — 화면 표시 보고서 2026-12-31 오후 4:30"/>
+                                         BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="12,10" FontSize="14.7"
+                                         Text="H 한 · Aa 가나다 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v2.1\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị chữ rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ Ờ Ớ).&#x0a;한국어 UI: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽, 뚫, 닭)&#x0a;Mixed: Windows 11 Dark Mode 설정 — Tối ưu hóa giao diện 시스템 폰트 (100% Scale · 96 DPI · ClearType 1800) để đọc tài liệu và lập trình nhiều giờ không mỏi mắt."/>
                             </Grid>
                         </Border>
                     </Grid>

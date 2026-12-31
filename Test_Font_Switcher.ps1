@@ -234,17 +234,17 @@ if ($pyText) {
 }
 Assert-Test 14 "Build_Merged_Fonts.py hop le & loi can bang" $pyOk ("SyntaxAndUniversalOpticalEngine=$pyOk")
 
-# TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI trong README/docs
+# TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI / thong tin ca nhan trong README/GUI/docs
 $docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png")
 $docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 $aiLeak = @()
-foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md")) {
+foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md","Font_Preview.html","gui\MainWindow.xaml")) {
     $p = Join-Path $root $df
-    if ((Test-Path -LiteralPath $p) -and ((Get-Content -LiteralPath $p -Raw -Encoding UTF8) -match '(?i)claude|anthropic')) {
+    if ((Test-Path -LiteralPath $p) -and ((Get-Content -LiteralPath $p -Raw -Encoding UTF8) -match '(?i)claude|anthropic|\d\d_Projects')) {
         $aiLeak += $df
     }
 }
-Assert-Test 15 "Du tai lieu/anh & sach dau an AI" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
+Assert-Test 15 "Du tai lieu/anh & sach dau an AI/ca nhan" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
 
 # TC16: Kiem tra catalog.json hop le & toan bo 12 Latin + 8 Korean + 7 presets deu ton tai
 $catOk = $false; $catDetail = "catalog.json missing"

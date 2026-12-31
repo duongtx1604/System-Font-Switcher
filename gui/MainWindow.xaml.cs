@@ -224,10 +224,24 @@ namespace SystemFontSwitcher
                 TxtLivePreview.FontSize = sz;
         }
 
+        private void PreviewBold_Click(object sender, RoutedEventArgs e)
+        {
+            bool isBold = TxtLivePreview.FontWeight == FontWeights.Bold;
+            TxtLivePreview.FontWeight = isBold ? FontWeights.Normal : FontWeights.Bold;
+            if (BtnPresetBold != null) BtnPresetBold.Content = isBold ? "Bold" : "Regular";
+        }
+
         private void CustomPreviewSize_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && double.TryParse(btn.Tag?.ToString(), out double sz))
                 TxtCustomPreview.FontSize = sz;
+        }
+
+        private void CustomPreviewBold_Click(object sender, RoutedEventArgs e)
+        {
+            bool isBold = TxtCustomPreview.FontWeight == FontWeights.Bold;
+            TxtCustomPreview.FontWeight = isBold ? FontWeights.Normal : FontWeights.Bold;
+            if (BtnCustomBold != null) BtnCustomBold.Content = isBold ? "Bold" : "Regular";
         }
 
         private async void BtnBuildPreview_Click(object sender, RoutedEventArgs e)
