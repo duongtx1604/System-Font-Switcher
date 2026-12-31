@@ -45,6 +45,11 @@ namespace SystemFontSwitcher
                 {
                     CmbKoreanPack.ItemsSource = _catalog.scriptPacks["ko"];
                     CmbKoreanPack.SelectedIndex = _catalog.scriptPacks["ko"].Count > 1 ? 1 : 0;
+                    int latCount = _catalog.latinFonts.Count;
+                    int koCount = _catalog.scriptPacks["ko"].Count(x => x.id != "None");
+                    int totalMixes = latCount * (koCount + 1);
+                    if (TxtCustomSubtitle != null)
+                        TxtCustomSubtitle.Text = $"{latCount} Latin/VN × {koCount} Korean (+ Latin-Only) = {totalMixes} mixes — auto-matched in optical height, stroke weight, baseline & rhythm.";
                 }
 
                 RefreshSystemStatus();
@@ -202,11 +207,14 @@ namespace SystemFontSwitcher
 
             bool built = _engine.IsComboBuilt(comboId);
             string koLabel = (ko == null || ko.id == "None") ? "Latin Only" : ko.name;
-            TxtCustomPreviewHeader.Text = $"Live Preview — {latin.name} + {koLabel}";
+            string previewKind = built ? "Exact Optical Merged Font" : "Source Preview (click Build & Preview for exact match)";
+            TxtCustomPreviewHeader.Text = $"{latin.name} + {koLabel}  ·  {previewKind}";
             TxtCustomPreview.FontFamily = LoadPreviewFontFamily(comboId, latin, ko);
             TxtCustomStatus.Text = built
-                ? $"Status: Pre-built & cached ({comboId}) — applies immediately"
-                : $"Status: New mix ({comboId}) — will auto-merge with stem balancing on Apply";
+                ? $"Ready (pre-built: {comboId}) — balanced height, stem & baseline"
+                : $"On-demand mix ({comboId}) — auto-balances stem & height when built";
+            if (BtnBuildPreview != null)
+                BtnBuildPreview.Visibility = built ? Visibility.Collapsed : Visibility.Visible;
             UpdateApplyButtonLabel();
         }
 
@@ -214,6 +222,32 @@ namespace SystemFontSwitcher
         {
             if (sender is Button btn && double.TryParse(btn.Tag?.ToString(), out double sz))
                 TxtLivePreview.FontSize = sz;
+        }
+
+        private void CustomPreviewSize_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && double.TryParse(btn.Tag?.ToString(), out double sz))
+                TxtCustomPreview.FontSize = sz;
+        }
+
+        private async void BtnBuildPreview_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isBusy) return;
+            var (latin, ko, comboId) = GetCurrentCustomSelection();
+            if (latin == null) return;
+            string koId = ko?.id ?? "None";
+            string label = koId == "None" ? $"{latin.name} (Latin Only)" : $"{latin.name} + {ko.name}";
+
+            SetBusy(true, $"Building optically balanced preview for {label}...");
+            var buildRes = await _engine.BuildCustomComboAsync(latin.id, koId, comboId);
+            if (!buildRes.Success)
+            {
+                SetBusy(false, "Build failed");
+                MessageBox.Show($"Could not build {label}:\n\n{buildRes.Error}\n{buildRes.Output}", "Build Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            UpdateCustomPreview();
+            SetBusy(false, $"Built & previewing exact merged font: {label}");
         }
 
         private void TuningSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -239,6 +273,7 @@ namespace SystemFontSwitcher
             BtnApply.IsEnabled = !busy;
             BtnRestore.IsEnabled = !busy;
             if (BtnRunTests != null) BtnRunTests.IsEnabled = !busy;
+            if (BtnBuildPreview != null) BtnBuildPreview.IsEnabled = !busy;
             TxtFooterStatus.Text = status;
         }
 

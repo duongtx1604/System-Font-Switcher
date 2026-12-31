@@ -26,7 +26,7 @@
                         </Border>
                         <TextBlock Text="System Font Switcher" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
                         <Border Background="{DynamicResource BgSurface}" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="v2.0" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                            <TextBlock Text="v2.1" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
                         </Border>
                     </StackPanel>
 
@@ -186,7 +186,7 @@
 
                         <StackPanel Grid.Row="0" Margin="0,0,0,14">
                             <TextBlock Text="Custom Mix &amp; Match" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
-                            <TextBlock Text="Choose your Base Latin/Vietnamese font independently, then optionally attach a Korean script pack (more languages extensible via catalog.json)."
+                            <TextBlock x:Name="TxtCustomSubtitle" Text="Pick any Base Latin/Vietnamese font + any Korean Hangul pack — auto-matched in height, stem thickness, baseline, and rhythm."
                                        Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
 
@@ -202,8 +202,9 @@
                                 <Grid>
                                     <TextBlock x:Name="TxtCustomStatus" Text="Combination status: Ready (pre-built)"
                                                Foreground="{DynamicResource SuccessBrush}" FontSize="12.5" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Future scripts (Japanese, Chinese, Thai) plug directly into catalog.json"
-                                               Foreground="{DynamicResource TextMuted}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <Button x:Name="BtnBuildPreview" Content="Build &amp; Preview Exact Mix" Style="{StaticResource SecondaryButton}"
+                                            Padding="12,5" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            Click="BtnBuildPreview_Click"/>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -216,12 +217,19 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock x:Name="TxtCustomPreviewHeader" Grid.Row="0" Text="Live Mix Preview (Type anything to test alignment)"
-                                           Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,8"/>
+                                <Grid Grid.Row="0" Margin="0,0,0,8">
+                                    <TextBlock x:Name="TxtCustomPreviewHeader" Text="Live Mix Preview (Type anything to test alignment)"
+                                               Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="10pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="CustomPreviewSize_Click" Tag="13.3"/>
+                                        <Button Content="11pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="CustomPreviewSize_Click" Tag="14.7"/>
+                                        <Button Content="13pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Click="CustomPreviewSize_Click" Tag="17.3"/>
+                                    </StackPanel>
+                                </Grid>
                                 <TextBox x:Name="TxtCustomPreview" Grid.Row="1" TextWrapping="Wrap" AcceptsReturn="True"
                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
                                          BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="12,10" FontSize="15"
-                                         Text="The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Tiếng Việt: Tự động hóa hệ thống công nghiệp, tối ưu hiển thị (ắ, ệ, ộ, ử, ỹ, Ể, Ứ, Ự)&#x0a;한국어: 한국어 글꼴 — 화면 표시 보고서 2026-12-31 오후 4:30"/>
+                                         Text="H 한 · The quick brown fox jumps over the lazy dog — 0123456789 | Il1 O0&#x0a;Tiếng Việt: Tự động hóa hệ thống công nghiệp, tối ưu hiển thị (ắ, ệ, ộ, ử, ỹ, Ể, Ứ, Ự)&#x0a;한국어: 한국어 글꼴 — 화면 표시 보고서 2026-12-31 오후 4:30"/>
                             </Grid>
                         </Border>
                     </Grid>

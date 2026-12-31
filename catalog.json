@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.0",
+  "schemaVersion": "2.1",
   "scriptProfiles": {
     "ko": {
       "name": "Korean (Hangul)",
@@ -7,6 +7,7 @@
       "heightRatio": 1.30,
       "stemFactor": 0.90,
       "heightGlyph": "한",
+      "centerGlyphs": ["한", "한", "가", "글"],
       "stemGlyph": "ㅣ",
       "codePageBit": 19,
       "unicodeRanges": [
@@ -63,7 +64,7 @@
       "id": "Inter",
       "name": "Inter",
       "folder": "Inter",
-      "style": "Clean modern UI (Figma / Linear style)",
+      "style": "Neo-grotesque UI (Figma / Linear style)",
       "vietnamese": true,
       "previewFile": "Inter-Medium.ttf"
     },
@@ -79,7 +80,7 @@
       "id": "Lexend",
       "name": "Lexend",
       "folder": "Lexend",
-      "style": "Wide airy spacing for effortless reading",
+      "style": "Wide airy spacing for low-fatigue 1080p reading",
       "vietnamese": true,
       "previewFile": "Lexend-Medium.ttf"
     },
@@ -87,7 +88,7 @@
       "id": "BeVietnamPro",
       "name": "Be Vietnam Pro",
       "folder": "BeVietnamPro",
-      "style": "Purpose-built Vietnamese diacritic clarity",
+      "style": "Purpose-built Vietnamese geometric diacritics",
       "vietnamese": true,
       "previewFile": "BeVietnamPro-Medium.ttf"
     },
@@ -99,6 +100,62 @@
       "vietnamese": true,
       "builtInScripts": ["ko"],
       "previewFile": "PretendardGOV-Medium.ttf"
+    },
+    {
+      "id": "IBMPlexSans",
+      "name": "IBM Plex Sans",
+      "folder": "IBMPlexSans",
+      "style": "Technical corporate humanist — sharp engineering clarity",
+      "vietnamese": true,
+      "previewFile": "IBMPlexSans-Medium.ttf"
+    },
+    {
+      "id": "Roboto",
+      "name": "Roboto",
+      "folder": "Roboto",
+      "style": "Neutral Material UI classic — crisp & compact",
+      "vietnamese": true,
+      "previewFile": "Roboto-Medium.ttf"
+    },
+    {
+      "id": "NotoSans",
+      "name": "Noto Sans",
+      "folder": "NotoSans",
+      "style": "Universal Google humanist with wide open counters",
+      "vietnamese": true,
+      "previewFile": "NotoSans-Medium.ttf"
+    },
+    {
+      "id": "Manrope",
+      "name": "Manrope",
+      "folder": "Manrope",
+      "style": "Refined semi-geometric modern sans (clean light feel)",
+      "vietnamese": true,
+      "previewFile": "Manrope-Medium.ttf"
+    },
+    {
+      "id": "NunitoSans",
+      "name": "Nunito Sans",
+      "folder": "NunitoSans",
+      "style": "Warm soft-humanist UI with balanced proportions",
+      "vietnamese": true,
+      "previewFile": "NunitoSans-Medium.ttf"
+    },
+    {
+      "id": "OpenSans",
+      "name": "Open Sans",
+      "folder": "OpenSans",
+      "style": "Classic high-legibility humanist for long work sessions",
+      "vietnamese": true,
+      "previewFile": "OpenSans-Medium.ttf"
+    },
+    {
+      "id": "SourceSans3",
+      "name": "Source Sans 3",
+      "folder": "SourceSans3",
+      "style": "Adobe clean technical humanist (compact UI density)",
+      "vietnamese": true,
+      "previewFile": "SourceSans3-Medium.ttf"
     }
   ],
   "scriptPacks": {
@@ -128,8 +185,43 @@
         "id": "PretendardGOV",
         "name": "Pretendard GOV",
         "folder": "PretendardGOV",
-        "style": "Clean Source Han Sans UI Hangul",
+        "style": "Korean government UI standard Hangul (Source Han Sans base)",
         "previewFile": "PretendardGOV-Medium.ttf"
+      },
+      {
+        "id": "IBMPlexSansKR",
+        "name": "IBM Plex Sans KR",
+        "folder": "IBMPlexSansKR",
+        "style": "Technical corporate Korean — structured & balanced strokes",
+        "previewFile": "IBMPlexSansKR-Medium.ttf"
+      },
+      {
+        "id": "SpoqaHanSansNeo",
+        "name": "Spoqa Han Sans Neo",
+        "folder": "SpoqaHanSansNeo",
+        "style": "Clean neo-grotesque Korean crafted for UI & dashboards",
+        "previewFile": "SpoqaHanSansNeo-Medium.ttf"
+      },
+      {
+        "id": "LINESeedKR",
+        "name": "LINE Seed KR",
+        "folder": "LINESeedKR",
+        "style": "LINE's modern geometric-rounded Hangul with friendly legibility",
+        "previewFile": "LINESeedKR-Regular.ttf"
+      },
+      {
+        "id": "NanumSquareNeo",
+        "name": "NanumSquare Neo",
+        "folder": "NanumSquareNeo",
+        "style": "Naver's crisp square-geometric Hangul (sharp editorial edges)",
+        "previewFile": "NanumSquareNeo-Regular.ttf"
+      },
+      {
+        "id": "NotoSansKR",
+        "name": "Noto Sans KR",
+        "folder": "NotoSansKR",
+        "style": "Google & Adobe's universal balanced Korean standard",
+        "previewFile": "NotoSansKR-Medium.ttf"
       }
     ]
   },

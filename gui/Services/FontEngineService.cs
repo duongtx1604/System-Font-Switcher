@@ -86,13 +86,13 @@ namespace SystemFontSwitcher.Services
 
         public bool HasBackupState() => File.Exists(StateFilePath);
 
-        public string FindPythonCommand()
+        public (string exe, string prefixArgs) FindPythonRunner()
         {
             foreach (var cmd in new[] { "python", "py" })
             {
                 try
                 {
-                    var psi = new ProcessStartInfo(cmd, "--version")
+                    var psi = new ProcessStartInfo(cmd, "-c \"import fontTools\"")
                     {
                         UseShellExecute = false,
                         RedirectStandardOutput = true,
@@ -100,32 +100,47 @@ namespace SystemFontSwitcher.Services
                         CreateNoWindow = true
                     };
                     using var p = Process.Start(psi);
-                    p.WaitForExit(3000);
-                    if (p.ExitCode == 0) return cmd;
+                    p.WaitForExit(4000);
+                    if (p.ExitCode == 0) return (cmd, "");
                 }
                 catch { }
             }
-            return null;
+            // Fallback to uv (zero-install fontTools runner)
+            try
+            {
+                var psi = new ProcessStartInfo("uv", "--version")
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                };
+                using var p = Process.Start(psi);
+                p.WaitForExit(3000);
+                if (p.ExitCode == 0) return ("uv", "run --with fonttools python ");
+            }
+            catch { }
+            return (null, null);
         }
 
         public async Task<EngineResult> BuildCustomComboAsync(string latinId, string koreanId, string comboId)
         {
-            string py = FindPythonCommand();
-            if (string.IsNullOrEmpty(py))
+            var (exe, prefix) = FindPythonRunner();
+            if (string.IsNullOrEmpty(exe))
             {
                 return new EngineResult
                 {
                     Success = false,
                     ExitCode = -1,
-                    Error = "Python + fontTools is required to build a brand-new custom combination.\nInstall with: pip install fonttools"
+                    Error = "Python + fontTools (or uv) is required to build a brand-new custom combination.\nInstall with: pip install fonttools"
                 };
             }
 
-            var args = new StringBuilder($"\"{MergerScriptPath}\" --latin \"{latinId}\" --out-name \"{comboId}\"");
+            var args = new StringBuilder($"{prefix}\"{MergerScriptPath}\" --latin \"{latinId}\" --out-name \"{comboId}\"");
             if (!string.IsNullOrEmpty(koreanId) && koreanId != "None")
                 args.Append($" --script \"ko:{koreanId}\"");
 
-            return await RunProcessCaptureAsync(py, args.ToString(), RootDir);
+            return await RunProcessCaptureAsync(exe, args.ToString(), RootDir);
         }
 
         public async Task<EngineResult> ApplyComboAsync(string comboId, string label, DisplayTuningOptions tuning)

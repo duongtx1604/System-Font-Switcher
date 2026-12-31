@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Bo 18 Test Case tu dong kiem tra toan dien System_Font_Switcher v2.0 (chong mat tinh nang khi update & dam bao 0% loi app).
+    Bo 20 Test Case tu dong kiem tra toan dien System_Font_Switcher v2.1 (chong mat tinh nang khi update, dam bao 0% loi app & can bang GDI cho moi Custom Mix).
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -10,7 +10,9 @@ Add-Type -AssemblyName System.Drawing
 $root     = $PSScriptRoot
 $ps1Path  = Join-Path $root "Switch_System_Font.ps1"
 $batPath  = Join-Path $root "Switch_System_Font.bat"
+$catPath  = Join-Path $root "catalog.json"
 $srcText  = Get-Content -LiteralPath $ps1Path -Raw -Encoding UTF8
+$catalog  = if (Test-Path -LiteralPath $catPath) { Get-Content -LiteralPath $catPath -Raw -Encoding UTF8 | ConvertFrom-Json } else { $null }
 
 $script:pass = 0; $script:fail = 0
 function Assert-Test($id, $name, $cond, $detail) {
@@ -24,7 +26,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 18 CASE - SYSTEM FONT SWITCHER v2.0 (REGRESSION & MODULAR)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 20 CASE - SYSTEM FONT SWITCHER v2.1 (MODULAR & UNIVERSAL MIX)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -58,38 +60,37 @@ $badNames = foreach ($c in $combos) {
 }
 Assert-Test 3 "Doi ten font luc cai dat" (-not $badNames) $(if ($badNames) { $badNames -join '; ' } else { "SFSwitch -> Segoe UI" })
 
-# TC04: Mathematical GlyphTypeface check for 100% Vietnamese compound diacritics in all Latin fonts
+# TC04: Mathematical GlyphTypeface check for 100% Vietnamese compound diacritics in ALL Latin fonts in catalog.json
 $vnChars = @([int][char]0x1EAF, [int][char]0x1EC7, [int][char]0x1ED9, [int][char]0x1EED, [int][char]0x1EF9, [int][char]0x0111, [int][char]0x0110, [int][char]0x1EC2, [int][char]0x1EE8, [int][char]0x1EF0) # ắ ệ ộ ử ỹ đ Đ Ể Ứ Ự
-$latinFonts = @(
-    "$root\fonts\Inter\Inter-Medium.ttf",
-    "$root\fonts\PlusJakartaSans\PlusJakartaSans-Medium.ttf",
-    "$root\fonts\Lexend\Lexend-Medium.ttf",
-    "$root\fonts\BeVietnamPro\BeVietnamPro-Medium.ttf",
-    "$root\fonts\PretendardGOV\PretendardGOV-Medium.ttf"
-)
+$latinFonts = if ($catalog) {
+    $catalog.latinFonts | ForEach-Object { Join-Path "$root\fonts\$($_.folder)" $_.previewFile }
+} else { @() }
 $vnFail = @()
 foreach ($lf in $latinFonts) {
+    if (-not (Test-Path -LiteralPath $lf)) { $vnFail += "MISSING $(Split-Path -Leaf $lf)"; continue }
     $gt = New-Object System.Windows.Media.GlyphTypeface (New-Object System.Uri($lf))
     $miss = $vnChars | Where-Object { -not $gt.CharacterToGlyphMap.ContainsKey($_) }
     if ($miss.Count -gt 0) { $vnFail += "$(Split-Path -Leaf $lf) (missing $($miss.Count))" }
 }
-Assert-Test 4 "Du 100% dau tieng Viet phuc tap (5 font)" ($vnFail.Count -eq 0) ($(if($vnFail.Count -eq 0){"All 5 Latin fonts cover 100% VN diacritics"}else{$vnFail -join '; '}))
+Assert-Test 4 "Du 100% dau tieng Viet phuc tap ($($latinFonts.Count) font)" ($latinFonts.Count -ge 10 -and $vnFail.Count -eq 0) ($(if($vnFail.Count -eq 0){"All $($latinFonts.Count) Latin fonts cover 100% VN diacritics"}else{$vnFail -join '; '}))
 
-# TC05: Mathematical GlyphTypeface check for Korean Hangul in all Korean fonts
+# TC05: Mathematical GlyphTypeface check for Korean Hangul in ALL Korean packs in catalog.json + Malgun Gothic
 $krChars = @([int][char]0xAC00, [int][char]0xD55C, [int][char]0xAE00, [int][char]0xC678, [int][char]0xAD00, [int][char]0xAC80, [int][char]0xC0AC, [int][char]0xD7A3) # 가 한 글 외 관 검 사 힣
-$krFonts = @(
-    "$root\fonts\SUIT\SUIT-Medium.ttf",
-    "$root\fonts\WantedSans\WantedSans-Medium.ttf",
-    "$root\fonts\PretendardGOV\PretendardGOV-Medium.ttf",
-    "$env:WINDIR\Fonts\malgun.ttf"
-)
+$krFonts = @()
+if ($catalog -and $catalog.scriptPacks.ko) {
+    foreach ($kp in $catalog.scriptPacks.ko) {
+        if ($kp.folder -and $kp.previewFile) { $krFonts += (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile) }
+    }
+}
+$krFonts += "$env:WINDIR\Fonts\malgun.ttf"
 $krFail = @()
 foreach ($kf in $krFonts) {
+    if (-not (Test-Path -LiteralPath $kf)) { $krFail += "MISSING $(Split-Path -Leaf $kf)"; continue }
     $gt = New-Object System.Windows.Media.GlyphTypeface (New-Object System.Uri($kf))
     $miss = $krChars | Where-Object { -not $gt.CharacterToGlyphMap.ContainsKey($_) }
     if ($miss.Count -gt 0) { $krFail += "$(Split-Path -Leaf $kf) (missing $($miss.Count))" }
 }
-Assert-Test 5 "Du 100% chu Han Hangul (4 font Han)" ($krFail.Count -eq 0) ($(if($krFail.Count -eq 0){"All 4 Korean fonts cover Hangul 100%"}else{$krFail -join '; '}))
+Assert-Test 5 "Du 100% chu Han Hangul ($($krFonts.Count) font Han)" ($krFonts.Count -ge 8 -and $krFail.Count -eq 0) ($(if($krFail.Count -eq 0){"All $($krFonts.Count) Korean fonts cover Hangul 100%"}else{$krFail -join '; '}))
 
 # TC06: Protected Windows Icon/Emoji fonts NEVER modified by script & intact in HKLM
 $touchesProtected = $srcText -match 'Segoe Fluent Icons|Segoe MDL2 Assets|Segoe UI Emoji|Segoe UI Historic'
@@ -114,9 +115,9 @@ $need = "Switch_System_Font.bat","Font_Preview.html","HUONG_DAN.txt","BetterClea
 $lost = $need | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 Assert-Test 10 "Du phan mem di kem" (-not $lost) ("Missing=$(@($lost).Count)")
 
-# TC11-13: ve dong tron 'H' + chu Han bang GDI that roi do pixel (khong do rieng tung file)
+# TC11-13: ve dong tron 'H' + chu Han bang GDI that roi do pixel (dung ten tam rieng de tranh Uniscribe cache)
 if (-not ("MixedLine" -as [type])) { Add-Type -ReferencedAssemblies System.Drawing @"
-using System; using System.Drawing; using System.Runtime.InteropServices;
+using System; using System.Drawing; using System.Runtime.InteropServices; using System.Text;
 public static class MixedLine {
     [DllImport("gdi32.dll", CharSet=CharSet.Unicode)] static extern IntPtr CreateFontW(int h,int w,int e,int o,int wt,uint i,uint u,uint s,uint cs,uint op,uint cp,uint q,uint pf,string f);
     [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr d, IntPtr o);
@@ -127,6 +128,38 @@ public static class MixedLine {
     [DllImport("gdi32.dll", CharSet=CharSet.Unicode)] static extern bool GetTextExtentPoint32W(IntPtr d, string s, int n, out Size z);
     [DllImport("gdi32.dll", CharSet=CharSet.Unicode)] public static extern int AddFontResourceExW(string f, uint fl, IntPtr r);
     [DllImport("gdi32.dll", CharSet=CharSet.Unicode)] public static extern bool RemoveFontResourceExW(string f, uint fl, IntPtr r);
+
+    static uint R32(byte[] b, int o) { return ((uint)b[o]<<24)|((uint)b[o+1]<<16)|((uint)b[o+2]<<8)|b[o+3]; }
+    static void W32(byte[] b, int o, uint v) { b[o]=(byte)(v>>24); b[o+1]=(byte)(v>>16); b[o+2]=(byte)(v>>8); b[o+3]=(byte)v; }
+    static uint Sum(byte[] b, int o, int n) { uint s=0; for(int i=0;i<n;i+=4){ uint v=0; for(int j=0;j<4&&o+i+j<b.Length;j++) v|=(uint)b[o+i+j]<<(24-8*j); s+=v; } return s; }
+
+    public static byte[] RenameExact8(byte[] data, string new8) {
+        byte[] b = (byte[])data.Clone();
+        byte[] fromU = Encoding.BigEndianUnicode.GetBytes("SFSwitch");
+        byte[] toU   = Encoding.BigEndianUnicode.GetBytes(new8);
+        int numTables = (b[4] << 8) | b[5];
+        int headOff = -1;
+        for (int t = 0; t < numTables; t++) {
+            int p = 12 + t * 16;
+            string tag = Encoding.ASCII.GetString(b, p, 4);
+            int off = (int)R32(b, p + 8), len = (int)R32(b, p + 12);
+            if (tag == "head") headOff = off;
+            if (tag == "name") {
+                for (int i = off; i <= off + len - fromU.Length; i++) {
+                    bool ok = true;
+                    for (int j = 0; j < fromU.Length; j++) if (b[i+j] != fromU[j]) { ok = false; break; }
+                    if (ok) { Array.Copy(toU, 0, b, i, toU.Length); i += fromU.Length - 1; }
+                }
+                W32(b, p + 4, Sum(b, off, len));
+            }
+        }
+        if (headOff >= 0) {
+            W32(b, headOff + 8, 0);
+            W32(b, headOff + 8, 0xB1B0AFBAu - Sum(b, 0, b.Length));
+        }
+        return b;
+    }
+
     // Tra ve: chieu cao H, chieu cao chu Han, lech tam doc (px)
     public static double[] Measure(string face, int px, int weight) {
         using (var b = new Bitmap(px * 6, px * 3)) using (var g = Graphics.FromImage(b)) {
@@ -150,23 +183,26 @@ public static class MixedLine {
 function Test-MixedLine($face, $weight) {
     $big = [MixedLine]::Measure($face, 96, $weight); $small = [MixedLine]::Measure($face, 13, $weight)
     $ratio = [Math]::Round($big[1] / $big[0], 2)
-    # Dai chuan theo chinh Microsoft: Malgun Gothic 1.29, Segoe UI + Malgun Gothic 1.32
-    # Consolas co chu hoa thap (0.64em) nen ti le goc cua Windows voi Malgun Gothic la 1.45
     $max = if ($face -eq "Consolas") { 1.50 } else { 1.38 }
     [pscustomobject]@{ Ok = ($ratio -ge 1.24 -and $ratio -le $max -and [Math]::Abs($small[2]) -le 1)
         Text = "$face/$weight=${ratio}x,lech $($small[2])px" }
 }
 
-$sizeBad = @(); $ratios = @()
-foreach ($c in ($combos | Where-Object { $_ -ne "InterMalgun" })) {   # InterMalgun dung FontLink nen do o TC12
-    $files = @("Regular.ttf","Bold.ttf") | ForEach-Object { "$root\fonts\Merged\$c\SFS-$c-$_" }
-    $files | ForEach-Object { [void][MixedLine]::AddFontResourceExW($_, 0x10, [IntPtr]::Zero) }
+$sizeBad = @(); $ratios = @(); $idx = 1
+foreach ($c in ($combos | Where-Object { $_ -ne "InterMalgun" })) {
+    $face = "SFPrs{0:D3}" -f $idx; $idx++
+    $tmpFiles = foreach ($st in "Regular.ttf","Bold.ttf") {
+        $dst = Join-Path $tmpDir "$face-$st"
+        [IO.File]::WriteAllBytes($dst, [MixedLine]::RenameExact8([IO.File]::ReadAllBytes("$root\fonts\Merged\$c\SFS-$c-$st"), $face))
+        [void][MixedLine]::AddFontResourceExW($dst, 0x10, [IntPtr]::Zero)
+        $dst
+    }
     foreach ($w in 400, 700) {
-        $r = Test-MixedLine "SFSwitch" $w
+        $r = Test-MixedLine $face $w
         if (-not $r.Ok) { $sizeBad += "$c $($r.Text)" }
         $ratios += [double]($r.Text -replace '.*=([\d.]+)x.*', '$1')
     }
-    $files | ForEach-Object { [void][MixedLine]::RemoveFontResourceExW($_, 0x10, [IntPtr]::Zero) }
+    $tmpFiles | ForEach-Object { [void][MixedLine]::RemoveFontResourceExW($_, 0x10, [IntPtr]::Zero) }
 }
 Assert-Test 11 "Chu Han can bang & thang hang (6 bo gop)" ($sizeBad.Count -eq 0) $(if ($sizeBad) { $sizeBad -join ' | ' } else { "Ti le han/H = $(($ratios | Measure-Object -Min).Minimum)-$(($ratios | Measure-Object -Max).Maximum)x, lech tam <= 1px" })
 
@@ -178,7 +214,6 @@ if ($curFile -like "SFS-*") {
     Assert-Test 12 "Do that tren Windows dang chay" ($liveBad.Count -eq 0) $(if ($liveBad) { "Lech: " + ($liveBad.Text -join ' | ') + "  (can Restart; MS Shell Dlg thi chon [9])" } else { $live.Text -join ' | ' })
 } else { Write-Host "  [SKIP] TC12 - May nay chua ap dung bo font nao ('$curFile')" -ForegroundColor Yellow }
 
-# Chi bao cao: app goi dich danh cac font nay bi Windows tu thu nho chu Han, cong cu khong chinh duoc
 $info = foreach ($face in "Tahoma", "Microsoft Sans Serif", "Consolas") { (Test-MixedLine $face 400).Text }
 Write-Host "  [INFO] Gioi han cua Windows (khong tinh PASS/FAIL): $($info -join ' | ')" -ForegroundColor DarkYellow
 
@@ -186,22 +221,24 @@ Write-Host "  [INFO] Gioi han cua Windows (khong tinh PASS/FAIL): $($info -join 
 $dead = $hklmFonts.PSObject.Properties | Where-Object { $_.Name -match '^(Segoe UI|Malgun)' -and $_.Value } | Where-Object { -not (Test-Path (Join-Path "$env:WINDIR\Fonts" $_.Value)) }
 Assert-Test 13 "File font Segoe/Malgun trong Registry ton tai" (-not $dead) $(if ($dead) { $dead.Name -join ', ' } else { "OK" })
 
-# TC14: Kiem tra cu phap & hang so cot loi cua Build_Merged_Fonts.py (tranh pha hong thuat toan gop font khi update)
+# TC14: Kiem tra cu phap & thuat toan can bang da font cua Build_Merged_Fonts.py
 $pyPath = Join-Path $root "Build_Merged_Fonts.py"
 $pyText = if (Test-Path -LiteralPath $pyPath) { Get-Content -LiteralPath $pyPath -Raw -Encoding UTF8 } else { "" }
 $pyOk = $false
 if ($pyText) {
     $pyCheck = python -m py_compile $pyPath 2>&1
-    $hasCore = ($pyText -match 'HANGUL_RATIO') -and ($pyText -match 'HANGUL_STEM') -and ($pyText -match 'def closest_kr_weight') -and ($pyText -match 'VARIABLE_FAMILIES') -and ($pyText -match 'ulCodePageRange1')
+    $hasCore = ($pyText -match 'HANGUL_RATIO') -and ($pyText -match 'HANGUL_STEM') -and ($pyText -match 'def closest_kr_weight') `
+               -and ($pyText -match 'VARIABLE_FAMILIES') -and ($pyText -match 'ulCodePageRange1') `
+               -and ($pyText -match 'def measure_stem_em') -and ($pyText -match 'def compute_optical_ratio') -and ($pyText -match 'def compute_sidebearing_pad_frac')
     $pyOk = ($LASTEXITCODE -eq 0) -and $hasCore
 }
-Assert-Test 14 "Build_Merged_Fonts.py hop le & du loi gop" $pyOk ("SyntaxAndCoreInvariants=$pyOk")
+Assert-Test 14 "Build_Merged_Fonts.py hop le & loi can bang" $pyOk ("SyntaxAndUniversalOpticalEngine=$pyOk")
 
 # TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI trong README/docs
-$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png")
+$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png")
 $docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 $aiLeak = @()
-foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt")) {
+foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md")) {
     $p = Join-Path $root $df
     if ((Test-Path -LiteralPath $p) -and ((Get-Content -LiteralPath $p -Raw -Encoding UTF8) -match '(?i)claude|anthropic')) {
         $aiLeak += $df
@@ -209,24 +246,21 @@ foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt")) {
 }
 Assert-Test 15 "Du tai lieu/anh & sach dau an AI" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
 
-# TC16: Kiem tra catalog.json hop le & toan bo font khai bao deu ton tai
-$catPath = Join-Path $root "catalog.json"
+# TC16: Kiem tra catalog.json hop le & toan bo 12 Latin + 8 Korean + 7 presets deu ton tai
 $catOk = $false; $catDetail = "catalog.json missing"
-if (Test-Path -LiteralPath $catPath) {
-    try {
-        $cat = Get-Content -LiteralPath $catPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        $missCat = @()
-        foreach ($lf in $cat.latinFonts) {
-            if (-not (Test-Path (Join-Path "$root\fonts\$($lf.folder)" $lf.previewFile))) { $missCat += $lf.id }
-        }
-        foreach ($kp in $cat.scriptPacks.ko) {
-            if ($kp.folder -and $kp.previewFile -and -not (Test-Path (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile))) { $missCat += $kp.id }
-        }
-        $catOk = ($cat.latinFonts.Count -ge 5) -and ($cat.presets.Count -ge 7) -and ($missCat.Count -eq 0)
-        $catDetail = "Latin=$($cat.latinFonts.Count), KoPacks=$($cat.scriptPacks.ko.Count), Presets=$($cat.presets.Count), Missing=$($missCat.Count)"
-    } catch { $catDetail = $_.Exception.Message }
+if ($catalog) {
+    $missCat = @()
+    foreach ($lf in $catalog.latinFonts) {
+        if (-not (Test-Path (Join-Path "$root\fonts\$($lf.folder)" $lf.previewFile))) { $missCat += $lf.id }
+    }
+    foreach ($kp in $catalog.scriptPacks.ko) {
+        if ($kp.folder -and $kp.previewFile -and -not (Test-Path (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile))) { $missCat += $kp.id }
+    }
+    $koReal = @($catalog.scriptPacks.ko | Where-Object { $_.id -ne "None" }).Count
+    $catOk = ($catalog.latinFonts.Count -ge 12) -and ($koReal -ge 8) -and ($catalog.presets.Count -ge 7) -and ($missCat.Count -eq 0)
+    $catDetail = "Latin=$($catalog.latinFonts.Count), KoPacks=$koReal (+None), Mixes=$($catalog.latinFonts.Count * ($koReal + 1)), Missing=$($missCat.Count)"
 }
-Assert-Test 16 "catalog.json hop le & du font nguon" $catOk $catDetail
+Assert-Test 16 "catalog.json (12 Latin x 8 Korean = 108 mix)" $catOk $catDetail
 
 # TC17: Kiem tra kien truc mo-dun trong Build_Merged_Fonts.py (Latin-Only, multi-script, Glyph Budget 65535)
 $modOk = ($pyText -match 'def merge_multi') -and ($pyText -match 'def build_spec') -and ($pyText -match 'MAX_TRUETYPE_GLYPHS\s*=\s*65535') -and ($pyText -match '--latin') -and ($pyText -match '--script')
@@ -237,6 +271,45 @@ $guiExe = Join-Path $root "SystemFontSwitcher.exe"
 $guiSwitches = ($srcText -match '\$ApplyComboId') -and ($srcText -match '\$Restore') -and ($srcText -match '\$LegacyDialog') -and ($srcText -match '\$ApplyDisplayOnly')
 $guiOk = (Test-Path -LiteralPath $guiExe) -and ((Get-Item -LiteralPath $guiExe).Length -gt 20000) -and $guiSwitches
 Assert-Test 18 "GUI SystemFontSwitcher.exe & CLI hooks" $guiOk ("ExeExists=$(Test-Path -LiteralPath $guiExe), SizeKB=$(if(Test-Path $guiExe){[math]::Round((Get-Item $guiExe).Length/1KB,1)}else{0}), Switches=$guiSwitches")
+
+# TC19: Kiem tra thuc te GDI cho Custom Mix moi (build truc tiep 1 cap chon ngau nhien ngoai preset roi do)
+$mixId = "TC19_SmokeMix"
+$mixDir = Join-Path "$root\fonts\Merged" $mixId
+$tc19Ok = $false; $tc19Detail = "Python/fontTools not available"
+$pyRunner = $null
+python -c "import fontTools" 2>$null
+if ($LASTEXITCODE -eq 0) { $pyRunner = @("python", @($pyPath, "--latin", "IBMPlexSans", "--script", "ko:LINESeedKR", "--out-name", $mixId)) }
+elseif (Get-Command uv -ErrorAction SilentlyContinue) { $pyRunner = @("uv", @("run", "--with", "fonttools", "python", $pyPath, "--latin", "IBMPlexSans", "--script", "ko:LINESeedKR", "--out-name", $mixId)) }
+if ($pyRunner) {
+    $null = & $pyRunner[0] @($pyRunner[1]) 2>&1
+    if ($LASTEXITCODE -eq 0 -and (Test-Path "$mixDir\SFS-$mixId-Regular.ttf")) {
+        $face = "SFMix019"
+        $mFiles = foreach ($st in "Regular.ttf","Bold.ttf") {
+            $dst = Join-Path $tmpDir "$face-$st"
+            [IO.File]::WriteAllBytes($dst, [MixedLine]::RenameExact8([IO.File]::ReadAllBytes("$mixDir\SFS-$mixId-$st"), $face))
+            [void][MixedLine]::AddFontResourceExW($dst, 0x10, [IntPtr]::Zero)
+            $dst
+        }
+        $r400 = Test-MixedLine $face 400
+        $r700 = Test-MixedLine $face 700
+        $mFiles | ForEach-Object { [void][MixedLine]::RemoveFontResourceExW($_, 0x10, [IntPtr]::Zero) }
+        $tc19Ok = $r400.Ok -and $r700.Ok
+        $tc19Detail = "IBMPlexSans+LINESeedKR | $($r400.Text) | $($r700.Text)"
+    } else { $tc19Detail = "Build failed (exit=$LASTEXITCODE)" }
+    Remove-Item -LiteralPath $mixDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+Assert-Test 19 "Custom Mix GDI thuc te (ngoai preset)" $tc19Ok $tc19Detail
+
+# TC20: Du file ban quyen OFL/MIT/GPL trong licenses/ cho toan bo font & cong cu
+$licMissing = @()
+if ($catalog) {
+    $allIds = @($catalog.latinFonts.id) + @($catalog.scriptPacks.ko | Where-Object { $_.id -ne "None" } | ForEach-Object { $_.id }) | Select-Object -Unique
+    foreach ($fid in $allIds) {
+        $licName = if ($fid -eq "PretendardGOV") { "Pretendard-OFL.txt" } else { "$fid-OFL.txt" }
+        if (-not (Test-Path -LiteralPath (Join-Path "$root\licenses" $licName))) { $licMissing += $licName }
+    }
+}
+Assert-Test 20 "Du giay phep OFL cho toan bo 19 ho font" ($licMissing.Count -eq 0) ($(if($licMissing.Count -eq 0){"All OFL license files present in licenses/"}else{"Missing: " + ($licMissing -join ', ')}))
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
