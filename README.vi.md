@@ -1,6 +1,6 @@
-# System Font Switcher (v3.0)
+# System Font Switcher (v3.1)
 
-Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ **45 họ font mã nguồn mở (12 Latin/Việt · 8 Hàn · 13 Nhật · 12 Trung)**.
+Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ **55 họ font mã nguồn mở (12 Latin/Việt · 18 Hàn gồm 10 font dễ thương/vui vẻ · 13 Nhật · 12 Trung)**.
 
 **[⬇ Tải bản mới nhất (zip)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)** · [English](README.md)
 
@@ -14,12 +14,17 @@ Tất cả các gói Nhật (Gothic UD, Variable, Mincho Serif), Trung (Giản t
 
 ![Bảng đối chiếu GDI thực tế cho 8 cặp Latin x Hàn](docs/custom-mix-matrix.png)
 
-## Danh mục 45 họ font mô-đun
+## 10 font Tiếng Hàn phong cách Dễ thương · Vui vẻ · Dễ nhìn (10/10 PASS GDI)
+
+![Bảng đối chiếu GDI thực tế cho 10 font tiếng Hàn dễ thương vui vẻ](docs/korean-cute-matrix.png)
+
+## Danh mục 55 họ font mô-đun
 
 - **12 họ Latin/Việt (đóng gói sẵn — 100% đủ dấu tiếng Việt phức tạp):**
   `Inter` · `Plus Jakarta Sans` · `Lexend` · `Be Vietnam Pro` · `Pretendard GOV` · `IBM Plex Sans` · `Roboto` · `Noto Sans` · `Manrope` · `Nunito Sans` · `Open Sans` · `Source Sans 3`
-- **8 gói Tiếng Hàn (đóng gói sẵn):**
-  `SUIT` · `Wanted Sans` · `Pretendard GOV` · `IBM Plex Sans KR` · `Spoqa Han Sans Neo` · `LINE Seed KR` · `NanumSquare Neo` · `Noto Sans KR`
+- **18 gói Tiếng Hàn (8 UI đóng gói sẵn + 10 Dễ thương/Vui vẻ tải On-Demand):**
+  - *UI chuẩn / Hiện đại (8):* `SUIT` · `Wanted Sans` · `Pretendard GOV` · `IBM Plex Sans KR` · `Spoqa Han Sans Neo` · `LINE Seed KR` · `NanumSquare Neo` · `Noto Sans KR`
+  - *Dễ thương · Bo tròn · Vui vẻ (10):* `NanumSquare Round` · `Tmoney RoundWind` · `Cafe24 Ssurround Air` · `Gowun Dodum` · `Dongle` · `Jua (Baemin)` · `Sunflower` · `Orbit` · `Stylish` · `Gaegu`
 - **13 gói Tiếng Nhật (tải On-Demand khi chọn — Gothic, Bo tròn, Mincho & Kai):**
   `BIZ UDPGothic` · `LINE Seed JP` · `IBM Plex Sans JP` · `Noto Sans JP` · `M PLUS 1` · `M PLUS 2` · `M PLUS Rounded 1c` · `Zen Kaku Gothic New` · `Zen Maru Gothic` · `Murecho` · `BIZ UDPMincho` · `Shippori Mincho` · `Klee One`
 - **12 gói Tiếng Trung (tải On-Demand khi chọn — cân bằng 6 Giản thể SC + 6 Phồn thể TC/HK):**

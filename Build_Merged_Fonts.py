@@ -69,7 +69,7 @@ DEFAULT_SCRIPT_PROFILES = {
         "heightGlyph": "한",
         "centerGlyphs": ["한", "한", "가", "글"],
         "stemGlyph": "ㅣ",
-        "stemGlyphs": ["ㅣ"],
+        "stemGlyphs": ["ㅣ", "ㅏ", "가"],
         "codePageBit": 19,
         "unicodeRanges": [(0x3000, 0x303F), (0x3130, 0x318F), (0x3200, 0x33FF), (0xAC00, 0xD7A3), (0xFF00, 0xFFEF)],
     },

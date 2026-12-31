@@ -3,7 +3,7 @@
 # System Font Switcher for Windows 10/11
 
 **Make Windows system fonts sharper, cleaner, and easier on the eyes — with unified English, Vietnamese, Korean, Japanese, and Chinese typography.**
-45 Open-Source Families (12 Latin/VN · 8 Korean · 13 Japanese · 12 Chinese SC/TC) · Native Desktop GUI · Zero DLL Injection · 100% Reversible
+55 Open-Source Families (12 Latin/VN · 18 Korean incl. 10 Cute/Cheerful · 13 Japanese · 12 Chinese SC/TC) · Native Desktop GUI · Zero DLL Injection · 100% Reversible
 
 [![Latest release](https://img.shields.io/github/v/release/duongtx1604/System-Font-Switcher?sort=semver&label=download)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/duongtx1604/System-Font-Switcher/total)](https://github.com/duongtx1604/System-Font-Switcher/releases)
@@ -39,6 +39,10 @@ Launch **`SystemFontSwitcher.exe`** (a lightweight **~64 KB** native .NET 4.8 WP
 Verified live with Windows GDI ClearType pixel measurements (`96 px` & `13 px`, Regular `400` & Bold `700`):
 
 ![Real Windows GDI ClearType verification matrix across Japanese, Chinese SC/TC, and Dual-CJK mixes](docs/ja-zh-matrix.png)
+
+### 10 Cute & Cheerful Korean Font Mixes (Rounded, Bubbly, Sunny & Playful — All Matched!)
+
+![Real Windows GDI ClearType verification matrix across 10 cute and cheerful Korean font mixes](docs/korean-cute-matrix.png)
 
 ### Latin × Korean Cross-Mix Matrix (8 Diverse Families)
 
@@ -90,7 +94,9 @@ Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgu
 | **Open Sans** | Classic Humanist | Proven high-legibility workhorse for long coding/office sessions |
 | **Source Sans 3** | Technical Humanist | Adobe's clean, compact UI typeface with tight vertical rhythm |
 
-### 2. Korean Hangul Packs (8 Bundled + Latin-Only)
+### 2. Korean Hangul Packs (18 Families: 8 Bundled UI + 10 On-Demand Cute & Cheerful)
+
+#### Bundled Clean UI & Editorial Korean (8 Families)
 
 | Script Pack | Style | Character & Pairing Notes |
 | :--- | :--- | :--- |
@@ -102,6 +108,23 @@ Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgu
 | **LINE Seed KR** | Geometric Rounded | LINE's distinctive friendly rounded-square Hangul |
 | **NanumSquare Neo** | Square Editorial | Naver's crisp square-geometric Hangul |
 | **Noto Sans KR** | Universal Standard | Google & Adobe's balanced, neutral Korean standard |
+
+#### On-Demand Cute, Rounded & Cheerful Korean (10 Families)
+
+Playful, friendly, and uplifting Hangul styles—carefully selected to remain **crisp and legible on 1080p Windows UI** and automatically matched in height & baseline with rounded/friendly Latin fonts (`Plus Jakarta Sans`, `Nunito Sans`, `Lexend`, `Manrope`, `Inter`):
+
+| Script Pack | Vibe & Weights | Character & Best Pairing |
+| :--- | :--- | :--- |
+| **NanumSquare Round** | `[Cute · Rounded]` (4 weights) | Naver's #1 soft rounded-square UI Hangul — pairs great with `Plus Jakarta Sans` |
+| **Tmoney RoundWind** | `[Cute · Breezy]` (2 weights) | Joyful soft-rounded geometric Hangul — pairs great with `Nunito Sans` |
+| **Cafe24 Ssurround Air** | `[Cute · Bubbly]` | Airy, bouncy rounded Korean loved for bright friendly UIs |
+| **Gowun Dodum** | `[Cute · Soft]` | Warm, sweet gentle Korean sans — super easy on the eyes with `Manrope` |
+| **Dongle** | `[Cute · Plump]` (3 weights) | Adorable bubble-rounded Hangul — auto-scaled cleanly to match `Nunito Sans` |
+| **Jua (Baemin)** | `[Cute · Cheerful]` | Iconic happy rounded Hangul by Woowa Brothers — fun with `Lexend` |
+| **Sunflower** | `[Cute · Sunny]` (3 weights) | Bright, bouncy yet well-structured UI Hangul — pairs great with `Be Vietnam Pro` |
+| **Orbit** | `[Cute · Quirky]` | Playful modern rounded-geometric Hangul — sharp with `Inter` |
+| **Stylish** | `[Cute · Upbeat]` | Light, lively modern Korean with charming curves — airy with `Open Sans` |
+| **Gaegu** | `[Cute · Playful]` (3 weights) | Tidy, cheerful notebook-style Hangul — cute & legible with `Nunito Sans` |
 
 ### 3. Japanese Packs (13 On-Demand — Gothic, Rounded, Mincho & Kai)
 

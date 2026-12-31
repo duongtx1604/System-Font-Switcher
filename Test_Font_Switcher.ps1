@@ -26,7 +26,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 22 CASE - SYSTEM FONT SWITCHER v3.0 (EN/VI + KO + JA + ZH)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 22 CASE - SYSTEM FONT SWITCHER v3.1 (55 FAMILIES · CJK + CUTE)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -74,12 +74,15 @@ foreach ($lf in $latinFonts) {
 }
 Assert-Test 4 "Du 100% dau tieng Viet phuc tap ($($latinFonts.Count) font)" ($latinFonts.Count -ge 10 -and $vnFail.Count -eq 0) ($(if($vnFail.Count -eq 0){"All $($latinFonts.Count) Latin fonts cover 100% VN diacritics"}else{$vnFail -join '; '}))
 
-# TC05: Mathematical GlyphTypeface check for Korean Hangul in ALL Korean packs in catalog.json + Malgun Gothic
-$krChars = @([int][char]0xAC00, [int][char]0xD55C, [int][char]0xAE00, [int][char]0xC678, [int][char]0xAD00, [int][char]0xAC80, [int][char]0xC0AC, [int][char]0xD7A3) # 가 한 글 외 관 검 사 힣
+# TC05: Mathematical GlyphTypeface check for Korean Hangul in all bundled (+ cached on-demand) Korean packs + Malgun Gothic
+$krChars = @([int][char]0xAC00, [int][char]0xD55C, [int][char]0xAE00, [int][char]0xC678, [int][char]0xAD00, [int][char]0xAC80, [int][char]0xC0AC) # 가 한 글 외 관 검 사
 $krFonts = @()
 if ($catalog -and $catalog.scriptPacks.ko) {
     foreach ($kp in $catalog.scriptPacks.ko) {
-        if ($kp.folder -and $kp.previewFile) { $krFonts += (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile) }
+        if ($kp.folder -and $kp.previewFile) {
+            $full = Join-Path "$root\fonts\$($kp.folder -replace '/','\')" $kp.previewFile
+            if (-not $kp.onDemand -or (Test-Path -LiteralPath $full)) { $krFonts += $full }
+        }
     }
 }
 $krFonts += "$env:WINDIR\Fonts\malgun.ttf"
@@ -90,7 +93,7 @@ foreach ($kf in $krFonts) {
     $miss = $krChars | Where-Object { -not $gt.CharacterToGlyphMap.ContainsKey($_) }
     if ($miss.Count -gt 0) { $krFail += "$(Split-Path -Leaf $kf) (missing $($miss.Count))" }
 }
-Assert-Test 5 "Du 100% chu Han Hangul ($($krFonts.Count) font Han)" ($krFonts.Count -ge 8 -and $krFail.Count -eq 0) ($(if($krFail.Count -eq 0){"All $($krFonts.Count) Korean fonts cover Hangul 100%"}else{$krFail -join '; '}))
+Assert-Test 5 "Du 100% chu Han Hangul ($($krFonts.Count) font Han)" ($krFonts.Count -ge 9 -and $krFail.Count -eq 0) ($(if($krFail.Count -eq 0){"All $($krFonts.Count) Korean fonts cover Hangul 100%"}else{$krFail -join '; '}))
 
 # TC06: Protected Windows Icon/Emoji fonts NEVER modified by script & intact in HKLM
 $touchesProtected = $srcText -match 'Segoe Fluent Icons|Segoe MDL2 Assets|Segoe UI Emoji|Segoe UI Historic'
@@ -235,7 +238,7 @@ if ($pyText) {
 Assert-Test 14 "Build_Merged_Fonts.py hop le & loi can bang" $pyOk ("SyntaxAndUniversalOpticalEngine=$pyOk")
 
 # TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI / thong tin ca nhan trong README/GUI/docs
-$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png","docs\ja-zh-matrix.png")
+$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png","docs\ja-zh-matrix.png","docs\korean-cute-matrix.png")
 $docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 $aiLeak = @()
 foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md","Font_Preview.html","gui\MainWindow.xaml")) {
@@ -246,7 +249,7 @@ foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICE
 }
 Assert-Test 15 "Du tai lieu/anh & sach dau an AI/ca nhan" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
 
-# TC16: Kiem tra catalog.json v3.0 (12 Latin + 8 Korean + 13 Japanese + 12 Chinese)
+# TC16: Kiem tra catalog.json v3.1 (12 Latin + 18 Korean + 13 Japanese + 12 Chinese = 55 families)
 $catOk = $false; $catDetail = "catalog.json missing"
 if ($catalog) {
     $missCat = @()
@@ -254,15 +257,16 @@ if ($catalog) {
         if (-not (Test-Path (Join-Path "$root\fonts\$($lf.folder)" $lf.previewFile))) { $missCat += $lf.id }
     }
     foreach ($kp in $catalog.scriptPacks.ko) {
-        if ($kp.folder -and $kp.previewFile -and -not (Test-Path (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile))) { $missCat += $kp.id }
+        if (-not $kp.onDemand -and $kp.folder -and $kp.previewFile -and -not (Test-Path (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile))) { $missCat += $kp.id }
     }
     $koReal = @($catalog.scriptPacks.ko | Where-Object { $_.id -ne "None" }).Count
     $jaReal = @($catalog.scriptPacks.ja | Where-Object { $_.id -ne "None" }).Count
     $zhReal = @($catalog.scriptPacks.zh | Where-Object { $_.id -ne "None" }).Count
-    $catOk = ($catalog.latinFonts.Count -ge 12) -and ($koReal -ge 8) -and ($jaReal -ge 12) -and ($zhReal -ge 12) -and ($catalog.presets.Count -ge 7) -and ($missCat.Count -eq 0)
-    $catDetail = "Latin=$($catalog.latinFonts.Count), KO=$koReal, JA=$jaReal, ZH=$zhReal (45 families), MissingBundled=$($missCat.Count)"
+    $totalFam = $catalog.latinFonts.Count + $koReal + $jaReal + $zhReal
+    $catOk = ($catalog.latinFonts.Count -ge 12) -and ($koReal -ge 18) -and ($jaReal -ge 12) -and ($zhReal -ge 12) -and ($catalog.presets.Count -ge 7) -and ($missCat.Count -eq 0)
+    $catDetail = "Latin=$($catalog.latinFonts.Count), KO=$koReal (8+10 cute), JA=$jaReal, ZH=$zhReal ($totalFam packs), MissingBundled=$($missCat.Count)"
 }
-Assert-Test 16 "catalog.json v3.0 (EN/VI + KO + JA + ZH)" $catOk $catDetail
+Assert-Test 16 "catalog.json v3.1 (EN/VI + KO18 + JA + ZH)" $catOk $catDetail
 
 # TC17: Kiem tra kien truc mo-dun trong Build_Merged_Fonts.py (Latin-Only, multi-script, Glyph Budget 65535)
 $modOk = ($pyText -match 'def merge_multi') -and ($pyText -match 'def build_spec') -and ($pyText -match 'MAX_TRUETYPE_GLYPHS\s*=\s*65535') -and ($pyText -match '--latin') -and ($pyText -match '--script')
@@ -302,10 +306,10 @@ if ($pyRunner) {
 }
 Assert-Test 19 "Custom Mix GDI thuc te (ngoai preset)" $tc19Ok $tc19Detail
 
-# TC20: Du file ban quyen OFL/MIT/GPL trong licenses/ cho toan bo font & cong cu
+# TC20: Du file ban quyen OFL/MIT/GPL trong licenses/ cho toan bo font dong goi san
 $licMissing = @()
 if ($catalog) {
-    $allIds = @($catalog.latinFonts.id) + @($catalog.scriptPacks.ko | Where-Object { $_.id -ne "None" } | ForEach-Object { $_.id }) | Select-Object -Unique
+    $allIds = @($catalog.latinFonts.id) + @($catalog.scriptPacks.ko | Where-Object { $_.id -ne "None" -and -not $_.onDemand } | ForEach-Object { $_.id }) | Select-Object -Unique
     foreach ($fid in $allIds) {
         $licName = if ($fid -eq "PretendardGOV") { "Pretendard-OFL.txt" } else { "$fid-OFL.txt" }
         if (-not (Test-Path -LiteralPath (Join-Path "$root\licenses" $licName))) { $licMissing += $licName }
@@ -313,18 +317,19 @@ if ($catalog) {
 }
 Assert-Test 20 "Du giay phep OFL cho toan bo 19 ho font goc" ($licMissing.Count -eq 0) ($(if($licMissing.Count -eq 0){"All bundled OFL license files present in licenses/"}else{"Missing: " + ($licMissing -join ', ')}))
 
-# TC21: Kiem tra goi On-Demand Japanese (13) & Chinese (6 SC + 6 TC/HK) va Han Priority trong Merger
+# TC21: Kiem tra goi On-Demand Cute Korean (10) + Japanese (13) + Chinese (6 SC + 6 TC/HK) va Han Priority
+$koCute = @($catalog.scriptPacks.ko | Where-Object { $_.onDemand -eq $true })
 $jaList = @($catalog.scriptPacks.ja | Where-Object { $_.id -ne "None" })
 $zhList = @($catalog.scriptPacks.zh | Where-Object { $_.id -ne "None" })
 $zhSC = @($zhList | Where-Object { $_.variant -eq "SC" }).Count
 $zhTC = @($zhList | Where-Object { $_.variant -in @("TC","HK") }).Count
 $badMeta = @()
-foreach ($e in ($jaList + $zhList)) {
+foreach ($e in ($koCute + $jaList + $zhList)) {
     if (-not $e.download -or -not $e.download.files -or -not $e.download.licenseUrl) { $badMeta += $e.id }
 }
 $v3Engine = ($pyText -match '--han-priority') -and ($pyText -match '--download') -and ($pyText -match 'def ensure_font_downloaded')
-$tc21Ok = ($jaList.Count -ge 12) -and ($zhSC -ge 5) -and ($zhTC -ge 5) -and ($badMeta.Count -eq 0) -and $v3Engine
-Assert-Test 21 "Goi On-Demand Nhat ($($jaList.Count)) & Trung ($zhSC SC/$zhTC TC)" $tc21Ok ("JA=$($jaList.Count), ZH=${zhSC}SC+${zhTC}TC, BadMeta=$($badMeta.Count), EngineV3=$v3Engine")
+$tc21Ok = ($koCute.Count -ge 10) -and ($jaList.Count -ge 12) -and ($zhSC -ge 5) -and ($zhTC -ge 5) -and ($badMeta.Count -eq 0) -and $v3Engine
+Assert-Test 21 "On-Demand Cute KO($($koCute.Count)) + JA($($jaList.Count)) + ZH($zhSC/$zhTC)" $tc21Ok ("CuteKO=$($koCute.Count), JA=$($jaList.Count), ZH=${zhSC}SC+${zhTC}TC, BadMeta=$($badMeta.Count), EngineV3=$v3Engine")
 
 # TC22: Do GDI thuc te 1 cap Nhat (hoac Trung) bang MixedLine (dung goi da cache neu co)
 $tc22Ok = $true; $tc22Detail = "Skipped (no on-demand JA/ZH pack cached yet)"

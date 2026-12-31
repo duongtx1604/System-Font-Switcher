@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "3.0",
+  "schemaVersion": "3.1",
   "scriptProfiles": {
     "ko": {
       "name": "Korean (Hangul)",
@@ -9,7 +9,7 @@
       "heightGlyph": "한",
       "centerGlyphs": ["한", "한", "가", "글"],
       "stemGlyph": "ㅣ",
-      "stemGlyphs": ["ㅣ"],
+      "stemGlyphs": ["ㅣ", "ㅏ", "가"],
       "codePageBit": 19,
       "unicodeRanges": [
         [12288, 12351],
@@ -231,6 +231,176 @@
         "folder": "NotoSansKR",
         "style": "Google & Adobe's universal balanced Korean standard",
         "previewFile": "NotoSansKR-Medium.ttf"
+      },
+      {
+        "id": "NanumSquareRound",
+        "name": "NanumSquare Round",
+        "folder": "ko/NanumSquareRound",
+        "category": "Cute / Rounded",
+        "style": "[Cute · Rounded] Naver's #1 friendly rounded-square UI Hangul (4 weights)",
+        "previewFile": "NanumSquareRound-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothic/OFL.txt",
+          "files": {
+            "NanumSquareRound-Light.ttf": "https://raw.githubusercontent.com/fonts-archive/NanumSquareRound/main/NanumSquareRoundL.ttf",
+            "NanumSquareRound-Regular.ttf": "https://raw.githubusercontent.com/fonts-archive/NanumSquareRound/main/NanumSquareRound.ttf",
+            "NanumSquareRound-Bold.ttf": "https://raw.githubusercontent.com/fonts-archive/NanumSquareRound/main/NanumSquareRoundB.ttf",
+            "NanumSquareRound-ExtraBold.ttf": "https://raw.githubusercontent.com/fonts-archive/NanumSquareRound/main/NanumSquareRoundEB.ttf"
+          }
+        }
+      },
+      {
+        "id": "TmoneyRoundWind",
+        "name": "Tmoney RoundWind",
+        "folder": "ko/TmoneyRoundWind",
+        "category": "Cute / Rounded",
+        "style": "[Cute · Breezy] Joyful soft-rounded geometric Hangul (Regular + ExtraBold)",
+        "previewFile": "TmoneyRoundWind-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/fonts-archive/TmoneyRoundWind/main/README.md",
+          "files": {
+            "TmoneyRoundWind-Regular.ttf": "https://raw.githubusercontent.com/fonts-archive/TmoneyRoundWind/main/TmoneyRoundWindRegular.ttf",
+            "TmoneyRoundWind-ExtraBold.ttf": "https://raw.githubusercontent.com/fonts-archive/TmoneyRoundWind/main/TmoneyRoundWindExtraBold.ttf"
+          }
+        }
+      },
+      {
+        "id": "Cafe24SsurroundAir",
+        "name": "Cafe24 Ssurround Air",
+        "folder": "ko/Cafe24SsurroundAir",
+        "category": "Cute / Bubbly",
+        "style": "[Cute · Bubbly] Airy, bouncy rounded Korean loved for bright UIs",
+        "previewFile": "Cafe24SsurroundAir-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/fonts-archive/Cafe24SsurroundAir/main/README.md",
+          "files": {
+            "Cafe24SsurroundAir-Regular.ttf": "https://raw.githubusercontent.com/fonts-archive/Cafe24SsurroundAir/main/Cafe24SsurroundAir.ttf"
+          }
+        }
+      },
+      {
+        "id": "GowunDodum",
+        "name": "Gowun Dodum",
+        "folder": "ko/GowunDodum",
+        "category": "Cute / Soft",
+        "style": "[Cute · Soft] Warm, sweet gentle Korean sans — super easy on the eyes",
+        "previewFile": "GowunDodum-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/gowundodum/OFL.txt",
+          "files": {
+            "GowunDodum-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gowundodum/GowunDodum-Regular.ttf"
+          }
+        }
+      },
+      {
+        "id": "Dongle",
+        "name": "Dongle",
+        "folder": "ko/Dongle",
+        "category": "Cute / Bubbly",
+        "style": "[Cute · Plump] Adorable rounded bubble Hangul with cheerful vibe (3 weights)",
+        "previewFile": "Dongle-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/OFL.txt",
+          "files": {
+            "Dongle-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/Dongle-Light.ttf",
+            "Dongle-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/Dongle-Regular.ttf",
+            "Dongle-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/Dongle-Bold.ttf"
+          }
+        }
+      },
+      {
+        "id": "Jua",
+        "name": "Jua (Baemin)",
+        "folder": "ko/Jua",
+        "category": "Cute / Cheerful",
+        "style": "[Cute · Cheerful] Iconic happy rounded Hangul by Woowa Brothers",
+        "previewFile": "Jua-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/jua/OFL.txt",
+          "files": {
+            "Jua-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/jua/Jua-Regular.ttf"
+          }
+        }
+      },
+      {
+        "id": "Sunflower",
+        "name": "Sunflower",
+        "folder": "ko/Sunflower",
+        "category": "Cute / Sunny",
+        "style": "[Cute · Sunny] Bright, bouncy yet structured UI-friendly Hangul (3 weights)",
+        "previewFile": "Sunflower-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sunflower/OFL.txt",
+          "files": {
+            "Sunflower-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/sunflower/Sunflower-Light.ttf",
+            "Sunflower-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/sunflower/Sunflower-Medium.ttf",
+            "Sunflower-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/sunflower/Sunflower-Bold.ttf"
+          }
+        }
+      },
+      {
+        "id": "Orbit",
+        "name": "Orbit",
+        "folder": "ko/Orbit",
+        "category": "Cute / Quirky",
+        "style": "[Cute · Quirky] Playful modern rounded-geometric Hangul with crisp edges",
+        "previewFile": "Orbit-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/orbit/OFL.txt",
+          "files": {
+            "Orbit-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/orbit/Orbit-Regular.ttf"
+          }
+        }
+      },
+      {
+        "id": "Stylish",
+        "name": "Stylish",
+        "folder": "ko/Stylish",
+        "category": "Cute / Upbeat",
+        "style": "[Cute · Upbeat] Light, lively modern Korean with charming curves",
+        "previewFile": "Stylish-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/stylish/OFL.txt",
+          "files": {
+            "Stylish-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/stylish/Stylish-Regular.ttf"
+          }
+        }
+      },
+      {
+        "id": "Gaegu",
+        "name": "Gaegu",
+        "folder": "ko/Gaegu",
+        "category": "Cute / Playful",
+        "style": "[Cute · Playful] Tidy, cheerful notebook-style Hangul (3 weights)",
+        "previewFile": "Gaegu-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/gaegu/OFL.txt",
+          "files": {
+            "Gaegu-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gaegu/Gaegu-Light.ttf",
+            "Gaegu-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gaegu/Gaegu-Regular.ttf",
+            "Gaegu-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gaegu/Gaegu-Bold.ttf"
+          }
+        }
       }
     ],
     "ja": [

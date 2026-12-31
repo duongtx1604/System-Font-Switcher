@@ -32,6 +32,23 @@ The MIT license in `LICENSE` applies to the scripts, GUI, and documentation of t
 | NanumSquare Neo | https://github.com/moonspam/NanumSquareNeo | [OFL 1.1](licenses/NanumSquareNeo-OFL.txt) |
 | Noto Sans KR | https://github.com/notofonts/noto-cjk | [OFL 1.1](licenses/NotoSansKR-OFL.txt) |
 
+## On-Demand Cute & Cheerful Korean Script Packs (10 Families)
+
+Downloaded directly from upstream Google Fonts / GitHub when selected by the user:
+
+| Component | Style | Upstream Source | License |
+|---|---|---|---|
+| NanumSquare Round | Cute Rounded-Square UI (4 weights) | https://github.com/fonts-archive/NanumSquareRound | SIL OFL 1.1 |
+| Tmoney RoundWind | Breezy Soft-Rounded Geometric | https://github.com/fonts-archive/TmoneyRoundWind | SIL OFL 1.1 |
+| Cafe24 Ssurround Air | Airy Bubbly Rounded UI | https://github.com/fonts-archive/Cafe24SsurroundAir | SIL OFL 1.1 |
+| Gowun Dodum | Warm Soft Gentle Sans | https://github.com/googlefonts/gowun-dodum | SIL OFL 1.1 |
+| Dongle | Plump Bubble Rounded (3 weights) | https://github.com/googlefonts/dongle | SIL OFL 1.1 |
+| Jua (Baemin) | Cheerful Rounded Brush-Sans | https://github.com/googlefonts/jua | SIL OFL 1.1 |
+| Sunflower | Sunny Bouncy UI (3 weights) | https://github.com/googlefonts/sunflower | SIL OFL 1.1 |
+| Orbit | Quirky Rounded Geometric | https://github.com/googlefonts/orbit | SIL OFL 1.1 |
+| Stylish | Upbeat Light Rounded Curves | https://github.com/googlefonts/stylish | SIL OFL 1.1 |
+| Gaegu | Playful Tidy Notebook (3 weights) | https://github.com/googlefonts/gaegu | SIL OFL 1.1 |
+
 ## On-Demand Japanese Script Packs (13 Families)
 
 Downloaded directly from upstream Google Fonts when selected by the user:
