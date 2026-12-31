@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-The MIT license in `LICENSE` applies to the scripts, GUI, and documentation of this project. The bundled third-party typefaces and utilities retain their original licenses below.
+The MIT license in `LICENSE` applies to the scripts, GUI, and documentation of this project. The bundled and on-demand third-party typefaces and utilities retain their original licenses below.
 
-## Base Latin / Vietnamese Typefaces (12 Families)
+## Bundled Base Latin / Vietnamese Typefaces (12 Families)
 
 | Component | Upstream Source | License |
 |---|---|---|
@@ -19,7 +19,7 @@ The MIT license in `LICENSE` applies to the scripts, GUI, and documentation of t
 | Open Sans | https://github.com/googlefonts/opensans | [OFL 1.1](licenses/OpenSans-OFL.txt) |
 | Source Sans 3 | https://github.com/adobe-fonts/source-sans | [OFL 1.1](licenses/SourceSans3-OFL.txt) |
 
-## Korean Hangul Script Packs (8 Families)
+## Bundled Korean Hangul Script Packs (8 Families)
 
 | Component | Upstream Source | License |
 |---|---|---|
@@ -31,6 +31,45 @@ The MIT license in `LICENSE` applies to the scripts, GUI, and documentation of t
 | LINE Seed KR | https://github.com/line/seed | [OFL 1.1](licenses/LINESeedKR-OFL.txt) |
 | NanumSquare Neo | https://github.com/moonspam/NanumSquareNeo | [OFL 1.1](licenses/NanumSquareNeo-OFL.txt) |
 | Noto Sans KR | https://github.com/notofonts/noto-cjk | [OFL 1.1](licenses/NotoSansKR-OFL.txt) |
+
+## On-Demand Japanese Script Packs (13 Families)
+
+Downloaded directly from upstream Google Fonts when selected by the user:
+
+| Component | Style | Upstream Source | License |
+|---|---|---|---|
+| BIZ UDPGothic | Universal Design Gothic | https://github.com/googlefonts/morisawa-biz-ud-gothic | SIL OFL 1.1 |
+| LINE Seed JP | Geometric Rounded Gothic | https://github.com/line/seed | SIL OFL 1.1 |
+| IBM Plex Sans JP | Technical Corporate Gothic | https://github.com/IBM/plex | SIL OFL 1.1 |
+| Noto Sans JP | Universal Variable Gothic | https://github.com/notofonts/noto-cjk | SIL OFL 1.1 |
+| M PLUS 1 | Modern Neo-Grotesque | https://github.com/coz-m/MPLUS_FONTS | SIL OFL 1.1 |
+| M PLUS 2 | Wide Geometric-Humanist | https://github.com/coz-m/MPLUS_FONTS | SIL OFL 1.1 |
+| M PLUS Rounded 1c | Soft Maru-Gothic | https://github.com/coz-m/MPLUS_FONTS | SIL OFL 1.1 |
+| Zen Kaku Gothic New | Orthodox Modern Gothic | https://github.com/googlefonts/zen-kakugothic | SIL OFL 1.1 |
+| Zen Maru Gothic | Gentle Rounded UI | https://github.com/googlefonts/zen-marugothic | SIL OFL 1.1 |
+| Murecho | Compact Contemporary Sans | https://github.com/googlefonts/murecho | SIL OFL 1.1 |
+| BIZ UDPMincho | Universal Design Mincho | https://github.com/googlefonts/morisawa-biz-ud-mincho | SIL OFL 1.1 |
+| Shippori Mincho | Classic Editorial Mincho | https://github.com/fontdasu/ShipporiMincho | SIL OFL 1.1 |
+| Klee One | Textbook Semi-Script (Kai) | https://github.com/fontworks-fonts/Klee | SIL OFL 1.1 |
+
+## On-Demand Chinese Script Packs (12 Families: 6 SC + 6 TC/HK)
+
+Downloaded directly from upstream Google Fonts / GitHub Releases when selected by the user:
+
+| Component | Variant & Style | Upstream Source | License |
+|---|---|---|---|
+| Noto Sans SC | SC · Universal Heiti | https://github.com/notofonts/noto-cjk | SIL OFL 1.1 |
+| LXGW WenKai (Lite) | SC · Warm Semi-Kai | https://github.com/lxgw/LxgwWenKai-Lite | SIL OFL 1.1 |
+| LXGW Neo XiHei | SC · Crisp Minimalist Heiti | https://github.com/lxgw/LxgwNeoXiHei | IPA Font License 1.0 |
+| LXGW Marker Gothic | SC/TC · Friendly Rounded | https://github.com/lxgw/LxgwMarkerGothic | SIL OFL 1.1 |
+| WD-XL Lubrifont SC | SC · Compact Sans | https://github.com/NightFurySL2001/WD-XL-font | SIL OFL 1.1 |
+| Noto Serif SC | SC · Editorial Song/Serif | https://github.com/notofonts/noto-cjk | SIL OFL 1.1 |
+| Noto Sans TC | TC · Universal Heiti (TW) | https://github.com/notofonts/noto-cjk | SIL OFL 1.1 |
+| Noto Sans HK | HK · Universal Heiti (HK) | https://github.com/notofonts/noto-cjk | SIL OFL 1.1 |
+| Chiron Hei HK | HK/TC · Modernized Heiti | https://github.com/chiron-fonts/chiron-hei-hk | SIL OFL 1.1 |
+| Chiron GoRound TC | TC · Soft Rounded Heiti | https://github.com/chiron-fonts/chiron-goround-tc | SIL OFL 1.1 |
+| LXGW WenKai TC | TC · Warm Semi-Kai | https://github.com/lxgw/LxgwWenKaiTC | SIL OFL 1.1 |
+| Noto Serif TC | TC · Editorial Song/Serif | https://github.com/notofonts/noto-cjk | SIL OFL 1.1 |
 
 ## Bundled Utilities
 

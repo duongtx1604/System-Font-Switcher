@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.1",
+  "schemaVersion": "3.0",
   "scriptProfiles": {
     "ko": {
       "name": "Korean (Hangul)",
@@ -9,6 +9,7 @@
       "heightGlyph": "한",
       "centerGlyphs": ["한", "한", "가", "글"],
       "stemGlyph": "ㅣ",
+      "stemGlyphs": ["ㅣ"],
       "codePageBit": 19,
       "unicodeRanges": [
         [12288, 12351],
@@ -24,24 +25,31 @@
       "heightRatio": 1.31,
       "stemFactor": 0.88,
       "heightGlyph": "漢",
+      "centerGlyphs": ["漢", "永", "あ", "ア"],
       "stemGlyph": "丨",
+      "stemGlyphs": ["丨", "川", "十", "木"],
       "codePageBit": 17,
       "unicodeRanges": [
         [12288, 12543],
+        [12784, 12799],
         [19968, 40959],
         [65280, 65519]
       ]
     },
     "zh": {
-      "name": "Chinese (Hanzi)",
+      "name": "Chinese (Simplified & Traditional)",
       "nativeName": "中文",
-      "heightRatio": 1.32,
+      "heightRatio": 1.31,
       "stemFactor": 0.88,
       "heightGlyph": "永",
+      "centerGlyphs": ["永", "中", "字"],
       "stemGlyph": "丨",
+      "stemGlyphs": ["丨", "中", "丰", "十"],
       "codePageBit": 18,
+      "codePageBitTraditional": 20,
       "unicodeRanges": [
         [12288, 12351],
+        [12544, 12591],
         [19968, 40959],
         [65280, 65519]
       ]
@@ -53,6 +61,7 @@
       "stemFactor": 0.95,
       "heightGlyph": "ก",
       "stemGlyph": "ก",
+      "stemGlyphs": ["ก"],
       "codePageBit": 16,
       "unicodeRanges": [
         [3584, 3711]
@@ -162,9 +171,9 @@
     "ko": [
       {
         "id": "None",
-        "name": "None (Latin Only / Windows Default)",
+        "name": "None (No Korean)",
         "folder": null,
-        "style": "No CJK merged — lightest file, uses Windows fallback if Korean appears",
+        "style": "Skip Korean layer — uses Windows fallback if Korean appears",
         "previewFile": null
       },
       {
@@ -222,6 +231,466 @@
         "folder": "NotoSansKR",
         "style": "Google & Adobe's universal balanced Korean standard",
         "previewFile": "NotoSansKR-Medium.ttf"
+      }
+    ],
+    "ja": [
+      {
+        "id": "None",
+        "name": "None (No Japanese)",
+        "folder": null,
+        "style": "Skip Japanese layer — uses Windows fallback if Japanese appears",
+        "previewFile": null
+      },
+      {
+        "id": "BIZUDPGothic",
+        "name": "BIZ UDPGothic",
+        "folder": "ja/BIZUDPGothic",
+        "category": "Gothic (UD)",
+        "style": "[Gothic] Morisawa Universal Design — #1 crisp 1080p Kanji clarity",
+        "previewFile": "BIZUDPGothic-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/bizudpgothic/OFL.txt",
+          "files": {
+            "BIZUDPGothic-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/bizudpgothic/BIZUDPGothic-Regular.ttf",
+            "BIZUDPGothic-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/bizudpgothic/BIZUDPGothic-Bold.ttf"
+          }
+        }
+      },
+      {
+        "id": "LINESeedJP",
+        "name": "LINE Seed JP",
+        "folder": "ja/LINESeedJP",
+        "category": "Geometric",
+        "style": "[Gothic] LINE geometric-rounded tech UI — matches LINE Seed KR",
+        "previewFile": "LINESeedJP-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lineseedjp/OFL.txt",
+          "files": {
+            "LINESeedJP-Thin.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lineseedjp/LINESeedJP-Thin.ttf",
+            "LINESeedJP-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lineseedjp/LINESeedJP-Regular.ttf",
+            "LINESeedJP-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lineseedjp/LINESeedJP-Bold.ttf",
+            "LINESeedJP-ExtraBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lineseedjp/LINESeedJP-ExtraBold.ttf"
+          }
+        }
+      },
+      {
+        "id": "IBMPlexSansJP",
+        "name": "IBM Plex Sans JP",
+        "folder": "ja/IBMPlexSansJP",
+        "category": "Technical",
+        "style": "[Gothic] IBM industrial corporate grotesque — matches IBM Plex Sans",
+        "previewFile": "IBMPlexSansJP-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansjp/OFL.txt",
+          "files": {
+            "IBMPlexSansJP-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansjp/IBMPlexSansJP-Light.ttf",
+            "IBMPlexSansJP-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansjp/IBMPlexSansJP-Regular.ttf",
+            "IBMPlexSansJP-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansjp/IBMPlexSansJP-Medium.ttf",
+            "IBMPlexSansJP-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansjp/IBMPlexSansJP-SemiBold.ttf",
+            "IBMPlexSansJP-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansjp/IBMPlexSansJP-Bold.ttf"
+          }
+        }
+      },
+      {
+        "id": "NotoSansJP",
+        "name": "Noto Sans JP",
+        "folder": "ja/NotoSansJP",
+        "category": "Universal",
+        "style": "[Gothic] Google & Adobe universal neutral Japanese UI (Variable)",
+        "previewFile": "NotoSansJP-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/OFL.txt",
+          "files": {
+            "NotoSansJP-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "MPLUS1",
+        "name": "M PLUS 1",
+        "folder": "ja/MPLUS1",
+        "category": "Neo-Grotesque",
+        "style": "[Gothic] Clean modern neo-grotesque Japanese UI (Variable)",
+        "previewFile": "MPLUS1-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplus1/OFL.txt",
+          "files": {
+            "MPLUS1-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplus1/MPLUS1%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "MPLUS2",
+        "name": "M PLUS 2",
+        "folder": "ja/MPLUS2",
+        "category": "Humanist",
+        "style": "[Gothic] Wide geometric-humanist Japanese UI (Variable)",
+        "previewFile": "MPLUS2-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplus2/OFL.txt",
+          "files": {
+            "MPLUS2-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplus2/MPLUS2%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "MPLUSRounded1c",
+        "name": "M PLUS Rounded 1c",
+        "folder": "ja/MPLUSRounded1c",
+        "category": "Rounded",
+        "style": "[Maru] Soft rounded Maru-Gothic UI for comfortable reading",
+        "previewFile": "MPLUSRounded1c-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplus1/OFL.txt",
+          "files": {
+            "MPLUSRounded1c-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Light.ttf",
+            "MPLUSRounded1c-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Regular.ttf",
+            "MPLUSRounded1c-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Medium.ttf",
+            "MPLUSRounded1c-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Bold.ttf",
+            "MPLUSRounded1c-ExtraBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf"
+          }
+        }
+      },
+      {
+        "id": "ZenKakuGothicNew",
+        "name": "Zen Kaku Gothic New",
+        "folder": "ja/ZenKakuGothicNew",
+        "category": "Modern",
+        "style": "[Gothic] Orthodox modern Japanese sans with balanced elegance",
+        "previewFile": "ZenKakuGothicNew-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenkakugothicnew/OFL.txt",
+          "files": {
+            "ZenKakuGothicNew-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenkakugothicnew/ZenKakuGothicNew-Light.ttf",
+            "ZenKakuGothicNew-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenkakugothicnew/ZenKakuGothicNew-Regular.ttf",
+            "ZenKakuGothicNew-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenkakugothicnew/ZenKakuGothicNew-Medium.ttf",
+            "ZenKakuGothicNew-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenkakugothicnew/ZenKakuGothicNew-Bold.ttf",
+            "ZenKakuGothicNew-Black.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenkakugothicnew/ZenKakuGothicNew-Black.ttf"
+          }
+        }
+      },
+      {
+        "id": "ZenMaruGothic",
+        "name": "Zen Maru Gothic",
+        "folder": "ja/ZenMaruGothic",
+        "category": "Rounded",
+        "style": "[Maru] Warm, gentle rounded Japanese UI for long sessions",
+        "previewFile": "ZenMaruGothic-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenmarugothic/OFL.txt",
+          "files": {
+            "ZenMaruGothic-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenmarugothic/ZenMaruGothic-Light.ttf",
+            "ZenMaruGothic-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenmarugothic/ZenMaruGothic-Regular.ttf",
+            "ZenMaruGothic-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenmarugothic/ZenMaruGothic-Medium.ttf",
+            "ZenMaruGothic-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenmarugothic/ZenMaruGothic-Bold.ttf",
+            "ZenMaruGothic-Black.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenmarugothic/ZenMaruGothic-Black.ttf"
+          }
+        }
+      },
+      {
+        "id": "Murecho",
+        "name": "Murecho",
+        "folder": "ja/Murecho",
+        "category": "Compact",
+        "style": "[Gothic] Ultra-clean contemporary compact UI sans (Variable)",
+        "previewFile": "Murecho-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/murecho/OFL.txt",
+          "files": {
+            "Murecho-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/murecho/Murecho%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "BIZUDPMincho",
+        "name": "BIZ UDPMincho",
+        "folder": "ja/BIZUDPMincho",
+        "category": "Mincho (UD)",
+        "style": "[Mincho] Universal Design Serif — crisp editorial clarity at 1080p",
+        "previewFile": "BIZUDPMincho-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/bizudpmincho/OFL.txt",
+          "files": {
+            "BIZUDPMincho-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/bizudpmincho/BIZUDPMincho-Regular.ttf",
+            "BIZUDPMincho-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/bizudpmincho/BIZUDPMincho-Bold.ttf"
+          }
+        }
+      },
+      {
+        "id": "ShipporiMincho",
+        "name": "Shippori Mincho",
+        "folder": "ja/ShipporiMincho",
+        "category": "Mincho",
+        "style": "[Mincho] Refined classic Japanese serif for reading & publishing",
+        "previewFile": "ShipporiMincho-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/OFL.txt",
+          "files": {
+            "ShipporiMincho-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/ShipporiMincho-Regular.ttf",
+            "ShipporiMincho-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/ShipporiMincho-Medium.ttf",
+            "ShipporiMincho-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/ShipporiMincho-SemiBold.ttf",
+            "ShipporiMincho-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/ShipporiMincho-Bold.ttf",
+            "ShipporiMincho-ExtraBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/ShipporiMincho-ExtraBold.ttf"
+          }
+        }
+      },
+      {
+        "id": "KleeOne",
+        "name": "Klee One",
+        "folder": "ja/KleeOne",
+        "category": "Kyokasho / Kai",
+        "style": "[Kai] Fontworks textbook semi-script — warm & ultra-legible",
+        "previewFile": "KleeOne-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/kleeone/OFL.txt",
+          "files": {
+            "KleeOne-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kleeone/KleeOne-Regular.ttf",
+            "KleeOne-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kleeone/KleeOne-SemiBold.ttf"
+          }
+        }
+      }
+    ],
+    "zh": [
+      {
+        "id": "None",
+        "name": "None (No Chinese)",
+        "folder": null,
+        "style": "Skip Chinese layer — uses Windows fallback if Chinese appears",
+        "previewFile": null
+      },
+      {
+        "id": "NotoSansSC",
+        "name": "Noto Sans SC",
+        "folder": "zh/NotoSansSC",
+        "variant": "SC",
+        "category": "Heiti",
+        "style": "[SC · Heiti] Google & Adobe universal Simplified Chinese UI (Variable)",
+        "previewFile": "NotoSansSC-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt",
+          "files": {
+            "NotoSansSC-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "LXGWWenKai",
+        "name": "LXGW WenKai (Lite)",
+        "folder": "zh/LXGWWenKai",
+        "variant": "SC",
+        "category": "Kai",
+        "style": "[SC · Kai] Beloved warm semi-Kai reading & UI font (3 weights)",
+        "previewFile": "LXGWWenKai-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/lxgw/LxgwWenKai-Lite/main/OFL.txt",
+          "files": {
+            "LXGWWenKai-Light.ttf": "https://github.com/lxgw/LxgwWenKai-Lite/releases/download/v1.530/LXGWWenKaiLite-Light.ttf",
+            "LXGWWenKai-Regular.ttf": "https://github.com/lxgw/LxgwWenKai-Lite/releases/download/v1.530/LXGWWenKaiLite-Regular.ttf",
+            "LXGWWenKai-Medium.ttf": "https://github.com/lxgw/LxgwWenKai-Lite/releases/download/v1.530/LXGWWenKaiLite-Medium.ttf"
+          }
+        }
+      },
+      {
+        "id": "LXGWNeoXiHei",
+        "name": "LXGW Neo XiHei",
+        "folder": "zh/LXGWNeoXiHei",
+        "variant": "SC",
+        "category": "Heiti",
+        "style": "[SC · Heiti] Crisp minimalist neo-heiti tuned for clean screens",
+        "previewFile": "LXGWNeoXiHei-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/lxgw/LxgwNeoXiHei/main/LICENSE.md",
+          "files": {
+            "LXGWNeoXiHei-Regular.ttf": "https://github.com/lxgw/LxgwNeoXiHei/releases/download/v1.309/LXGWNeoXiHei.ttf"
+          }
+        }
+      },
+      {
+        "id": "LXGWMarkerGothic",
+        "name": "LXGW Marker Gothic",
+        "folder": "zh/LXGWMarkerGothic",
+        "variant": "SC",
+        "category": "Rounded",
+        "style": "[SC/TC · Rounded] Friendly modern marker-gothic UI sans",
+        "previewFile": "LXGWMarkerGothic-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lxgwmarkergothic/OFL.txt",
+          "files": {
+            "LXGWMarkerGothic-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf"
+          }
+        }
+      },
+      {
+        "id": "WDXLLubrifontSC",
+        "name": "WD-XL Lubrifont SC",
+        "folder": "zh/WDXLLubrifontSC",
+        "variant": "SC",
+        "category": "Compact",
+        "style": "[SC · Sans] Compact geometric Simplified Chinese display/UI sans",
+        "previewFile": "WDXLLubrifontSC-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/wdxllubrifontsc/OFL.txt",
+          "files": {
+            "WDXLLubrifontSC-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/wdxllubrifontsc/WDXLLubrifontSC-Regular.ttf"
+          }
+        }
+      },
+      {
+        "id": "NotoSerifSC",
+        "name": "Noto Serif SC",
+        "folder": "zh/NotoSerifSC",
+        "variant": "SC",
+        "category": "Song / Serif",
+        "style": "[SC · Song] Google & Adobe Simplified Chinese editorial serif (Variable)",
+        "previewFile": "NotoSerifSC-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifsc/OFL.txt",
+          "files": {
+            "NotoSerifSC-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "NotoSansTC",
+        "name": "Noto Sans TC",
+        "folder": "zh/NotoSansTC",
+        "variant": "TC",
+        "category": "Heiti",
+        "style": "[TC · Heiti] Google & Adobe Traditional Chinese (Taiwan) UI (Variable)",
+        "previewFile": "NotoSansTC-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/OFL.txt",
+          "files": {
+            "NotoSansTC-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "NotoSansHK",
+        "name": "Noto Sans HK",
+        "folder": "zh/NotoSansHK",
+        "variant": "HK",
+        "category": "Heiti",
+        "style": "[HK · Heiti] Google & Adobe Hong Kong Traditional UI (Variable)",
+        "previewFile": "NotoSansHK-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanshk/OFL.txt",
+          "files": {
+            "NotoSansHK-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanshk/NotoSansHK%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "ChironHeiHK",
+        "name": "Chiron Hei HK",
+        "folder": "zh/ChironHeiHK",
+        "variant": "HK",
+        "category": "Heiti",
+        "style": "[HK/TC · Heiti] Modernized Source Han Sans with clean proportions (Variable)",
+        "previewFile": "ChironHeiHK-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/chironheihk/OFL.txt",
+          "files": {
+            "ChironHeiHK-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/chironheihk/ChironHeiHK%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "ChironGoRoundTC",
+        "name": "Chiron GoRound TC",
+        "folder": "zh/ChironGoRoundTC",
+        "variant": "TC",
+        "category": "Rounded",
+        "style": "[TC · Rounded] Soft modern rounded Traditional Chinese UI (Variable)",
+        "previewFile": "ChironGoRoundTC-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/chirongoroundtc/OFL.txt",
+          "files": {
+            "ChironGoRoundTC-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/chirongoroundtc/ChironGoRoundTC%5Bwght%5D.ttf"
+          }
+        }
+      },
+      {
+        "id": "LXGWWenKaiTC",
+        "name": "LXGW WenKai TC",
+        "folder": "zh/LXGWWenKaiTC",
+        "variant": "TC",
+        "category": "Kai",
+        "style": "[TC · Kai] Warm Traditional Chinese semi-Kai reading & UI (3 weights)",
+        "previewFile": "LXGWWenKaiTC-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lxgwwenkaitc/OFL.txt",
+          "files": {
+            "LXGWWenKaiTC-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lxgwwenkaitc/LXGWWenKaiTC-Light.ttf",
+            "LXGWWenKaiTC-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lxgwwenkaitc/LXGWWenKaiTC-Regular.ttf",
+            "LXGWWenKaiTC-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf"
+          }
+        }
+      },
+      {
+        "id": "NotoSerifTC",
+        "name": "Noto Serif TC",
+        "folder": "zh/NotoSerifTC",
+        "variant": "TC",
+        "category": "Song / Serif",
+        "style": "[TC · Song] Google & Adobe Traditional Chinese editorial serif (Variable)",
+        "previewFile": "NotoSerifTC-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoseriftc/OFL.txt",
+          "files": {
+            "NotoSerifTC-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoseriftc/NotoSerifTC%5Bwght%5D.ttf"
+          }
+        }
       }
     ]
   },

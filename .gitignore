@@ -1,7 +1,10 @@
-# Font da gop nam trong ban zip o Releases; tao lai bang Build_Merged_Fonts.py
+# Merged fonts are distributed via GitHub Releases; rebuild anytime with Build_Merged_Fonts.py
 fonts/Merged/
+# On-demand Japanese & Chinese font packs (auto-downloaded via catalog.json when selected)
+fonts/ja/
+fonts/zh/
 __pycache__/
 gui/obj/
 gui/bin/
-__pycache__/
 *.zip
+SystemFontSwitcher.exe.config

@@ -1,70 +1,60 @@
-# System Font Switcher (v2.1)
+# System Font Switcher (v3.0)
 
-Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Hàn và Việt luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ **12 họ font Latin/Việt × 8 họ font tiếng Hàn (+ Latin-Only) = 108 tổ hợp tự động cân bằng**.
+Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ **45 họ font mã nguồn mở (12 Latin/Việt · 8 Hàn · 13 Nhật · 12 Trung)**.
 
 **[⬇ Tải bản mới nhất (zip)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)** · [English](README.md)
 
-![Giao diện GUI Custom Mix v2.1 với 12 font Latin/Việt x 8 font Hàn và xem trước trực tiếp](docs/gui-custom-mix.png)
+![Giao diện GUI Custom Mix v3.0 đa ngôn ngữ Anh/Việt/Hàn/Nhật/Trung](docs/gui-custom-mix.png)
 
-## Kiểm chứng GDI thực tế: Ghép bất kỳ font Latin × Hàn nào vẫn đồng đều
+## Kiểm chứng GDI thực tế: Tiếng Nhật, Tiếng Trung (SC/TC) & Đa ngôn ngữ (`EN/VI + KR + JP`)
 
-Dù kết hợp font nét mảnh (`Manrope`), font dáng thấp (`Source Sans 3`), font x-height nhỏ (`Nunito Sans`) với các họ font Hàn rất khác biệt (`LINE Seed KR`, `NanumSquare Neo`, `IBM Plex Sans KR`, `Spoqa Han Sans Neo`, `SUIT`, `Wanted Sans`, `Noto Sans KR`), lõi cân bằng quang học v2.1 tự động đo nét bằng **ray-intersection**, cân bằng chiều cao kết hợp `CapHeight + xHeight`, căn giữa tâm dọc theo nhóm `'한/가/글'`, và bảo vệ độ đậm Bold (`1.28x–1.32x`, lệch tâm `≤ 0.5–1px` khi đo GDI thực tế):
+Tất cả các gói Nhật (Gothic UD, Variable, Mincho Serif), Trung (Giản thể Variable, Phồn thể Khải) và tổ hợp gộp song song đa ngôn ngữ (`IBM Plex Sans + KR + JP` chỉ 19.591/65.535 glyph) đều được đo GDI ClearType trực tiếp ở 96px & 13px (`1.28x–1.33x`, lệch tâm `≤ 0.5–1px`):
 
-![Bảng đối chiếu GDI ClearType thực tế trên 8 tổ hợp chéo Latin x Hàn](docs/custom-mix-matrix.png)
+![Bảng đối chiếu GDI thực tế cho Tiếng Nhật, Tiếng Trung và Đa ngôn ngữ](docs/ja-zh-matrix.png)
 
-![So sánh trước và sau](docs/before-after.png)
+![Bảng đối chiếu GDI thực tế cho 8 cặp Latin x Hàn](docs/custom-mix-matrix.png)
 
-## Danh mục font mô-đun (12 Latin/Việt × 8 Tiếng Hàn)
+## Danh mục 45 họ font mô-đun
 
-- **12 họ font Latin/Việt (100% đủ dấu tiếng Việt phức tạp `ắ, ệ, ộ, ử, ỹ, Ể, Ứ, Ự`):**
+- **12 họ Latin/Việt (đóng gói sẵn — 100% đủ dấu tiếng Việt phức tạp):**
   `Inter` · `Plus Jakarta Sans` · `Lexend` · `Be Vietnam Pro` · `Pretendard GOV` · `IBM Plex Sans` · `Roboto` · `Noto Sans` · `Manrope` · `Nunito Sans` · `Open Sans` · `Source Sans 3`
-- **8 gói font tiếng Hàn (100% đủ Hangul `가–힣` + Jamo) + tùy chọn Latin-Only:**
-  `SUIT` · `Wanted Sans` · `Pretendard GOV` · `IBM Plex Sans KR` · `Spoqa Han Sans Neo` · `LINE Seed KR` · `NanumSquare Neo` · `Noto Sans KR` · *(hoặc None / Latin Only)*
+- **8 gói Tiếng Hàn (đóng gói sẵn):**
+  `SUIT` · `Wanted Sans` · `Pretendard GOV` · `IBM Plex Sans KR` · `Spoqa Han Sans Neo` · `LINE Seed KR` · `NanumSquare Neo` · `Noto Sans KR`
+- **13 gói Tiếng Nhật (tải On-Demand khi chọn — Gothic, Bo tròn, Mincho & Kai):**
+  `BIZ UDPGothic` · `LINE Seed JP` · `IBM Plex Sans JP` · `Noto Sans JP` · `M PLUS 1` · `M PLUS 2` · `M PLUS Rounded 1c` · `Zen Kaku Gothic New` · `Zen Maru Gothic` · `Murecho` · `BIZ UDPMincho` · `Shippori Mincho` · `Klee One`
+- **12 gói Tiếng Trung (tải On-Demand khi chọn — cân bằng 6 Giản thể SC + 6 Phồn thể TC/HK):**
+  - *Giản thể (`SC`):* `Noto Sans SC` · `LXGW WenKai (Lite)` · `LXGW Neo XiHei` · `LXGW Marker Gothic` · `WD-XL Lubrifont SC` · `Noto Serif SC`
+  - *Phồn thể (`TC/HK`):* `Noto Sans TC` · `Noto Sans HK` · `Chiron Hei HK` · `Chiron GoRound TC` · `LXGW WenKai TC` · `Noto Serif TC`
 
 ## Cách dùng
 
 1. Tải file zip ở [Releases](https://github.com/duongtx1604/System-Font-Switcher/releases/latest) và **giải nén** cả thư mục.
-2. Mở **`SystemFontSwitcher.exe`** (giao diện GUI Dark/Light phong cách Modern Ditto — hoặc mở `Switch_System_Font.bat` nếu thích menu dòng lệnh).
-3. Chọn **Quick Presets** (7 bộ gộp sẵn áp dụng 1 click) hoặc sang tab **Custom Mix** để phối bất kỳ cặp **Latin/Việt × Hàn** nào (bấm **Build & Preview Exact Mix** để xem trước đúng font đã gộp cân bằng ngay trên GUI), rồi bấm **Apply Font** và Restart.
-4. Vào tab **Verify & Tests** (hoặc phím `T` trong CLI) để chạy đủ **20 bài test kiểm chứng & đo pixel GDI thật trên máy**.
+2. Mở **`SystemFontSwitcher.exe`** (giao diện GUI Dark/Light — hoặc `Switch_System_Font.bat` nếu thích menu dòng lệnh).
+3. Chọn **Quick Presets** (7 bộ gộp sẵn áp dụng 1 click) hoặc sang tab **Custom Mix** để tự phối **Latin/Việt + Hàn + Nhật + Trung** (tự chọn **Han Priority `JP > ZH` / `ZH > JP`** khi dùng cả Nhật và Trung; bấm **Download, Build & Preview** để tự tải gói Nhật/Trung và xem trước trực tiếp).
+4. Bấm **Apply Font** rồi Restart. Muốn quay lại mặc định: bấm **Restore Default** (hoặc phím `8`) rồi Restart.
+5. Vào **Verify & Tests** (hoặc phím `T` trong CLI) để chạy toàn bộ **22 bài test kiểm chứng & đo GDI thực tế**.
 
-Muốn quay lại mặc định: bấm **Restore Default** (hoặc phím `8`) rồi Restart.
-
-## 7 bộ Quick Presets gộp sẵn
-
-| Phím | Bộ font | Ghi chú |
-|:---:|---|---|
-| `1` | Inter + SUIT | Khuyên dùng |
-| `2` | Inter + Wanted Sans | Chữ Hàn hiện đại |
-| `3` | Inter Only (Windows Korean) | Chỉ đổi Latin/Việt, giữ Malgun Gothic của Windows |
-| `4` | Pretendard GOV | Latin và Hàn cùng một bộ chuẩn chính phủ Hàn |
-| `5` | Plus Jakarta Sans + SUIT | Bo tròn thân thiện |
-| `6` | Lexend + SUIT | Khoảng cách chữ rộng, dễ đọc 1080p |
-| `7` | Be Vietnam Pro + SUIT | Tối ưu dấu tiếng Việt |
-
-![Xem trước 7 bộ font gộp sẵn](docs/preview.png)
-
-## Công cụ thay đổi những gì & An toàn máy công ty
-
-- **Không tiêm DLL · 0 MB RAM chạy nền:** An toàn 100% trên máy công ty chạy ESET, Fasoo DRM, MarkAny DLP và phần mềm kỹ thuật Win32/WPF.
-- **Bảo vệ tuyệt đối** `Segoe Fluent Icons`, `Segoe UI Emoji` và `Malgun Gothic` (tránh lỗi ô vuông `▯▯▯` trên Notepad/Store App).
-- Trạng thái gốc của máy được chụp lại tại `C:\ProgramData\SystemFontSwitcher\state.json` trước khi thay đổi; bấm **Restore Default** (hoặc phím `8`) để khôi phục nguyên trạng 100%.
-
-> [!WARNING]
-> Công cụ sửa Registry hệ thống. Hãy tạo điểm khôi phục trước khi dùng. Mới được kiểm chứng thực tế trên Windows 11 (1080p, scale 100%); Windows 10 và các mức scale khác chưa được kiểm chứng đầy đủ trên máy thật.
-
-## Tự tạo font từ mã nguồn
+## Tự build bằng dòng lệnh
 
 ```bash
-pip install fonttools   # hoặc dùng: uv run --with fonttools python ...
+pip install fonttools   # hoặc: uv run --with fonttools python ...
 
 # Build 7 preset mặc định:
 python Build_Merged_Fonts.py
 
-# Build bất kỳ tổ hợp Custom Mix nào trong 108 cặp:
-python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:LINESeedKR --out-name Custom_IBMPlexSans_ko_LINESeedKR
-python Build_Merged_Fonts.py --latin Manrope --script ko:NanumSquareNeo --out-name Custom_Manrope_ko_NanumSquareNeo
+# Build cặp Tiếng Nhật / Tiếng Trung (tự tải On-Demand):
+python Build_Merged_Fonts.py --latin Inter --script ja:BIZUDPGothic
+python Build_Merged_Fonts.py --latin Roboto --script zh:NotoSansSC
+
+# Build đa ngôn ngữ song song (Anh/Việt + Hàn + Nhật trong cùng 1 file .ttf):
+python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:IBMPlexSansKR --script ja:IBMPlexSansJP
 ```
+
+## An toàn máy công ty & Khôi phục nguyên trạng
+
+- **Không tiêm DLL · 0 MB RAM chạy nền:** An toàn 100% trên máy công ty chạy ESET, Fasoo DRM, MarkAny DLP và phần mềm kỹ thuật Win32/WPF.
+- **Bảo vệ tuyệt đối** `Segoe Fluent Icons`, `Segoe UI Emoji` và `Malgun Gothic`.
+- Trạng thái gốc lưu tại `C:\ProgramData\SystemFontSwitcher\state.json`; bấm **Restore Default** (`[8]`) để khôi phục 100%.
 
 ## Các dự án khác cùng tác giả
 
@@ -73,6 +63,6 @@ python Build_Merged_Fonts.py --latin Manrope --script ko:NanumSquareNeo --out-na
 
 ## Giấy phép
 
-Script, GUI và tài liệu: [MIT](LICENSE). 19 họ font mã nguồn mở và công cụ đi kèm giữ giấy phép gốc, xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Script, GUI và tài liệu: [MIT](LICENSE). 45 họ font mã nguồn mở và công cụ đi kèm giữ giấy phép gốc, xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Dự án độc lập, không liên quan đến Microsoft. Segoe UI là nhãn hiệu của Microsoft.

@@ -1,35 +1,42 @@
 """
-Build_Merged_Fonts.py (v2.1 Universal Optical Matching Multi-Script Engine)
-Merges ANY base Latin/Vietnamese font with 0, 1, or more optional script packs (Korean, Japanese,
-Chinese, Thai, ...) into unified TrueType (.ttf) + Variable (.ttc) files using neutral internal
-family names ("SFSwitch") renamed to "Segoe UI" only at install time.
+Build_Merged_Fonts.py (v3.0 Universal Multilingual Optical Engine + On-Demand Pack Manager)
+Merges ANY base Latin/Vietnamese font with 0, 1, or more optional script packs — Korean (ko),
+Japanese (ja), Chinese SC/TC (zh), and future scripts — into unified TrueType (.ttf) + Variable
+(.ttc) files using neutral internal family names ("SFSwitch") renamed to "Segoe UI" only at
+install time.
 
-Universal Cross-Font Matching Pipeline:
-  1. Exact Horizontal Ray-Intersection Stem Measurement: decomposes TrueType/quadratic/cubic contours
-     and casts horizontal rays across Latin 'T' and script stem glyphs (e.g. Hangul 'ㅣ') to pick the
-     visually matching stroke weight across any font family — even rounded or slab-serif designs.
-  2. Blended CapHeight + xHeight Optical Scaling: harmonizes script height with both uppercase 'H'
-     and lowercase 'x' while keeping H/한 strictly inside the balanced 1.27x-1.33x optical window.
-  3. Multi-Glyph Vertical Midline Centering: aligns the average optical center of script anchor
-     glyphs ('한', '가', '글') to the exact Latin cap-height midpoint (<= 1px error at 13px GDI).
-  4. Proportional Horizontal Rhythm: adds subtle symmetric sidebearing breathing room when pairing
-     wide airy Latin fonts (e.g. Lexend, Open Sans, Noto Sans) with compact Hangul packs.
-  5. In-Place Script Override & 65,535 Glyph Budget Guard: safely replaces built-in Hangul (e.g.
-     Pretendard GOV + custom Korean pack) without bloating the glyph table.
+v3.0 Capabilities:
+  1. On-Demand Font Pack Downloader & Variable TTF Instancer: automatically downloads requested
+     Japanese / Chinese OFL TrueType fonts from catalog.json (and instantiates Variable TTFs into
+     cached static weights) so the Git repo stays lean while supporting 45+ open-source families.
+  2. Universal Ray-Intersection Stem Matching + Bold-Contrast Guard: decomposes contours and casts
+     horizontal rays across Latin 'T' and script stem glyphs ('ㅣ', '丨'/'川'/'中'/'十') to match
+     stroke density across any Latin x KO/JA/ZH pairing.
+  3. Blended CapHeight + xHeight Optical Scaling & Multi-Glyph Midline Alignment: keeps mixed lines
+     within 1.27x-1.34x and <= 1px vertical alignment error in real Windows GDI ClearType.
+  4. Han Unification Priority (--han-priority ja|zh) & Safe 65,535 Glyph Budget: seamlessly merges
+     multi-script mixes (e.g. Latin + KO + JA, Latin + KO + ZH, or Latin + KO + JA + ZH) while
+     guaranteeing TrueType's 65,535 glyph limit is never exceeded.
 
 Usage:
-    # Build all presets defined in catalog.json (or specific preset IDs):
+    # Build all presets defined in catalog.json:
     python Build_Merged_Fonts.py [InterSUIT ...]
 
-    # Build any custom modular combination (Latin-Only or Latin + optional script packs):
-    python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:LINESeedKR --out-name Custom_IBMPlexSans_ko_LINESeedKR
-    python Build_Merged_Fonts.py --latin Manrope --out-name Custom_Manrope_Only
+    # Build any custom modular combination (auto-downloads JA/ZH packs if not cached):
+    python Build_Merged_Fonts.py --latin Inter --script ja:BIZUDPGothic --out-name Custom_Inter_ja_BIZUDPGothic
+    python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:IBMPlexSansKR --script ja:IBMPlexSansJP
+    python Build_Merged_Fonts.py --latin NotoSans --script zh:NotoSansSC --out-name Custom_NotoSans_zh_NotoSansSC
+    python Build_Merged_Fonts.py --latin Inter --script ja:NotoSansJP --script zh:NotoSansSC --han-priority zh
+
+    # Pre-download a specific pack without building:
+    python Build_Merged_Fonts.py --download ja:BIZUDPGothic
 """
 import argparse
 import io
 import json
 import os
 import sys
+import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 
 from fontTools.pens.boundsPen import BoundsPen
@@ -42,6 +49,7 @@ from fontTools.ttLib.ttCollection import TTCollection
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(BASE_DIR, "fonts")
 OUT = os.path.join(ROOT, "Merged")
+LIC_DIR = os.path.join(BASE_DIR, "licenses")
 CATALOG_PATH = os.path.join(BASE_DIR, "catalog.json")
 
 # Core typographic invariants (preserved for backward compatibility & regression tests)
@@ -50,10 +58,10 @@ HANGUL_STEM = 0.90
 ASCENT, DESCENT = 1.079, 0.251
 MAX_TRUETYPE_GLYPHS = 65535
 
-# Candidate weights scanned in order when auto-matching stroke density across diverse font packs
 WEIGHT_CANDIDATES = ("Thin", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black")
+VAR_INST_WEIGHTS = [("Regular", 400), ("Medium", 500), ("SemiBold", 600), ("Bold", 700)]
+HTTP_HEADERS = {"User-Agent": "SystemFontSwitcher/3.0"}
 
-# Default script profiles (overridden/extended by catalog.json)
 DEFAULT_SCRIPT_PROFILES = {
     "ko": {
         "heightRatio": HANGUL_RATIO,
@@ -61,12 +69,33 @@ DEFAULT_SCRIPT_PROFILES = {
         "heightGlyph": "한",
         "centerGlyphs": ["한", "한", "가", "글"],
         "stemGlyph": "ㅣ",
+        "stemGlyphs": ["ㅣ"],
         "codePageBit": 19,
         "unicodeRanges": [(0x3000, 0x303F), (0x3130, 0x318F), (0x3200, 0x33FF), (0xAC00, 0xD7A3), (0xFF00, 0xFFEF)],
-    }
+    },
+    "ja": {
+        "heightRatio": 1.31,
+        "stemFactor": 0.88,
+        "heightGlyph": "漢",
+        "centerGlyphs": ["漢", "永", "あ", "ア"],
+        "stemGlyph": "丨",
+        "stemGlyphs": ["丨", "川", "十", "木"],
+        "codePageBit": 17,
+        "unicodeRanges": [(0x3000, 0x30FF), (0x31F0, 0x31FF), (0x4E00, 0x9FFF), (0xFF00, 0xFFEF)],
+    },
+    "zh": {
+        "heightRatio": 1.31,
+        "stemFactor": 0.88,
+        "heightGlyph": "永",
+        "centerGlyphs": ["永", "中", "字"],
+        "stemGlyph": "丨",
+        "stemGlyphs": ["丨", "中", "丰", "十"],
+        "codePageBit": 18,
+        "codePageBitTraditional": 20,
+        "unicodeRanges": [(0x3000, 0x303F), (0x3100, 0x312F), (0x4E00, 0x9FFF), (0xFF00, 0xFFEF)],
+    },
 }
 
-# Neutral release names (same byte length as "Segoe UI" / "SegoeUI" for safe install-time rename)
 NEUTRAL_STATIC_FAMILY = "SFSwitch"
 NEUTRAL_PS_PREFIX = "SFSwtch"
 VARIABLE_FAMILIES = [
@@ -90,7 +119,7 @@ def load_catalog():
     if os.path.exists(CATALOG_PATH):
         with open(CATALOG_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
-    return {"scriptProfiles": DEFAULT_SCRIPT_PROFILES, "presets": []}
+    return {"scriptProfiles": DEFAULT_SCRIPT_PROFILES, "presets": [], "latinFonts": [], "scriptPacks": {}}
 
 
 CATALOG = load_catalog()
@@ -107,6 +136,91 @@ COMBOS = {
     "LexendSUIT": ("Lexend", "SUIT"),
     "BeVietnamSUIT": ("BeVietnamPro", "SUIT"),
 }
+
+
+def get_script_entry(script_code, font_id):
+    packs = CATALOG.get("scriptPacks", {}).get(script_code, [])
+    for entry in packs:
+        if entry.get("id") == font_id:
+            return entry
+    return None
+
+
+def get_font_folder(family_id, script_code=None):
+    """Resolve folder path from catalog.json (supports nested paths like fonts/ja/BIZUDPGothic)."""
+    if script_code:
+        entry = get_script_entry(script_code, family_id)
+        if entry and entry.get("folder"):
+            return os.path.join(ROOT, entry["folder"].replace("/", os.sep))
+    for lf in CATALOG.get("latinFonts", []):
+        if lf.get("id") == family_id and lf.get("folder"):
+            return os.path.join(ROOT, lf["folder"].replace("/", os.sep))
+    return os.path.join(ROOT, family_id)
+
+
+def _download_bytes(url):
+    req = urllib.request.Request(url, headers=HTTP_HEADERS)
+    with urllib.request.urlopen(req, timeout=180) as r:
+        data = r.read()
+    if len(data) < 200:
+        raise RuntimeError(f"Unexpectedly small download ({len(data)} bytes) from {url}")
+    return data
+
+
+def ensure_font_downloaded(script_code, font_id):
+    """Download on-demand Japanese/Chinese font pack from catalog.json and instantiate Variable TTFs if needed."""
+    entry = get_script_entry(script_code, font_id)
+    if not entry or not entry.get("folder"):
+        return
+    folder = os.path.join(ROOT, entry["folder"].replace("/", os.sep))
+    preview = os.path.join(folder, entry.get("previewFile", f"{font_id}-Regular.ttf"))
+    if os.path.exists(preview) and os.path.getsize(preview) > 20000:
+        return
+
+    dl = entry.get("download")
+    if not dl or not dl.get("files"):
+        return
+
+    os.makedirs(folder, exist_ok=True)
+    fmt = dl.get("format", "static")
+    print(f"  [DOWNLOAD] Fetching {entry['name']} ({script_code}, {fmt})...", flush=True)
+
+    if fmt == "variable":
+        from fontTools.varLib import instancer
+        _, url = next(iter(dl["files"].items()))
+        var_bytes = _download_bytes(url)
+        base_f = TTFont(io.BytesIO(var_bytes))
+        axes = {a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in base_f["fvar"].axes}
+        lo, _, hi = axes.get("wght", (100, 400, 900))
+        for wname, wval in VAR_INST_WEIGHTS:
+            wc = max(lo, min(hi, wval))
+            f = TTFont(io.BytesIO(var_bytes))
+            inst = instancer.instantiateVariableFont(
+                f, {"wght": wc}, inplace=True, overlap=instancer.OverlapMode.KEEP_AND_SET_FLAGS
+            )
+            dst = os.path.join(folder, f"{font_id}-{wname}.ttf")
+            inst.save(dst)
+        print(f"  [CACHED] {font_id}: instantiated {len(VAR_INST_WEIGHTS)} static TTF weights", flush=True)
+    else:
+        for fname, url in dl["files"].items():
+            dst = os.path.join(folder, fname)
+            if not os.path.exists(dst) or os.path.getsize(dst) < 20000:
+                data = _download_bytes(url)
+                with open(dst, "wb") as out:
+                    out.write(data)
+                print(f"    Saved {fname} ({len(data)//1024} KB)", flush=True)
+
+    # Fetch license into licenses/ if missing (kept lightweight)
+    lic_url = dl.get("licenseUrl")
+    if lic_url:
+        os.makedirs(LIC_DIR, exist_ok=True)
+        lic_dst = os.path.join(LIC_DIR, f"{font_id}-OFL.txt")
+        if not os.path.exists(lic_dst):
+            try:
+                with open(lic_dst, "wb") as lf:
+                    lf.write(_download_bytes(lic_url))
+            except Exception:
+                pass
 
 
 def bounds(font, ch):
@@ -255,11 +369,11 @@ def compute_sidebearing_pad_frac(latin_font):
     return min(0.035, (lat_width_index - 0.84) * 0.60)
 
 
-def src(family, weight):
-    p = os.path.join(ROOT, family, f"{family}-{weight}.ttf")
+def src(family, weight, script_code=None):
+    folder = get_font_folder(family, script_code)
+    p = os.path.join(folder, f"{family}-{weight}.ttf")
     if os.path.exists(p):
         return p
-    # Graceful fallback chain if a third-party family omits an intermediate weight
     fallbacks = {
         "Medium": ("Regular", "SemiBold", "Bold"),
         "SemiBold": ("Bold", "Medium", "Regular"),
@@ -267,7 +381,7 @@ def src(family, weight):
         "Bold": ("ExtraBold", "SemiBold", "Regular"),
     }
     for fb in fallbacks.get(weight, ("Regular",)):
-        fp = os.path.join(ROOT, family, f"{family}-{fb}.ttf")
+        fp = os.path.join(folder, f"{family}-{fb}.ttf")
         if os.path.exists(fp):
             return fp
     return p
@@ -277,11 +391,13 @@ def closest_script_weight(latin_path, script_family, script_code="ko", min_stem_
     """Select the script font weight whose scaled vertical stem best matches Latin 'T' stem."""
     if not script_family or script_family == "None":
         return None
-    profile = SCRIPT_PROFILES.get(script_code, DEFAULT_SCRIPT_PROFILES["ko"])
+    ensure_font_downloaded(script_code, script_family)
+    folder = get_font_folder(script_family, script_code)
+    profile = SCRIPT_PROFILES.get(script_code, DEFAULT_SCRIPT_PROFILES.get(script_code, DEFAULT_SCRIPT_PROFILES["ko"]))
     base_ratio = float(profile.get("heightRatio", HANGUL_RATIO))
     stem_factor = float(profile.get("stemFactor", HANGUL_STEM))
     h_glyph = profile.get("heightGlyph", "한")
-    s_glyph = profile.get("stemGlyph", "ㅣ")
+    stem_glyphs = profile.get("stemGlyphs") or [profile.get("stemGlyph", "ㅣ")]
 
     latin = TTFont(latin_path)
     lu = latin["head"].unitsPerEm
@@ -297,20 +413,35 @@ def closest_script_weight(latin_path, script_family, script_code="ko", min_stem_
     best = None
     best_heavier = None
     for w in WEIGHT_CANDIDATES:
-        path = os.path.join(ROOT, script_family, f"{script_family}-{w}.ttf")
+        path = os.path.join(folder, f"{script_family}-{w}.ttf")
         if not os.path.exists(path):
             continue
         sf = TTFont(path)
         su = sf["head"].unitsPerEm
         box = bounds(sf, h_glyph)
         if not box or (box[3] - box[1]) == 0:
+            # Fallback anchor glyph if heightGlyph missing
+            for alt in ("永", "漢", "中", "한", "あ"):
+                box = bounds(sf, alt)
+                if box and (box[3] - box[1]) > 0:
+                    break
+        if not box or (box[3] - box[1]) == 0:
             continue
-        s_stem_em = measure_stem_em(sf, s_glyph, (0.40, 0.50, 0.60))
+
+        s_stem_em = None
+        for sg in stem_glyphs:
+            s_stem_em = measure_stem_em(sf, sg, (0.35, 0.50, 0.65))
+            if s_stem_em and s_stem_em > 0.015:
+                break
         if s_stem_em is None:
-            sb = bounds(sf, s_glyph)
-            if not sb:
-                continue
-            s_stem_em = (sb[2] - sb[0]) / su
+            for sg in stem_glyphs:
+                sb = bounds(sf, sg)
+                if sb and (sb[2] - sb[0]) > 0:
+                    s_stem_em = (sb[2] - sb[0]) / su
+                    break
+        if s_stem_em is None:
+            s_stem_em = 0.085
+
         scale_em = ((cap_h / lu) * eff_ratio) / ((box[3] - box[1]) / su)
         measured_stem = s_stem_em * scale_em
         diff = abs(measured_stem - target_stem)
@@ -320,7 +451,7 @@ def closest_script_weight(latin_path, script_family, script_code="ko", min_stem_
         if min_stem_gt is not None and measured_stem > min_stem_gt + 0.005:
             if best_heavier is None or diff < best_heavier[0]:
                 best_heavier = cand
-    # Bold-contrast guard: ensure Bold weight is visibly heavier than Regular when a heavier weight is close
+
     if best_heavier is not None and best_heavier[0] <= 0.045:
         chosen = best_heavier
     else:
@@ -333,11 +464,21 @@ def closest_kr_weight(latin_path, kr_family):
     return closest_script_weight(latin_path, kr_family, "ko")
 
 
-def merge_multi(latin_path, script_layers):
+def _is_script_core_cp(cp, script_code):
+    if script_code == "ko":
+        return (0xAC00 <= cp <= 0xD7A3) or (0x3130 <= cp <= 0x318F)
+    if script_code == "ja":
+        return (0x3040 <= cp <= 0x30FF) or (0x31F0 <= cp <= 0x31FF) or (0x4E00 <= cp <= 0x9FFF)
+    if script_code == "zh":
+        return (0x4E00 <= cp <= 0x9FFF) or (0x3100 <= cp <= 0x312F)
+    return False
+
+
+def merge_multi(latin_path, script_layers, script_meta=None):
     """
     Merge base Latin/Vietnamese font with an ordered list of (script_code, script_ttf_path) layers.
     Enforces TrueType's 65,535 glyph budget and applies universal optical scaling, centering,
-    and horizontal rhythm harmonization.
+    and horizontal rhythm harmonization across KO / JA / ZH scripts.
     """
     font = TTFont(latin_path)
     upm = font["head"].unitsPerEm
@@ -352,30 +493,36 @@ def merge_multi(latin_path, script_layers):
     glyf, hmtx = font["glyf"], font["hmtx"]
     order = list(font.getGlyphOrder())
     os2 = font["OS/2"]
+    script_meta = script_meta or {}
 
     claimed_cps = set()
+    budget_truncated = False
+
     for script_code, script_path in script_layers:
         if not script_path or os.path.abspath(script_path) == os.path.abspath(latin_path):
-            # Same unified font (e.g. Pretendard GOV) already includes script glyphs
             profile = SCRIPT_PROFILES.get(script_code, {})
             if "codePageBit" in profile:
                 os2.ulCodePageRange1 |= 1 << int(profile["codePageBit"])
             continue
 
-        profile = SCRIPT_PROFILES.get(script_code, DEFAULT_SCRIPT_PROFILES["ko"])
+        profile = SCRIPT_PROFILES.get(script_code, DEFAULT_SCRIPT_PROFILES.get(script_code, DEFAULT_SCRIPT_PROFILES["ko"]))
         base_ratio = float(profile.get("heightRatio", HANGUL_RATIO))
         eff_ratio = compute_optical_ratio(font, base_ratio)
         h_glyph = profile.get("heightGlyph", "한")
-        center_glyphs = profile.get("centerGlyphs", ["한", "한", "가", "글"] if script_code == "ko" else [h_glyph])
+        center_glyphs = profile.get("centerGlyphs") or [h_glyph]
         ranges = [tuple(r) for r in profile.get("unicodeRanges", [])]
 
         sf = TTFont(script_path)
         box = bounds(sf, h_glyph)
         if not box or (box[3] - box[1]) == 0:
+            for alt in ("永", "漢", "中", "한", "あ"):
+                box = bounds(sf, alt)
+                if box and (box[3] - box[1]) > 0:
+                    break
+        if not box or (box[3] - box[1]) == 0:
             continue
         scale = cap_h * eff_ratio / (box[3] - box[1])
 
-        # Multi-glyph optical center alignment to Latin cap midpoint
         mids = []
         for cg in center_glyphs:
             cb = bounds(sf, cg)
@@ -385,40 +532,47 @@ def merge_multi(latin_path, script_layers):
         dy = cap_mid - scale * script_mid
 
         sf_cmap, sf_set, sf_hmtx = sf.getBestCmap(), sf.getGlyphSet(), sf["hmtx"]
+
+        # Prioritize Kana/Bopomofo/Hangul/Punctuation ahead of rare CJK ideographs if near 65,535 budget
+        def cp_priority(item):
+            cp = item[0]
+            if 0x3040 <= cp <= 0x31FF:
+                return (0, cp)
+            if 0xAC00 <= cp <= 0xD7A3:
+                return (1, cp)
+            if 0x3000 <= cp <= 0x303F or 0xFF00 <= cp <= 0xFFEF:
+                return (2, cp)
+            return (3, cp)
+
         added, done = {}, {}
-        for cp, gname in sorted(sf_cmap.items()):
+        for cp, gname in sorted(sf_cmap.items(), key=cp_priority):
             if not any(a <= cp <= b for a, b in ranges):
                 continue
-            # Higher-priority layer already claimed this codepoint (Han Unification safety)
             if cp in claimed_cps:
                 continue
-            is_hangul = (0xAC00 <= cp <= 0xD7A3) or (0x3130 <= cp <= 0x318F)
-            # Preserve Latin punctuation unless explicitly overriding Hangul Jamo/Syllables
-            if cp in latin_cmap and not is_hangul:
+            is_core = _is_script_core_cp(cp, script_code)
+            if cp in latin_cmap and not is_core:
                 continue
 
             if gname not in done:
                 raw_adv = sf_hmtx[gname][0] * scale
-                pad = round(raw_adv * pad_frac) if (is_hangul and pad_frac > 0) else 0
+                pad = round(raw_adv * pad_frac) if (is_core and pad_frac > 0) else 0
                 tx = pad / 2.0
+
+                if cp in latin_cmap and is_core:
+                    target_name = latin_cmap[cp]
+                else:
+                    if len(order) >= MAX_TRUETYPE_GLYPHS - 32:
+                        budget_truncated = True
+                        continue
+                    target_name = f"{script_code}_{cp:04X}"
+                    order.append(target_name)
 
                 rec = DecomposingRecordingPen(sf_set)
                 sf_set[gname].draw(rec)
                 pen = TTGlyphPen(None)
                 rec.replay(TransformPen(pen, (scale, 0, 0, scale, tx, dy)))
                 glyph = pen.glyph()
-
-                # Reuse existing glyph slot when overriding Hangul in a unified base font (e.g. PretendardGOV)
-                if cp in latin_cmap and is_hangul:
-                    target_name = latin_cmap[cp]
-                else:
-                    if len(order) >= MAX_TRUETYPE_GLYPHS - 16:
-                        raise RuntimeError(
-                            f"Glyph budget exceeded ({len(order)} >= {MAX_TRUETYPE_GLYPHS}) while merging {script_code}"
-                        )
-                    target_name = f"{script_code}_{cp:04X}"
-                    order.append(target_name)
-
                 glyf.glyphs[target_name] = glyph
                 glyph.recalcBounds(glyf)
                 hmtx.metrics[target_name] = (round(raw_adv) + pad, getattr(glyph, "xMin", 0))
@@ -432,7 +586,12 @@ def merge_multi(latin_path, script_layers):
         for sub in font["cmap"].tables:
             if sub.isUnicode() and sub.format != 14:
                 sub.cmap.update(added)
-        if "codePageBit" in profile:
+
+        # Set Windows OS/2 codepage bit (supports zh Traditional bit 20 as well as Simplified bit 18)
+        meta = script_meta.get(script_code) or {}
+        if script_code == "zh" and meta.get("variant") in ("TC", "HK"):
+            os2.ulCodePageRange1 |= 1 << int(profile.get("codePageBitTraditional", 20))
+        elif "codePageBit" in profile:
             os2.ulCodePageRange1 |= 1 << int(profile["codePageBit"])
 
     os2.recalcUnicodeRanges(font)
@@ -450,6 +609,8 @@ def merge_multi(latin_path, script_layers):
     font["post"].formatType = 3.0
     buf = io.BytesIO()
     font.save(buf)
+    if budget_truncated:
+        print(f"  [NOTE] Glyph budget cap ({MAX_TRUETYPE_GLYPHS}) reached; prioritized core glyphs cleanly.", flush=True)
     return buf.getvalue(), len(order)
 
 
@@ -471,7 +632,7 @@ def rename(data, family, suffix, weight):
         2: sub if ribbi else "Regular",
         3: f"SystemFontSwitcher;{full}",
         4: full,
-        5: "Version 2.100",
+        5: "Version 3.000",
         6: ps,
     }
     if not ribbi:
@@ -488,11 +649,35 @@ def rename(data, family, suffix, weight):
     return font
 
 
-def build_spec(combo_id, latin_family, scripts_dict):
+def _order_scripts(scripts_dict, han_priority="ja"):
+    """Order script layers deterministically: ko -> primary Han (ja/zh) -> secondary Han -> others."""
+    active = {k: v for k, v in (scripts_dict or {}).items() if v and v != "None"}
+    ordered = []
+    if "ko" in active:
+        ordered.append(("ko", active["ko"]))
+    han_order = ("zh", "ja") if han_priority == "zh" else ("ja", "zh")
+    for h in han_order:
+        if h in active:
+            ordered.append((h, active[h]))
+    for k, v in active.items():
+        if k not in ("ko", "ja", "zh"):
+            ordered.append((k, v))
+    return ordered
+
+
+def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
     """Build all 6 static .ttf weights + Variable.ttc for any (latin, scripts) specification."""
     out = os.path.join(OUT, combo_id)
     os.makedirs(out, exist_ok=True)
-    log, base = [f"[{combo_id}] Latin={latin_family} | Scripts={scripts_dict or 'None (Latin Only)'}"], {}
+    ordered_scripts = _order_scripts(scripts_dict, han_priority)
+    script_meta = {sc: get_script_entry(sc, sf) for sc, sf in ordered_scripts}
+
+    # Pre-ensure on-demand packs are downloaded before weight loop
+    for sc, sf in ordered_scripts:
+        ensure_font_downloaded(sc, sf)
+
+    log = [f"[{combo_id}] Latin={latin_family} | Scripts={ordered_scripts or 'None (Latin Only)'} | HanPriority={han_priority}"]
+    base = {}
     glyph_count = 0
 
     weight_order = [w for w in ("Regular", "Medium", "SemiBold", "Bold") if w in {v[0] for v in STATIC.values()}]
@@ -501,9 +686,7 @@ def build_spec(combo_id, latin_family, scripts_dict):
         lp = src(latin_family, w)
         layers = []
         layer_notes = []
-        for scode, sfam in (scripts_dict or {}).items():
-            if not sfam or sfam == "None":
-                continue
+        for scode, sfam in ordered_scripts:
             min_gt = medium_stems.get(scode) if w == "Bold" else None
             pick = closest_script_weight(lp, sfam, scode, min_stem_gt=min_gt)
             if pick:
@@ -511,7 +694,7 @@ def build_spec(combo_id, latin_family, scripts_dict):
                     medium_stems[scode] = pick[2]
                 layers.append((scode, pick[0]))
                 layer_notes.append(f"{scode}:{os.path.basename(pick[0])} (stem={pick[2]:.4f}/{pick[1]:.4f}em)")
-        merged_bytes, gcount = merge_multi(lp, layers)
+        merged_bytes, gcount = merge_multi(lp, layers, script_meta=script_meta)
         base[w] = merged_bytes
         glyph_count = max(glyph_count, gcount)
         log.append(f"  {os.path.basename(lp)} + [{', '.join(layer_notes) or 'Latin-Only'}] -> {gcount}/{MAX_TRUETYPE_GLYPHS} glyphs")
@@ -540,12 +723,21 @@ def build(combo):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="Modular Multi-Script Windows Font Merger")
+    parser = argparse.ArgumentParser(description="Modular Multi-Script Windows Font Merger (EN/VI + KO + JA + ZH)")
     parser.add_argument("presets", nargs="*", help="Preset IDs from catalog.json to build")
     parser.add_argument("--latin", help="Base Latin/VN font folder ID (e.g. Inter, IBMPlexSans)")
-    parser.add_argument("--script", action="append", default=[], help="Optional script layer as code:FontId (e.g. ko:SUIT)")
+    parser.add_argument("--script", action="append", default=[], help="Optional script layer as code:FontId (e.g. ko:SUIT, ja:BIZUDPGothic, zh:NotoSansSC)")
+    parser.add_argument("--han-priority", choices=("ja", "zh"), default="ja", help="Hanzi/Kanji priority when combining both Japanese and Chinese")
     parser.add_argument("--out-name", help="Output combo folder ID for custom mix")
+    parser.add_argument("--download", action="append", default=[], help="Download on-demand font pack(s) as code:FontId without building")
     args = parser.parse_args()
+
+    if args.download:
+        for item in args.download:
+            if ":" in item:
+                sc, fid = item.split(":", 1)
+                ensure_font_downloaded(sc.strip(), fid.strip())
+        return
 
     if args.latin:
         scripts = {}
@@ -554,9 +746,10 @@ def main():
                 k, v = s.split(":", 1)
                 if v and v != "None":
                     scripts[k.strip()] = v.strip()
-        suffix = "_".join(f"{k}_{v}" for k, v in scripts.items()) if scripts else "Only"
+        ordered = _order_scripts(scripts, args.han_priority)
+        suffix = "_".join(f"{k}_{v}" for k, v in ordered) if ordered else "Only"
         combo_id = args.out_name or f"Custom_{args.latin}_{suffix}"
-        print(build_spec(combo_id, args.latin, scripts), flush=True)
+        print(build_spec(combo_id, args.latin, scripts, han_priority=args.han_priority), flush=True)
         return
 
     wanted = args.presets or list(COMBOS)

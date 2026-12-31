@@ -60,18 +60,50 @@ namespace SystemFontSwitcher.Services
                 && File.Exists(Path.Combine(dir, $"SFS-{comboId}-Variable.ttc"));
         }
 
-        public string ResolveComboId(FontCatalog catalog, string latinId, string koreanId)
+        public bool IsScriptPackCached(ScriptPackEntry entry)
         {
-            bool hasKo = !string.IsNullOrEmpty(koreanId) && koreanId != "None";
+            if (entry == null || entry.id == "None" || string.IsNullOrEmpty(entry.folder)) return true;
+            string folderPath = Path.Combine(RootDir, "fonts", entry.folder.Replace('/', Path.DirectorySeparatorChar));
+            string preview = string.IsNullOrEmpty(entry.previewFile) ? $"{entry.id}-Regular.ttf" : entry.previewFile;
+            return File.Exists(Path.Combine(folderPath, preview));
+        }
+
+        public string ResolveComboId(FontCatalog catalog, string latinId, Dictionary<string, string> scripts, string hanPriority = "ja")
+        {
+            var active = new Dictionary<string, string>();
+            if (scripts != null)
+            {
+                foreach (var kv in scripts)
+                {
+                    if (!string.IsNullOrEmpty(kv.Value) && kv.Value != "None")
+                        active[kv.Key] = kv.Value;
+                }
+            }
+
+            // Match existing Quick Preset when active script map matches identically
             var match = catalog.presets.FirstOrDefault(p =>
             {
                 if (!string.Equals(p.latin, latinId, StringComparison.OrdinalIgnoreCase)) return false;
-                string pKo = (p.scripts != null && p.scripts.ContainsKey("ko")) ? p.scripts["ko"] : null;
-                if (!hasKo) return string.IsNullOrEmpty(pKo) || pKo == "None";
-                return string.Equals(pKo, koreanId, StringComparison.OrdinalIgnoreCase);
+                var pActive = (p.scripts ?? new Dictionary<string, string>())
+                    .Where(kv => !string.IsNullOrEmpty(kv.Value) && kv.Value != "None")
+                    .ToDictionary(kv => kv.Key, kv => kv.Value);
+                if (pActive.Count != active.Count) return false;
+                return pActive.All(kv => active.ContainsKey(kv.Key) && string.Equals(active[kv.Key], kv.Value, StringComparison.OrdinalIgnoreCase));
             });
             if (match != null) return match.id;
-            return hasKo ? $"Custom_{latinId}_ko_{koreanId}" : $"Custom_{latinId}_Only";
+
+            if (active.Count == 0) return $"Custom_{latinId}_Only";
+
+            var parts = new List<string>();
+            if (active.ContainsKey("ko")) parts.Add($"ko_{active["ko"]}");
+            var hanOrder = hanPriority == "zh" ? new[] { "zh", "ja" } : new[] { "ja", "zh" };
+            foreach (var h in hanOrder)
+                if (active.ContainsKey(h)) parts.Add($"{h}_{active[h]}");
+            foreach (var kv in active)
+                if (kv.Key != "ko" && kv.Key != "ja" && kv.Key != "zh")
+                    parts.Add($"{kv.Key}_{kv.Value}");
+
+            return $"Custom_{latinId}_{string.Join("_", parts)}";
         }
 
         public string GetActiveSegoeUiFont()
@@ -123,7 +155,7 @@ namespace SystemFontSwitcher.Services
             return (null, null);
         }
 
-        public async Task<EngineResult> BuildCustomComboAsync(string latinId, string koreanId, string comboId)
+        public async Task<EngineResult> BuildCustomComboAsync(string latinId, Dictionary<string, string> scripts, string hanPriority, string comboId)
         {
             var (exe, prefix) = FindPythonRunner();
             if (string.IsNullOrEmpty(exe))
@@ -136,9 +168,15 @@ namespace SystemFontSwitcher.Services
                 };
             }
 
-            var args = new StringBuilder($"{prefix}\"{MergerScriptPath}\" --latin \"{latinId}\" --out-name \"{comboId}\"");
-            if (!string.IsNullOrEmpty(koreanId) && koreanId != "None")
-                args.Append($" --script \"ko:{koreanId}\"");
+            var args = new StringBuilder($"{prefix}\"{MergerScriptPath}\" --latin \"{latinId}\" --out-name \"{comboId}\" --han-priority \"{hanPriority}\"");
+            if (scripts != null)
+            {
+                foreach (var kv in scripts)
+                {
+                    if (!string.IsNullOrEmpty(kv.Value) && kv.Value != "None")
+                        args.Append($" --script \"{kv.Key}:{kv.Value}\"");
+                }
+            }
 
             return await RunProcessCaptureAsync(exe, args.ToString(), RootDir);
         }

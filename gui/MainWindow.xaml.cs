@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -41,15 +42,30 @@ namespace SystemFontSwitcher
                 CmbBaseLatin.ItemsSource = _catalog.latinFonts;
                 if (_catalog.latinFonts.Count > 0) CmbBaseLatin.SelectedIndex = 0;
 
-                if (_catalog.scriptPacks != null && _catalog.scriptPacks.ContainsKey("ko"))
+                if (_catalog.scriptPacks != null)
                 {
-                    CmbKoreanPack.ItemsSource = _catalog.scriptPacks["ko"];
-                    CmbKoreanPack.SelectedIndex = _catalog.scriptPacks["ko"].Count > 1 ? 1 : 0;
+                    if (_catalog.scriptPacks.ContainsKey("ko"))
+                    {
+                        CmbKoreanPack.ItemsSource = _catalog.scriptPacks["ko"];
+                        CmbKoreanPack.SelectedIndex = _catalog.scriptPacks["ko"].Count > 1 ? 1 : 0;
+                    }
+                    if (_catalog.scriptPacks.ContainsKey("ja"))
+                    {
+                        CmbJapanesePack.ItemsSource = _catalog.scriptPacks["ja"];
+                        CmbJapanesePack.SelectedIndex = 0;
+                    }
+                    if (_catalog.scriptPacks.ContainsKey("zh"))
+                    {
+                        CmbChinesePack.ItemsSource = _catalog.scriptPacks["zh"];
+                        CmbChinesePack.SelectedIndex = 0;
+                    }
+
                     int latCount = _catalog.latinFonts.Count;
-                    int koCount = _catalog.scriptPacks["ko"].Count(x => x.id != "None");
-                    int totalMixes = latCount * (koCount + 1);
+                    int koCount = _catalog.scriptPacks.ContainsKey("ko") ? _catalog.scriptPacks["ko"].Count(x => x.id != "None") : 0;
+                    int jaCount = _catalog.scriptPacks.ContainsKey("ja") ? _catalog.scriptPacks["ja"].Count(x => x.id != "None") : 0;
+                    int zhCount = _catalog.scriptPacks.ContainsKey("zh") ? _catalog.scriptPacks["zh"].Count(x => x.id != "None") : 0;
                     if (TxtCustomSubtitle != null)
-                        TxtCustomSubtitle.Text = $"{latCount} Latin/VN × {koCount} Korean (+ Latin-Only) = {totalMixes} mixes — auto-matched in optical height, stroke weight, baseline & rhythm.";
+                        TxtCustomSubtitle.Text = $"{latCount} Latin/VN · {koCount} Korean · {jaCount} Japanese · {zhCount} Chinese (SC/TC) — auto-matched optically; JA/ZH download on demand.";
                 }
 
                 RefreshSystemStatus();
@@ -134,7 +150,7 @@ namespace SystemFontSwitcher
             if (BtnApply == null) return;
             if (NavCustom?.IsChecked == true)
             {
-                var (latin, ko, comboId) = GetCurrentCustomSelection();
+                var (_, _, _, _, _, comboId) = GetCurrentCustomSelection();
                 bool built = _engine.IsComboBuilt(comboId);
                 BtnApply.Content = built ? "Apply Custom Mix" : "Build & Apply Mix";
             }
@@ -144,9 +160,8 @@ namespace SystemFontSwitcher
             }
         }
 
-        private FontFamily LoadPreviewFontFamily(string comboId, LatinFontEntry latin, ScriptPackEntry ko)
+        private FontFamily LoadPreviewFontFamily(string comboId, LatinFontEntry latin, IEnumerable<ScriptPackEntry> scriptEntries)
         {
-            // Prefer the actual pre-merged .ttf (exact balanced output!)
             string mergedRegular = Path.Combine(_engine.RootDir, "fonts", "Merged", comboId, $"SFS-{comboId}-Regular.ttf");
             if (File.Exists(mergedRegular))
             {
@@ -154,47 +169,83 @@ namespace SystemFontSwitcher
                 return new FontFamily(new Uri(folderUri), "./#SFSwitch");
             }
 
-            // Fallback live composite preview from source TTFs
-            string spec = "";
+            var sources = new List<string>();
             if (latin != null && !string.IsNullOrEmpty(latin.previewFile))
             {
-                string lp = Path.Combine(_engine.RootDir, "fonts", latin.folder, latin.previewFile);
+                string lp = Path.Combine(_engine.RootDir, "fonts", latin.folder.Replace('/', Path.DirectorySeparatorChar), latin.previewFile);
                 if (File.Exists(lp))
                 {
                     var fam = Fonts.GetFontFamilies(lp).FirstOrDefault();
-                    if (fam != null) spec = fam.Source;
+                    if (fam != null) sources.Add(fam.Source);
                 }
             }
-            if (ko != null && !string.IsNullOrEmpty(ko.folder) && !string.IsNullOrEmpty(ko.previewFile))
+            if (scriptEntries != null)
             {
-                string kp = Path.Combine(_engine.RootDir, "fonts", ko.folder, ko.previewFile);
-                if (File.Exists(kp))
+                foreach (var se in scriptEntries)
                 {
-                    var kfam = Fonts.GetFontFamilies(kp).FirstOrDefault();
-                    if (kfam != null) spec = string.IsNullOrEmpty(spec) ? kfam.Source : $"{spec}, {kfam.Source}";
+                    if (se == null || se.id == "None" || string.IsNullOrEmpty(se.folder) || string.IsNullOrEmpty(se.previewFile)) continue;
+                    string sp = Path.Combine(_engine.RootDir, "fonts", se.folder.Replace('/', Path.DirectorySeparatorChar), se.previewFile);
+                    if (File.Exists(sp))
+                    {
+                        var sfam = Fonts.GetFontFamilies(sp).FirstOrDefault();
+                        if (sfam != null) sources.Add(sfam.Source);
+                    }
                 }
             }
-            return string.IsNullOrEmpty(spec) ? new FontFamily("Segoe UI") : new FontFamily(spec);
+            return sources.Count == 0 ? new FontFamily("Segoe UI") : new FontFamily(string.Join(", ", sources));
         }
 
         private void LstPresets_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (LstPresets.SelectedItem is not PresetEntry p || _catalog == null) return;
             var latin = _catalog.latinFonts.FirstOrDefault(x => x.id == p.latin);
-            string koId = (p.scripts != null && p.scripts.ContainsKey("ko")) ? p.scripts["ko"] : "None";
-            var ko = _catalog.scriptPacks.ContainsKey("ko") ? _catalog.scriptPacks["ko"].FirstOrDefault(x => x.id == koId) : null;
+            var list = new List<ScriptPackEntry>();
+            if (p.scripts != null)
+            {
+                foreach (var kv in p.scripts)
+                {
+                    if (_catalog.scriptPacks.ContainsKey(kv.Key))
+                    {
+                        var entry = _catalog.scriptPacks[kv.Key].FirstOrDefault(x => x.id == kv.Value);
+                        if (entry != null) list.Add(entry);
+                    }
+                }
+            }
 
             TxtPresetPreviewTitle.Text = $"Live DirectWrite Preview — {p.name}";
-            TxtLivePreview.FontFamily = LoadPreviewFontFamily(p.id, latin, ko);
+            TxtLivePreview.FontFamily = LoadPreviewFontFamily(p.id, latin, list);
         }
 
-        private (LatinFontEntry latin, ScriptPackEntry ko, string comboId) GetCurrentCustomSelection()
+        private (LatinFontEntry latin, ScriptPackEntry ko, ScriptPackEntry ja, ScriptPackEntry zh, string hanPriority, string comboId) GetCurrentCustomSelection()
         {
-            var latin = CmbBaseLatin.SelectedItem as LatinFontEntry;
-            var ko = CmbKoreanPack.SelectedItem as ScriptPackEntry;
-            if (latin == null || _catalog == null) return (null, null, "");
-            string comboId = _engine.ResolveComboId(_catalog, latin.id, ko?.id ?? "None");
-            return (latin, ko, comboId);
+            var latin = CmbBaseLatin?.SelectedItem as LatinFontEntry;
+            var ko = CmbKoreanPack?.SelectedItem as ScriptPackEntry;
+            var ja = CmbJapanesePack?.SelectedItem as ScriptPackEntry;
+            var zh = CmbChinesePack?.SelectedItem as ScriptPackEntry;
+            string hanPriority = (CmbHanPriority?.SelectedItem as ComboBoxItem)?.Tag as string ?? "ja";
+            if (latin == null || _catalog == null) return (null, null, null, null, hanPriority, "");
+
+            var scripts = BuildScriptsDict(ko, ja, zh);
+            string comboId = _engine.ResolveComboId(_catalog, latin.id, scripts, hanPriority);
+            return (latin, ko, ja, zh, hanPriority, comboId);
+        }
+
+        private static Dictionary<string, string> BuildScriptsDict(ScriptPackEntry ko, ScriptPackEntry ja, ScriptPackEntry zh)
+        {
+            var d = new Dictionary<string, string>();
+            if (ko != null && ko.id != "None") d["ko"] = ko.id;
+            if (ja != null && ja.id != "None") d["ja"] = ja.id;
+            if (zh != null && zh.id != "None") d["zh"] = zh.id;
+            return d;
+        }
+
+        private static string FormatMixLabel(LatinFontEntry latin, ScriptPackEntry ko, ScriptPackEntry ja, ScriptPackEntry zh)
+        {
+            var names = new List<string> { latin.name };
+            if (ko != null && ko.id != "None") names.Add(ko.name);
+            if (ja != null && ja.id != "None") names.Add(ja.name);
+            if (zh != null && zh.id != "None") names.Add(zh.name);
+            return names.Count == 1 ? $"{latin.name} (Latin Only)" : string.Join(" + ", names);
         }
 
         private void CustomMix_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateCustomPreview();
@@ -202,19 +253,37 @@ namespace SystemFontSwitcher
         private void UpdateCustomPreview()
         {
             if (_catalog == null || TxtCustomPreview == null) return;
-            var (latin, ko, comboId) = GetCurrentCustomSelection();
+            var (latin, ko, ja, zh, hanPriority, comboId) = GetCurrentCustomSelection();
             if (latin == null) return;
 
+            bool bothHan = (ja != null && ja.id != "None") && (zh != null && zh.id != "None");
+            if (CmbHanPriority != null) CmbHanPriority.IsEnabled = bothHan;
+
             bool built = _engine.IsComboBuilt(comboId);
-            string koLabel = (ko == null || ko.id == "None") ? "Latin Only" : ko.name;
+            var activeEntries = new[] { ko, ja, zh }.Where(x => x != null && x.id != "None").ToList();
+            var needDownload = activeEntries.Where(x => !_engine.IsScriptPackCached(x)).Select(x => x.name).ToList();
+
+            string mixLabel = FormatMixLabel(latin, ko, ja, zh);
             string previewKind = built ? "Exact Optical Merged Font" : "Source Preview (click Build & Preview for exact match)";
-            TxtCustomPreviewHeader.Text = $"{latin.name} + {koLabel}  ·  {previewKind}";
-            TxtCustomPreview.FontFamily = LoadPreviewFontFamily(comboId, latin, ko);
-            TxtCustomStatus.Text = built
-                ? $"Ready (pre-built: {comboId}) — balanced height, stem & baseline"
-                : $"On-demand mix ({comboId}) — auto-balances stem & height when built";
+            TxtCustomPreviewHeader.Text = $"{mixLabel}  ·  {previewKind}";
+
+            var previewOrder = hanPriority == "zh"
+                ? new[] { ko, zh, ja }
+                : new[] { ko, ja, zh };
+            TxtCustomPreview.FontFamily = LoadPreviewFontFamily(comboId, latin, previewOrder);
+
+            if (built)
+                TxtCustomStatus.Text = $"Ready (pre-built: {comboId}) — balanced height, stem & baseline";
+            else if (needDownload.Count > 0)
+                TxtCustomStatus.Text = $"On-demand pack ({string.Join(", ", needDownload)}) — auto-downloads & balances on build";
+            else
+                TxtCustomStatus.Text = $"Cached sources ready ({comboId}) — auto-balances height, stem & baseline on build";
+
             if (BtnBuildPreview != null)
+            {
                 BtnBuildPreview.Visibility = built ? Visibility.Collapsed : Visibility.Visible;
+                BtnBuildPreview.Content = needDownload.Count > 0 ? "Download, Build & Preview" : "Build & Preview Exact Mix";
+            }
             UpdateApplyButtonLabel();
         }
 
@@ -247,13 +316,13 @@ namespace SystemFontSwitcher
         private async void BtnBuildPreview_Click(object sender, RoutedEventArgs e)
         {
             if (_isBusy) return;
-            var (latin, ko, comboId) = GetCurrentCustomSelection();
+            var (latin, ko, ja, zh, hanPriority, comboId) = GetCurrentCustomSelection();
             if (latin == null) return;
-            string koId = ko?.id ?? "None";
-            string label = koId == "None" ? $"{latin.name} (Latin Only)" : $"{latin.name} + {ko.name}";
+            var scripts = BuildScriptsDict(ko, ja, zh);
+            string label = FormatMixLabel(latin, ko, ja, zh);
 
-            SetBusy(true, $"Building optically balanced preview for {label}...");
-            var buildRes = await _engine.BuildCustomComboAsync(latin.id, koId, comboId);
+            SetBusy(true, $"Downloading (if needed) & building balanced preview for {label}...");
+            var buildRes = await _engine.BuildCustomComboAsync(latin.id, scripts, hanPriority, comboId);
             if (!buildRes.Success)
             {
                 SetBusy(false, "Build failed");
@@ -297,16 +366,18 @@ namespace SystemFontSwitcher
             string comboId;
             string label;
             string latinId = null;
-            string koId = null;
+            Dictionary<string, string> scripts = null;
+            string hanPriority = "ja";
 
             if (NavCustom.IsChecked == true)
             {
-                var (latin, ko, cid) = GetCurrentCustomSelection();
+                var (latin, ko, ja, zh, hp, cid) = GetCurrentCustomSelection();
                 if (latin == null) return;
                 comboId = cid;
                 latinId = latin.id;
-                koId = ko?.id ?? "None";
-                label = koId == "None" ? $"{latin.name} (Latin Only)" : $"{latin.name} + {ko.name}";
+                scripts = BuildScriptsDict(ko, ja, zh);
+                hanPriority = hp;
+                label = FormatMixLabel(latin, ko, ja, zh);
             }
             else
             {
@@ -314,13 +385,13 @@ namespace SystemFontSwitcher
                 comboId = p.id;
                 label = p.name;
                 latinId = p.latin;
-                koId = (p.scripts != null && p.scripts.ContainsKey("ko")) ? p.scripts["ko"] : "None";
+                scripts = p.scripts ?? new Dictionary<string, string>();
             }
 
             if (!_engine.IsComboBuilt(comboId))
             {
-                SetBusy(true, $"Building balanced merged font for {label}...");
-                var buildRes = await _engine.BuildCustomComboAsync(latinId, koId, comboId);
+                SetBusy(true, $"Downloading (if needed) & building balanced font for {label}...");
+                var buildRes = await _engine.BuildCustomComboAsync(latinId, scripts, hanPriority, comboId);
                 if (!buildRes.Success)
                 {
                     SetBusy(false, "Build failed");

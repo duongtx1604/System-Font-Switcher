@@ -28,8 +28,11 @@ namespace SystemFontSwitcher.Models
         public string id { get; set; }
         public string name { get; set; }
         public string folder { get; set; }
+        public string variant { get; set; }
+        public string category { get; set; }
         public string style { get; set; }
         public string previewFile { get; set; }
+        public bool onDemand { get; set; }
 
         public override string ToString() => id == "None" ? name : $"{name}  —  {style}";
     }

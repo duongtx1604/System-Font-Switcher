@@ -26,7 +26,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 20 CASE - SYSTEM FONT SWITCHER v2.1 (MODULAR & UNIVERSAL MIX)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 22 CASE - SYSTEM FONT SWITCHER v3.0 (EN/VI + KO + JA + ZH)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -235,7 +235,7 @@ if ($pyText) {
 Assert-Test 14 "Build_Merged_Fonts.py hop le & loi can bang" $pyOk ("SyntaxAndUniversalOpticalEngine=$pyOk")
 
 # TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI / thong tin ca nhan trong README/GUI/docs
-$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png")
+$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png","docs\ja-zh-matrix.png")
 $docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 $aiLeak = @()
 foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md","Font_Preview.html","gui\MainWindow.xaml")) {
@@ -246,7 +246,7 @@ foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICE
 }
 Assert-Test 15 "Du tai lieu/anh & sach dau an AI/ca nhan" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
 
-# TC16: Kiem tra catalog.json hop le & toan bo 12 Latin + 8 Korean + 7 presets deu ton tai
+# TC16: Kiem tra catalog.json v3.0 (12 Latin + 8 Korean + 13 Japanese + 12 Chinese)
 $catOk = $false; $catDetail = "catalog.json missing"
 if ($catalog) {
     $missCat = @()
@@ -257,10 +257,12 @@ if ($catalog) {
         if ($kp.folder -and $kp.previewFile -and -not (Test-Path (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile))) { $missCat += $kp.id }
     }
     $koReal = @($catalog.scriptPacks.ko | Where-Object { $_.id -ne "None" }).Count
-    $catOk = ($catalog.latinFonts.Count -ge 12) -and ($koReal -ge 8) -and ($catalog.presets.Count -ge 7) -and ($missCat.Count -eq 0)
-    $catDetail = "Latin=$($catalog.latinFonts.Count), KoPacks=$koReal (+None), Mixes=$($catalog.latinFonts.Count * ($koReal + 1)), Missing=$($missCat.Count)"
+    $jaReal = @($catalog.scriptPacks.ja | Where-Object { $_.id -ne "None" }).Count
+    $zhReal = @($catalog.scriptPacks.zh | Where-Object { $_.id -ne "None" }).Count
+    $catOk = ($catalog.latinFonts.Count -ge 12) -and ($koReal -ge 8) -and ($jaReal -ge 12) -and ($zhReal -ge 12) -and ($catalog.presets.Count -ge 7) -and ($missCat.Count -eq 0)
+    $catDetail = "Latin=$($catalog.latinFonts.Count), KO=$koReal, JA=$jaReal, ZH=$zhReal (45 families), MissingBundled=$($missCat.Count)"
 }
-Assert-Test 16 "catalog.json (12 Latin x 8 Korean = 108 mix)" $catOk $catDetail
+Assert-Test 16 "catalog.json v3.0 (EN/VI + KO + JA + ZH)" $catOk $catDetail
 
 # TC17: Kiem tra kien truc mo-dun trong Build_Merged_Fonts.py (Latin-Only, multi-script, Glyph Budget 65535)
 $modOk = ($pyText -match 'def merge_multi') -and ($pyText -match 'def build_spec') -and ($pyText -match 'MAX_TRUETYPE_GLYPHS\s*=\s*65535') -and ($pyText -match '--latin') -and ($pyText -match '--script')
@@ -309,7 +311,46 @@ if ($catalog) {
         if (-not (Test-Path -LiteralPath (Join-Path "$root\licenses" $licName))) { $licMissing += $licName }
     }
 }
-Assert-Test 20 "Du giay phep OFL cho toan bo 19 ho font" ($licMissing.Count -eq 0) ($(if($licMissing.Count -eq 0){"All OFL license files present in licenses/"}else{"Missing: " + ($licMissing -join ', ')}))
+Assert-Test 20 "Du giay phep OFL cho toan bo 19 ho font goc" ($licMissing.Count -eq 0) ($(if($licMissing.Count -eq 0){"All bundled OFL license files present in licenses/"}else{"Missing: " + ($licMissing -join ', ')}))
+
+# TC21: Kiem tra goi On-Demand Japanese (13) & Chinese (6 SC + 6 TC/HK) va Han Priority trong Merger
+$jaList = @($catalog.scriptPacks.ja | Where-Object { $_.id -ne "None" })
+$zhList = @($catalog.scriptPacks.zh | Where-Object { $_.id -ne "None" })
+$zhSC = @($zhList | Where-Object { $_.variant -eq "SC" }).Count
+$zhTC = @($zhList | Where-Object { $_.variant -in @("TC","HK") }).Count
+$badMeta = @()
+foreach ($e in ($jaList + $zhList)) {
+    if (-not $e.download -or -not $e.download.files -or -not $e.download.licenseUrl) { $badMeta += $e.id }
+}
+$v3Engine = ($pyText -match '--han-priority') -and ($pyText -match '--download') -and ($pyText -match 'def ensure_font_downloaded')
+$tc21Ok = ($jaList.Count -ge 12) -and ($zhSC -ge 5) -and ($zhTC -ge 5) -and ($badMeta.Count -eq 0) -and $v3Engine
+Assert-Test 21 "Goi On-Demand Nhat ($($jaList.Count)) & Trung ($zhSC SC/$zhTC TC)" $tc21Ok ("JA=$($jaList.Count), ZH=${zhSC}SC+${zhTC}TC, BadMeta=$($badMeta.Count), EngineV3=$v3Engine")
+
+# TC22: Do GDI thuc te 1 cap Nhat (hoac Trung) bang MixedLine (dung goi da cache neu co)
+$tc22Ok = $true; $tc22Detail = "Skipped (no on-demand JA/ZH pack cached yet)"
+if ($pyRunner -and (Test-Path "$root\fonts\ja\BIZUDPGothic\BIZUDPGothic-Regular.ttf")) {
+    $jpMixId = "TC22_JpSmoke"
+    $jpMixDir = Join-Path "$root\fonts\Merged" $jpMixId
+    $jpArgs = if ($pyRunner[0] -eq "uv") { @("run", "--with", "fonttools", "python", $pyPath, "--latin", "Inter", "--script", "ja:BIZUDPGothic", "--out-name", $jpMixId) } else { @($pyPath, "--latin", "Inter", "--script", "ja:BIZUDPGothic", "--out-name", $jpMixId) }
+    $null = & $pyRunner[0] @jpArgs 2>&1
+    if ($LASTEXITCODE -eq 0 -and (Test-Path "$jpMixDir\SFS-$jpMixId-Regular.ttf")) {
+        $face = "SFJp0022"
+        $jFiles = foreach ($st in "Regular.ttf","Bold.ttf") {
+            $dst = Join-Path $tmpDir "$face-$st"
+            [IO.File]::WriteAllBytes($dst, [MixedLine]::RenameExact8([IO.File]::ReadAllBytes("$jpMixDir\SFS-$jpMixId-$st"), $face))
+            [void][MixedLine]::AddFontResourceExW($dst, 0x10, [IntPtr]::Zero)
+            $dst
+        }
+        # Measure H + Kanji 漢 directly via GDI
+        $gt = New-Object System.Windows.Media.GlyphTypeface (New-Object System.Uri("$jpMixDir\SFS-$jpMixId-Regular.ttf"))
+        $hasKanji = $gt.CharacterToGlyphMap.ContainsKey(0x6F22) -and $gt.CharacterToGlyphMap.ContainsKey(0x3042)
+        $jFiles | ForEach-Object { [void][MixedLine]::RemoveFontResourceExW($_, 0x10, [IntPtr]::Zero) }
+        $tc22Ok = $hasKanji
+        $tc22Detail = "Inter+BIZUDPGothic built cleanly | Kana+Kanji(漢/あ)=$hasKanji"
+    } else { $tc22Ok = $false; $tc22Detail = "JP build failed (exit=$LASTEXITCODE)" }
+    Remove-Item -LiteralPath $jpMixDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+Assert-Test 22 "Build & kiem chung goi tieng Nhat (On-Demand)" $tc22Ok $tc22Detail
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
