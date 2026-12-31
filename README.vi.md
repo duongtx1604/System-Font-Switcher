@@ -1,10 +1,14 @@
-# System Font Switcher (v3.2)
+# System Font Switcher (v4.0 — 100 Họ Font Đa Ngôn Ngữ)
 
-Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ **55 họ font mã nguồn mở (12 Latin/Việt · 18 Hàn gồm 10 font dễ thương/vui vẻ · 13 Nhật · 12 Trung)**, tích hợp **Optical Synthetic Bold** cho font 1-weight và **tự lấp đủ 11.172/11.172 âm tiết Hangul thật**.
+Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, dễ thương, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ tròn **100 họ font mã nguồn mở (30 Latin/Việt · 28 Hàn · 22 Nhật · 20 Trung)**, tích hợp **Optical Synthetic Bold** cho cả font Latin & CJK 1-weight và **tự lấp đủ 11.172/11.172 âm tiết Hangul thật**.
 
 **[⬇ Tải bản mới nhất (zip)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)** · [English](README.md)
 
 ![Giao diện GUI Custom Mix v3.0 đa ngôn ngữ Anh/Việt/Hàn/Nhật/Trung](docs/gui-custom-mix.png)
+
+## Bộ sưu tập 100 họ font (v4.0) — Dễ thương, Đa dạng & Đo GDI chuẩn từng pixel
+
+![Bảng đối chiếu GDI thực tế cho 8 cặp phối dễ thương mới nhất v4.0 qua cả 4 hệ chữ](docs/v4-cute-100-matrix.png)
 
 ## Kiểm chứng GDI thực tế: Tiếng Nhật, Tiếng Trung (SC/TC) & Đa ngôn ngữ (`EN/VI + KR + JP`)
 
@@ -24,18 +28,19 @@ Ngay cả 8 font gốc chỉ có 1 file `Regular` (`Cafe24 Ssurround Air`, `Gowu
 
 ![Kiểm chứng từng pixel ở 15px và phóng to 34px cho Optical Synthetic Bold](docs/synthetic-bold-audit.png)
 
-## Danh mục 55 họ font mô-đun
+## Danh mục tròn 100 họ font mô-đun
 
-- **12 họ Latin/Việt (đóng gói sẵn — 100% đủ dấu tiếng Việt phức tạp):**
-  `Inter` · `Plus Jakarta Sans` · `Lexend` · `Be Vietnam Pro` · `Pretendard GOV` · `IBM Plex Sans` · `Roboto` · `Noto Sans` · `Manrope` · `Nunito Sans` · `Open Sans` · `Source Sans 3`
-- **18 gói Tiếng Hàn (8 UI đóng gói sẵn + 10 Dễ thương/Vui vẻ tải On-Demand):**
+- **30 họ Latin/Việt (100% đủ dấu tiếng Việt phức tạp — 12 đóng gói sẵn + 18 dễ thương/bo tròn/serif tải On-Demand):**
+  - *UI chuẩn (12):* `Inter` · `Plus Jakarta Sans` · `Lexend` · `Be Vietnam Pro` · `Pretendard GOV` · `IBM Plex Sans` · `Roboto` · `Noto Sans` · `Manrope` · `Nunito Sans` · `Open Sans` · `Source Sans 3`
+  - *Dễ thương · Bo tròn · Viết tay sạch · Serif ấm (18):* `Quicksand` · `Nunito` · `Varela Round` · `Comfortaa` · `Baloo 2` · `Mali` · `Patrick Hand` · `Itim` · `Playpen Sans` · `Shantell Sans` · `Montserrat` · `Signika Negative` · `Bitter` · `Lora` · `Merriweather` · `Pangolin` · `Sriracha` · `Space Grotesk`
+- **28 gói Tiếng Hàn (8 UI đóng gói sẵn + 20 Dễ thương/Vui vẻ/Serif tải On-Demand — tất cả đều đủ 11.172 Hangul thật):**
   - *UI chuẩn / Hiện đại (8):* `SUIT` · `Wanted Sans` · `Pretendard GOV` · `IBM Plex Sans KR` · `Spoqa Han Sans Neo` · `LINE Seed KR` · `NanumSquare Neo` · `Noto Sans KR`
-  - *Dễ thương · Bo tròn · Vui vẻ (10):* `NanumSquare Round` · `Tmoney RoundWind` · `Cafe24 Ssurround Air` · `Gowun Dodum` · `Dongle` · `Jua (Baemin)` · `Sunflower` · `Orbit` · `Stylish` · `Gaegu`
-- **13 gói Tiếng Nhật (tải On-Demand khi chọn — Gothic, Bo tròn, Mincho & Kai):**
-  `BIZ UDPGothic` · `LINE Seed JP` · `IBM Plex Sans JP` · `Noto Sans JP` · `M PLUS 1` · `M PLUS 2` · `M PLUS Rounded 1c` · `Zen Kaku Gothic New` · `Zen Maru Gothic` · `Murecho` · `BIZ UDPMincho` · `Shippori Mincho` · `Klee One`
-- **12 gói Tiếng Trung (tải On-Demand khi chọn — cân bằng 6 Giản thể SC + 6 Phồn thể TC/HK):**
-  - *Giản thể (`SC`):* `Noto Sans SC` · `LXGW WenKai (Lite)` · `LXGW Neo XiHei` · `LXGW Marker Gothic` · `WD-XL Lubrifont SC` · `Noto Serif SC`
-  - *Phồn thể (`TC/HK`):* `Noto Sans TC` · `Noto Sans HK` · `Chiron Hei HK` · `Chiron GoRound TC` · `LXGW WenKai TC` · `Noto Serif TC`
+  - *Dễ thương · Bo tròn · Truyện tranh · Serif dịu (20):* `NanumSquare Round` · `Tmoney RoundWind` · `Cafe24 Ssurround Air` · `Gowun Dodum` · `Dongle` · `Jua (Baemin)` · `Sunflower` · `Orbit` · `Stylish` · `Gaegu` · `Do Hyeon (Baemin)` · `Gamja Flower` · `Poor Story` · `Single Day` · `Hi Melody` · `Cute Font` · `Gugi` · `Gowun Batang` · `Hahmlet` · `Yeon Sung`
+- **22 gói Tiếng Nhật (tải On-Demand — Gothic, Bo tròn Maru, Dễ thương Pop/Viết tay, Mincho & Kai):**
+  `BIZ UDPGothic` · `LINE Seed JP` · `IBM Plex Sans JP` · `Noto Sans JP` · `M PLUS 1` · `M PLUS 2` · `M PLUS Rounded 1c` · `Zen Kaku Gothic New` · `Zen Maru Gothic` · `Murecho` · `BIZ UDPMincho` · `Shippori Mincho` · `Klee One` · `Kiwi Maru` · `Kosugi Maru` · `Yomogi` · `Hachi Maru Pop` · `Yusei Magic` · `Kaisei Decol` · `Kaisei Opti` · `Shippori Antique` · `Noto Serif JP`
+- **20 gói Tiếng Trung (tải On-Demand — cân bằng 10 Giản thể SC + 10 Phồn thể TC/HK):**
+  - *Giản thể (`SC`, 10):* `Noto Sans SC` · `LXGW WenKai (Lite)` · `LXGW Neo XiHei` · `LXGW Marker Gothic` · `WD-XL Lubrifont SC` · `Noto Serif SC` · `ZCOOL KuaiLe` · `ZCOOL HuangYou` · `ZCOOL XiaoWei` · `LXGW XiHei`
+  - *Phồn thể (`TC/HK`, 10):* `Noto Sans TC` · `Noto Sans HK` · `Chiron Hei HK` · `Chiron GoRound TC` · `LXGW WenKai TC` · `Noto Serif TC` · `Open Huninn` · `Iansui` · `Chocolate Classical` · `Chiron Sung HK`
 
 ## Cách dùng
 

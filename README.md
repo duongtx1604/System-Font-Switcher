@@ -3,7 +3,7 @@
 # System Font Switcher for Windows 10/11
 
 **Make Windows system fonts sharper, cleaner, and easier on the eyes — with unified English, Vietnamese, Korean, Japanese, and Chinese typography.**
-55 Open-Source Families (12 Latin/VN · 18 Korean incl. 10 Cute/Cheerful · 13 Japanese · 12 Chinese SC/TC) · Native Desktop GUI · Zero DLL Injection · 100% Reversible
+100 Open-Source Families (30 Latin/VN · 28 Korean · 22 Japanese · 20 Chinese SC/TC) · Native Desktop GUI · Zero DLL Injection · 100% Reversible
 
 [![Latest release](https://img.shields.io/github/v/release/duongtx1604/System-Font-Switcher?sort=semver&label=download)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/duongtx1604/System-Font-Switcher/total)](https://github.com/duongtx1604/System-Font-Switcher/releases)
@@ -17,11 +17,11 @@
 
 ---
 
-## Desktop GUI v3.0 & Multi-Script Custom Mix
+## Desktop GUI v4.0 — 100 Modular Open-Source Font Families
 
-Launch **`SystemFontSwitcher.exe`** (a lightweight **~64 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) to apply **7 pre-built Quick Presets** in one click, or freely combine **any of 12 Latin/Vietnamese base fonts** with optional **Korean (8)**, **Japanese (13)**, and **Chinese SC/TC (12)** packs—even **multi-script mixes like EN/VI + Korean + Japanese in one single `.ttf` file**! Japanese and Chinese packs download cleanly **on demand** from official upstream sources so the repository stays lean and fast.
+Launch **`SystemFontSwitcher.exe`** (a lightweight **~67 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) to apply **7 pre-built Quick Presets** in one click, or freely mix **100 open-source font families** (**30 Latin/VN · 28 Korean · 22 Japanese · 20 Chinese SC/TC**) spanning crisp UI, rounded, bubbly, cheerful hand, storybook, retro, Maru, Kai, and Mincho/Song serif styles—all optically matched in height, stroke density, and baseline! On-demand packs download automatically from official upstream Google Fonts / GitHub sources so the repository stays lean and fast.
 
-![System Font Switcher v3.0 Multi-Script Custom Mix GUI with Live Multilingual DirectWrite Preview](docs/gui-custom-mix.png)
+![System Font Switcher v4.0 Multi-Script Custom Mix GUI with 100 Open-Source Families](docs/gui-custom-mix.png)
 
 <details>
 <summary><strong>View Quick Presets GUI screenshot</strong></summary>
@@ -32,7 +32,11 @@ Launch **`SystemFontSwitcher.exe`** (a lightweight **~64 KB** native .NET 4.8 WP
 
 ---
 
-## Real Windows GDI Proof: Every Language Pair Stays Matched
+## Real Windows GDI Proof: Every Language & Style Stays Matched
+
+### 100-Font Showcase (v4.0): Cute, Rounded, Bouncy & Warm Mixes Across EN/VI, KO, JA & ZH
+
+![Real Windows GDI ClearType showcase across 8 diverse cute v4.0 mixes in English, Vietnamese, Korean, Japanese, and Chinese](docs/v4-cute-100-matrix.png)
 
 ### Japanese (Gothic, Variable & Mincho), Chinese (SC/TC, Heiti & Kai) & Dual-CJK (`EN/VI + KR + JP`)
 
@@ -81,7 +85,25 @@ Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgu
 
 ---
 
-## Modular Font Catalog (45 Open-Source Families)
+## Modular Font Catalog (**100 Open-Source Families**)
+
+- **30 Base Latin & Vietnamese Families** *(100% Vietnamese compound diacritics verified — 12 bundled + 18 on-demand)*:
+  - *Bundled Clean UI (12):* `Inter`, `Plus Jakarta Sans`, `Lexend`, `Be Vietnam Pro`, `Pretendard GOV`, `IBM Plex Sans`, `Roboto`, `Noto Sans`, `Manrope`, `Nunito Sans`, `Open Sans`, `Source Sans 3`.
+  - *On-Demand Cute, Rounded, Playful & Warm Serif (18):* `Quicksand`, `Nunito`, `Varela Round`, `Comfortaa`, `Baloo 2`, `Mali`, `Patrick Hand`, `Itim`, `Playpen Sans`, `Shantell Sans`, `Montserrat`, `Signika Negative`, `Bitter`, `Lora`, `Merriweather`, `Pangolin`, `Sriracha`, `Space Grotesk`.
+- **28 Korean Hangul Families** *(all 11,172/11,172 real Hangul auto-completed — 8 bundled + 20 on-demand)*:
+  - *Bundled UI & Editorial (8):* `SUIT`, `Wanted Sans`, `Pretendard GOV`, `IBM Plex Sans KR`, `Spoqa Han Sans Neo`, `LINE Seed KR`, `NanumSquare Neo`, `Noto Sans KR`.
+  - *On-Demand Cute, Rounded, Cheerful & Serif (20):* `NanumSquare Round`, `Tmoney RoundWind`, `Cafe24 Ssurround Air`, `Gowun Dodum`, `Dongle`, `Jua (Baemin)`, `Sunflower`, `Orbit`, `Stylish`, `Gaegu`, `Do Hyeon (Baemin)`, `Gamja Flower`, `Poor Story`, `Single Day`, `Hi Melody`, `Cute Font`, `Gugi`, `Gowun Batang`, `Hahmlet`, `Yeon Sung`.
+- **22 Japanese Families** *(on-demand — Gothic, UD, Maru, Cute Pop/Hand, Mincho & Kai)*:
+  - *UI & Editorial (13):* `BIZ UDPGothic`, `LINE Seed JP`, `IBM Plex Sans JP`, `Noto Sans JP`, `M PLUS 1`, `M PLUS 2`, `M PLUS Rounded 1c`, `Zen Kaku Gothic New`, `Zen Maru Gothic`, `Murecho`, `BIZ UDPMincho`, `Shippori Mincho`, `Klee One`.
+  - *Cute, Maru, Cozy & Decorative Serif (9):* `Kiwi Maru`, `Kosugi Maru`, `Yomogi`, `Hachi Maru Pop`, `Yusei Magic`, `Kaisei Decol`, `Kaisei Opti`, `Shippori Antique`, `Noto Serif JP`.
+- **20 Chinese Families** *(on-demand — balanced **10 Simplified SC + 10 Traditional TC/HK**)*:
+  - *Simplified SC (10):* `Noto Sans SC`, `LXGW WenKai (Lite)`, `LXGW Neo XiHei`, `LXGW Marker Gothic`, `WD-XL Lubrifont SC`, `Noto Serif SC`, `ZCOOL KuaiLe`, `ZCOOL HuangYou`, `ZCOOL XiaoWei`, `LXGW XiHei`.
+  - *Traditional TC/HK (10):* `Noto Sans TC`, `Noto Sans HK`, `Chiron Hei HK`, `Chiron GoRound TC`, `LXGW WenKai TC`, `Noto Serif TC`, `Open Huninn`, `Iansui`, `Chocolate Classical`, `Chiron Sung HK`.
+
+*(Full per-family metadata, upstream repositories, and OFL/Apache/IPA licenses are defined in [`catalog.json`](catalog.json) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).)*
+
+<details>
+<summary><strong>Expand detailed tables of core bundled & featured packs</strong></summary>
 
 ### 1. Base Latin & Vietnamese Fonts (12 Bundled — 100% Vietnamese Verified)
 
@@ -170,6 +192,8 @@ Auto-downloaded from official Google Fonts / GitHub Releases when selected:
 | **Chiron GoRound TC** | `[TC · Rounded]` | Soft modern rounded Traditional Chinese UI (Variable TTF) |
 | **LXGW WenKai TC** | `[TC · Kai]` | Traditional Chinese semi-Kai reading & UI font (3 weights) |
 | **Noto Serif TC** | `[TC · Song Serif]` | Google & Adobe Traditional Chinese editorial serif (Variable TTF) |
+
+</details>
 
 ---
 

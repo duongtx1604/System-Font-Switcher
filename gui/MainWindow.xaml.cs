@@ -64,8 +64,9 @@ namespace SystemFontSwitcher
                     int koCount = _catalog.scriptPacks.ContainsKey("ko") ? _catalog.scriptPacks["ko"].Count(x => x.id != "None") : 0;
                     int jaCount = _catalog.scriptPacks.ContainsKey("ja") ? _catalog.scriptPacks["ja"].Count(x => x.id != "None") : 0;
                     int zhCount = _catalog.scriptPacks.ContainsKey("zh") ? _catalog.scriptPacks["zh"].Count(x => x.id != "None") : 0;
+                    int total = latCount + koCount + jaCount + zhCount;
                     if (TxtCustomSubtitle != null)
-                        TxtCustomSubtitle.Text = $"{latCount} Latin/VN · {koCount} Korean · {jaCount} Japanese · {zhCount} Chinese (SC/TC) — auto-matched optically; JA/ZH download on demand.";
+                        TxtCustomSubtitle.Text = $"{total} Open-Source Families ({latCount} Latin/VN · {koCount} Korean · {jaCount} Japanese · {zhCount} Chinese) — auto-matched optically on demand.";
                 }
 
                 RefreshSystemStatus();
@@ -261,7 +262,9 @@ namespace SystemFontSwitcher
 
             bool built = _engine.IsComboBuilt(comboId);
             var activeEntries = new[] { ko, ja, zh }.Where(x => x != null && x.id != "None").ToList();
-            var needDownload = activeEntries.Where(x => !_engine.IsScriptPackCached(x)).Select(x => x.name).ToList();
+            var needDownload = new List<string>();
+            if (!_engine.IsLatinFontCached(latin)) needDownload.Add(latin.name);
+            needDownload.AddRange(activeEntries.Where(x => !_engine.IsScriptPackCached(x)).Select(x => x.name));
 
             string mixLabel = FormatMixLabel(latin, ko, ja, zh);
             string previewKind = built ? "Exact Optical Merged Font" : "Source Preview (click Build & Preview for exact match)";

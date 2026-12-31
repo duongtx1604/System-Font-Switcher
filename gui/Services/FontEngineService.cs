@@ -60,6 +60,14 @@ namespace SystemFontSwitcher.Services
                 && File.Exists(Path.Combine(dir, $"SFS-{comboId}-Variable.ttc"));
         }
 
+        public bool IsLatinFontCached(LatinFontEntry entry)
+        {
+            if (entry == null || string.IsNullOrEmpty(entry.folder)) return true;
+            string folderPath = Path.Combine(RootDir, "fonts", entry.folder.Replace('/', Path.DirectorySeparatorChar));
+            string preview = string.IsNullOrEmpty(entry.previewFile) ? $"{entry.id}-Regular.ttf" : entry.previewFile;
+            return File.Exists(Path.Combine(folderPath, preview));
+        }
+
         public bool IsScriptPackCached(ScriptPackEntry entry)
         {
             if (entry == null || entry.id == "None" || string.IsNullOrEmpty(entry.folder)) return true;

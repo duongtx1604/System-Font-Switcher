@@ -174,14 +174,21 @@ def _download_bytes(url):
     return data
 
 
-def ensure_font_downloaded(script_code, font_id):
-    """Download on-demand Japanese/Chinese font pack from catalog.json and instantiate Variable TTFs if needed."""
-    entry = get_script_entry(script_code, font_id)
+def get_latin_entry(font_id):
+    for lf in CATALOG.get("latinFonts", []):
+        if lf.get("id") == font_id:
+            return lf
+    return None
+
+
+def _ensure_entry_downloaded(entry, label_code):
+    """Download on-demand Latin or script pack from catalog.json and instantiate Variable TTFs cleanly."""
     if not entry or not entry.get("folder"):
         return
+    font_id = entry["id"]
     folder = os.path.join(ROOT, entry["folder"].replace("/", os.sep))
     preview = os.path.join(folder, entry.get("previewFile", f"{font_id}-Regular.ttf"))
-    if os.path.exists(preview) and os.path.getsize(preview) > 20000:
+    if os.path.exists(preview) and os.path.getsize(preview) > 15000:
         return
 
     dl = entry.get("download")
@@ -190,7 +197,7 @@ def ensure_font_downloaded(script_code, font_id):
 
     os.makedirs(folder, exist_ok=True)
     fmt = dl.get("format", "static")
-    print(f"  [DOWNLOAD] Fetching {entry['name']} ({script_code}, {fmt})...", flush=True)
+    print(f"  [DOWNLOAD] Fetching {entry['name']} ({label_code}, {fmt})...", flush=True)
 
     if fmt == "variable":
         from fontTools.varLib import instancer
@@ -199,11 +206,14 @@ def ensure_font_downloaded(script_code, font_id):
         base_f = TTFont(io.BytesIO(var_bytes))
         axes = {a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in base_f["fvar"].axes}
         lo, _, hi = axes.get("wght", (100, 400, 900))
+        base_loc = {tag: vals[1] for tag, vals in axes.items() if tag != "wght"}
         for wname, wval in VAR_INST_WEIGHTS:
             wc = max(lo, min(hi, wval))
+            loc = dict(base_loc)
+            loc["wght"] = wc
             f = TTFont(io.BytesIO(var_bytes))
             inst = instancer.instantiateVariableFont(
-                f, {"wght": wc}, inplace=True, overlap=instancer.OverlapMode.KEEP_AND_SET_FLAGS
+                f, loc, inplace=True, overlap=instancer.OverlapMode.KEEP_AND_SET_FLAGS
             )
             dst = os.path.join(folder, f"{font_id}-{wname}.ttf")
             inst.save(dst)
@@ -211,13 +221,12 @@ def ensure_font_downloaded(script_code, font_id):
     else:
         for fname, url in dl["files"].items():
             dst = os.path.join(folder, fname)
-            if not os.path.exists(dst) or os.path.getsize(dst) < 20000:
+            if not os.path.exists(dst) or os.path.getsize(dst) < 15000:
                 data = _download_bytes(url)
                 with open(dst, "wb") as out:
                     out.write(data)
                 print(f"    Saved {fname} ({len(data)//1024} KB)", flush=True)
 
-    # Fetch license into licenses/ if missing (kept lightweight)
     lic_url = dl.get("licenseUrl")
     if lic_url:
         os.makedirs(LIC_DIR, exist_ok=True)
@@ -228,6 +237,15 @@ def ensure_font_downloaded(script_code, font_id):
                     lf.write(_download_bytes(lic_url))
             except Exception:
                 pass
+
+
+def ensure_latin_downloaded(font_id):
+    _ensure_entry_downloaded(get_latin_entry(font_id), "latin")
+
+
+def ensure_font_downloaded(script_code, font_id):
+    """Download on-demand Japanese/Chinese/Korean font pack from catalog.json and instantiate Variable TTFs if needed."""
+    _ensure_entry_downloaded(get_script_entry(script_code, font_id), script_code)
 
 
 def bounds(font, ch):
@@ -582,14 +600,44 @@ def _count_hangul_syllables(font_path):
     return count
 
 
-def merge_multi(latin_path, script_layers, script_meta=None):
+def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em=0.0):
     """
     Merge base Latin/Vietnamese font with an ordered list of (script_code, script_ttf_path[, synth_bold_em]) layers.
     Enforces TrueType's 65,535 glyph budget and applies universal optical scaling, centering,
-    optical synthetic bold (when a 1-weight script needs Bold contrast), and horizontal rhythm.
+    optical synthetic bold (when a 1-weight Latin or CJK font needs Bold contrast), and horizontal rhythm.
     """
     font = TTFont(latin_path)
     upm = font["head"].unitsPerEm
+    glyf, hmtx = font["glyf"], font["hmtx"]
+
+    # Optional Optical Synthetic Bold for 1-weight Latin fonts (e.g. Varela Round, Itim, Patrick Hand)
+    if latin_synth_bold_em > 0:
+        lb_x = latin_synth_bold_em * upm
+        lb_y = lb_x * SYNTH_BOLD_Y_RATIO
+        lb_adv = round(lb_x * 0.85)
+        lat_set = font.getGlyphSet()
+        for gname in list(font.getGlyphOrder()):
+            if gname == ".notdef":
+                continue
+            if gname not in glyf:
+                continue
+            g = glyf[gname]
+            if not g or g.numberOfContours == 0:
+                continue
+            if g.isComposite():
+                rec = DecomposingRecordingPen(lat_set)
+                lat_set[gname].draw(rec)
+                if not rec.value:
+                    continue
+                pen = TTGlyphPen(None)
+                rec.replay(pen)
+                g = pen.glyph()
+                glyf.glyphs[gname] = g
+            _embolden_tt_glyph(g, lb_x, lb_y)
+            g.recalcBounds(glyf)
+            adv, lsb = hmtx.metrics[gname]
+            hmtx.metrics[gname] = (adv + lb_adv, getattr(g, "xMin", lsb))
+
     cap_b = bounds(font, "H")
     cap_y0 = cap_b[1] if cap_b else 0
     cap_y1 = cap_b[3] if cap_b else int(upm * 0.71)
@@ -598,7 +646,6 @@ def merge_multi(latin_path, script_layers, script_meta=None):
     pad_frac = compute_sidebearing_pad_frac(font)
 
     latin_cmap = font.getBestCmap()
-    glyf, hmtx = font["glyf"], font["hmtx"]
     order = list(font.getGlyphOrder())
     os2 = font["OS/2"]
     script_meta = script_meta or {}
@@ -802,7 +849,8 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
     ordered_scripts = _order_scripts(scripts_dict, han_priority)
     script_meta = {sc: get_script_entry(sc, sf) for sc, sf in ordered_scripts}
 
-    # Pre-ensure on-demand packs are downloaded before weight loop
+    # Pre-ensure on-demand Latin + script packs are downloaded before weight loop
+    ensure_latin_downloaded(latin_family)
     for sc, sf in ordered_scripts:
         ensure_font_downloaded(sc, sf)
 
@@ -825,8 +873,15 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
                 elif os.path.exists(src("WantedSans", "Regular", "ko")):
                     ko_fallback_fam = "WantedSans"
 
+    medium_latin_path = None
     for w in weight_order:
         lp = src(latin_family, w)
+        if w == "Medium":
+            medium_latin_path = lp
+        latin_sb = 0.0
+        if w in ("SemiBold", "Bold") and medium_latin_path and os.path.abspath(lp) == os.path.abspath(medium_latin_path):
+            latin_sb = 0.020 if w == "SemiBold" else 0.032
+
         layers = []
         layer_notes = []
         for scode, sfam in ordered_scripts:
@@ -834,38 +889,36 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
             pick = closest_script_weight(lp, sfam, scode, min_stem_gt=min_gt)
             if pick:
                 picked_path, target_stem, measured_stem = pick
+                if latin_sb > 0:
+                    target_stem += latin_sb * 0.90
                 if w == "Medium":
                     medium_stems[scode] = measured_stem
                     medium_paths[scode] = picked_path
 
-                # Optical Synthetic Bold: if a 1-weight (or sparse) script reused the exact same file
-                # for SemiBold/Bold and is visibly thinner than target_stem, cleanly offset contours!
                 synth_em = 0.0
                 if w in ("SemiBold", "Bold") and picked_path == medium_paths.get(scode):
                     delta = target_stem - measured_stem
                     if delta >= SYNTH_BOLD_MIN_DELTA_EM:
-                        # Scale conservatively (SemiBold uses ~65% of max bold delta, Bold uses full clamped delta)
                         cap_em = SYNTH_BOLD_MAX_STRENGTH_EM * (0.65 if w == "SemiBold" else 1.0)
                         synth_em = min(cap_em, delta * 0.85)
                     elif w == "Bold" and delta > 0.004:
-                        # Ensure gentle visible bold contrast even when Regular is close to target
                         synth_em = min(0.020, max(0.014, delta * 0.85))
 
                 layers.append((scode, picked_path, synth_em))
                 sb_tag = f" +synthBold({synth_em:.3f}em)" if synth_em > 0 else ""
                 layer_notes.append(f"{scode}:{os.path.basename(picked_path)} (stem={measured_stem:.4f}/{target_stem:.4f}em{sb_tag})")
 
-                # Auto-complete missing rare Hangul syllables (11,172/11,172) for KS-X-1001 packs
                 if scode == "ko" and ko_fallback_fam and ko_fallback_fam != sfam:
                     fb_pick = closest_script_weight(lp, ko_fallback_fam, "ko", min_stem_gt=min_gt)
                     if fb_pick:
                         layers.append(("ko", fb_pick[0], 0.0))
                         layer_notes.append(f"ko-fill:{os.path.basename(fb_pick[0])}")
 
-        merged_bytes, gcount = merge_multi(lp, layers, script_meta=script_meta)
+        merged_bytes, gcount = merge_multi(lp, layers, script_meta=script_meta, latin_synth_bold_em=latin_sb)
         base[w] = merged_bytes
         glyph_count = max(glyph_count, gcount)
-        log.append(f"  {os.path.basename(lp)} + [{', '.join(layer_notes) or 'Latin-Only'}] -> {gcount}/{MAX_TRUETYPE_GLYPHS} glyphs")
+        lat_tag = f" +latBold({latin_sb:.3f}em)" if latin_sb > 0 else ""
+        log.append(f"  {os.path.basename(lp)}{lat_tag} + [{', '.join(layer_notes) or 'Latin-Only'}] -> {gcount}/{MAX_TRUETYPE_GLYPHS} glyphs")
 
     for name, (w, suffix, cls) in STATIC.items():
         rename(base[w], NEUTRAL_STATIC_FAMILY, suffix, cls).save(os.path.join(out, f"SFS-{combo_id}-{name}.ttf"))
@@ -904,7 +957,11 @@ def main():
         for item in args.download:
             if ":" in item:
                 sc, fid = item.split(":", 1)
-                ensure_font_downloaded(sc.strip(), fid.strip())
+                sc, fid = sc.strip(), fid.strip()
+                if sc == "latin":
+                    ensure_latin_downloaded(fid)
+                else:
+                    ensure_font_downloaded(sc, fid)
         return
 
     if args.latin:

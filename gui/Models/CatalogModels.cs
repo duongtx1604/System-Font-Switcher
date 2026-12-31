@@ -19,6 +19,7 @@ namespace SystemFontSwitcher.Models
         public bool vietnamese { get; set; }
         public List<string> builtInScripts { get; set; }
         public string previewFile { get; set; }
+        public bool onDemand { get; set; }
 
         public override string ToString() => $"{name}  —  {style}";
     }

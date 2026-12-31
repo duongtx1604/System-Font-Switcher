@@ -1,6 +1,7 @@
 # Merged fonts are distributed via GitHub Releases; rebuild anytime with Build_Merged_Fonts.py
 fonts/Merged/
-# On-demand Korean (Cute), Japanese & Chinese font packs (auto-downloaded via catalog.json)
+# On-demand Latin, Korean (Cute), Japanese & Chinese font packs (auto-downloaded via catalog.json)
+fonts/latin/
 fonts/ko/
 fonts/ja/
 fonts/zh/

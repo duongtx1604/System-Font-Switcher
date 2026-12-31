@@ -1,22 +1,46 @@
 {
-  "schemaVersion": "3.1",
+  "schemaVersion": "4.0",
   "scriptProfiles": {
     "ko": {
       "name": "Korean (Hangul)",
       "nativeName": "한국어",
-      "heightRatio": 1.30,
-      "stemFactor": 0.90,
+      "heightRatio": 1.3,
+      "stemFactor": 0.9,
       "heightGlyph": "한",
-      "centerGlyphs": ["한", "한", "가", "글"],
+      "centerGlyphs": [
+        "한",
+        "한",
+        "가",
+        "글"
+      ],
       "stemGlyph": "ㅣ",
-      "stemGlyphs": ["ㅣ", "ㅏ", "가"],
+      "stemGlyphs": [
+        "ㅣ",
+        "ㅏ",
+        "가"
+      ],
       "codePageBit": 19,
       "unicodeRanges": [
-        [12288, 12351],
-        [12592, 12687],
-        [12800, 13311],
-        [44032, 55203],
-        [65280, 65519]
+        [
+          12288,
+          12351
+        ],
+        [
+          12592,
+          12687
+        ],
+        [
+          12800,
+          13311
+        ],
+        [
+          44032,
+          55203
+        ],
+        [
+          65280,
+          65519
+        ]
       ]
     },
     "ja": {
@@ -25,15 +49,37 @@
       "heightRatio": 1.31,
       "stemFactor": 0.88,
       "heightGlyph": "漢",
-      "centerGlyphs": ["漢", "永", "あ", "ア"],
+      "centerGlyphs": [
+        "漢",
+        "永",
+        "あ",
+        "ア"
+      ],
       "stemGlyph": "丨",
-      "stemGlyphs": ["丨", "川", "十", "木"],
+      "stemGlyphs": [
+        "丨",
+        "川",
+        "十",
+        "木"
+      ],
       "codePageBit": 17,
       "unicodeRanges": [
-        [12288, 12543],
-        [12784, 12799],
-        [19968, 40959],
-        [65280, 65519]
+        [
+          12288,
+          12543
+        ],
+        [
+          12784,
+          12799
+        ],
+        [
+          19968,
+          40959
+        ],
+        [
+          65280,
+          65519
+        ]
       ]
     },
     "zh": {
@@ -42,16 +88,37 @@
       "heightRatio": 1.31,
       "stemFactor": 0.88,
       "heightGlyph": "永",
-      "centerGlyphs": ["永", "中", "字"],
+      "centerGlyphs": [
+        "永",
+        "中",
+        "字"
+      ],
       "stemGlyph": "丨",
-      "stemGlyphs": ["丨", "中", "丰", "十"],
+      "stemGlyphs": [
+        "丨",
+        "中",
+        "丰",
+        "十"
+      ],
       "codePageBit": 18,
       "codePageBitTraditional": 20,
       "unicodeRanges": [
-        [12288, 12351],
-        [12544, 12591],
-        [19968, 40959],
-        [65280, 65519]
+        [
+          12288,
+          12351
+        ],
+        [
+          12544,
+          12591
+        ],
+        [
+          19968,
+          40959
+        ],
+        [
+          65280,
+          65519
+        ]
       ]
     },
     "th": {
@@ -61,10 +128,15 @@
       "stemFactor": 0.95,
       "heightGlyph": "ก",
       "stemGlyph": "ก",
-      "stemGlyphs": ["ก"],
+      "stemGlyphs": [
+        "ก"
+      ],
       "codePageBit": 16,
       "unicodeRanges": [
-        [3584, 3711]
+        [
+          3584,
+          3711
+        ]
       ]
     }
   },
@@ -107,7 +179,9 @@
       "folder": "PretendardGOV",
       "style": "Unified Korean gov UI standard (clear I/l/1, 0/O)",
       "vietnamese": true,
-      "builtInScripts": ["ko"],
+      "builtInScripts": [
+        "ko"
+      ],
       "previewFile": "PretendardGOV-Medium.ttf"
     },
     {
@@ -165,6 +239,297 @@
       "style": "Adobe clean technical humanist (compact UI density)",
       "vietnamese": true,
       "previewFile": "SourceSans3-Medium.ttf"
+    },
+    {
+      "id": "Quicksand",
+      "name": "Quicksand",
+      "folder": "latin/Quicksand",
+      "style": "[Cute · Rounded] Iconic friendly rounded geometric UI",
+      "previewFile": "Quicksand-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/quicksand/OFL.txt",
+        "files": {
+          "Quicksand-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/quicksand/Quicksand%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Nunito",
+      "name": "Nunito",
+      "folder": "latin/Nunito",
+      "style": "[Cute · Soft] Warm chubby rounded sans for cozy screens",
+      "previewFile": "Nunito-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/OFL.txt",
+        "files": {
+          "Nunito-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "VarelaRound",
+      "name": "Varela Round",
+      "folder": "latin/VarelaRound",
+      "style": "[Cute · Pill] Classic clean pill-rounded friendly UI",
+      "previewFile": "VarelaRound-Regular.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "static",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/varelaround/OFL.txt",
+        "files": {
+          "VarelaRound-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/varelaround/VarelaRound-Regular.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Comfortaa",
+      "name": "Comfortaa",
+      "folder": "latin/Comfortaa",
+      "style": "[Cute · Bubbly] Adorable geometric bubble-rounded sans",
+      "previewFile": "Comfortaa-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/comfortaa/OFL.txt",
+        "files": {
+          "Comfortaa-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/comfortaa/Comfortaa%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Baloo2",
+      "name": "Baloo 2",
+      "folder": "latin/Baloo2",
+      "style": "[Cute · Joyful] Plump, cheerful friendly rounded sans",
+      "previewFile": "Baloo2-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/OFL.txt",
+        "files": {
+          "Baloo2-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Mali",
+      "name": "Mali",
+      "folder": "latin/Mali",
+      "style": "[Cute · Upbeat] Sweet, neat cheerful hand-rounded UI (4 weights)",
+      "previewFile": "Mali-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "static",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/OFL.txt",
+        "files": {
+          "Mali-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/Mali-Light.ttf",
+          "Mali-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/Mali-Regular.ttf",
+          "Mali-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/Mali-Medium.ttf",
+          "Mali-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/Mali-Bold.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "PatrickHand",
+      "name": "Patrick Hand",
+      "folder": "latin/PatrickHand",
+      "style": "[Cute · Neat Hand] Tidy, super-legible casual notebook hand",
+      "previewFile": "PatrickHand-Regular.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "static",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/patrickhand/OFL.txt",
+        "files": {
+          "PatrickHand-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/patrickhand/PatrickHand-Regular.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Itim",
+      "name": "Itim",
+      "folder": "latin/Itim",
+      "style": "[Cute · Warm] Friendly rounded-stroke casual UI font",
+      "previewFile": "Itim-Regular.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "static",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/itim/OFL.txt",
+        "files": {
+          "Itim-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/itim/Itim-Regular.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "PlaypenSans",
+      "name": "Playpen Sans",
+      "folder": "latin/PlaypenSans",
+      "style": "[Cute · Playful] Google's adorable, ultra-legible casual hand (Variable)",
+      "previewFile": "PlaypenSans-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/playpensans/OFL.txt",
+        "files": {
+          "PlaypenSans-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/playpensans/PlaypenSans%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "ShantellSans",
+      "name": "Shantell Sans",
+      "folder": "latin/ShantellSans",
+      "style": "[Cute · Bouncy] Crisp, joyful marker-hand UI font (Variable)",
+      "previewFile": "ShantellSans-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/shantellsans/OFL.txt",
+        "files": {
+          "ShantellSans-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/shantellsans/ShantellSans%5BBNCE,INFM,SPAC,wght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Montserrat",
+      "name": "Montserrat",
+      "folder": "latin/Montserrat",
+      "style": "[Geometric] Stylish wide modern geometric classic",
+      "previewFile": "Montserrat-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/OFL.txt",
+        "files": {
+          "Montserrat-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "SignikaNegative",
+      "name": "Signika Negative",
+      "folder": "latin/SignikaNegative",
+      "style": "[Warm UI] Gentle soft-corner humanist for clear signage & UI",
+      "previewFile": "SignikaNegative-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/signikanegative/OFL.txt",
+        "files": {
+          "SignikaNegative-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/signikanegative/SignikaNegative%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Bitter",
+      "name": "Bitter",
+      "folder": "latin/Bitter",
+      "style": "[Slab Serif] Warm, friendly screen-optimized slab serif",
+      "previewFile": "Bitter-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/OFL.txt",
+        "files": {
+          "Bitter-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Lora",
+      "name": "Lora",
+      "folder": "latin/Lora",
+      "style": "[Warm Serif] Charming, balanced contemporary reading serif",
+      "previewFile": "Lora-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt",
+        "files": {
+          "Lora-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Merriweather",
+      "name": "Merriweather",
+      "folder": "latin/Merriweather",
+      "style": "[Classic Serif] High-legibility cozy screen serif",
+      "previewFile": "Merriweather-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/merriweather/OFL.txt",
+        "files": {
+          "Merriweather-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/merriweather/Merriweather%5Bopsz,wdth,wght%5D.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Pangolin",
+      "name": "Pangolin",
+      "folder": "latin/Pangolin",
+      "style": "[Cute · Comic] Playful, clean comic-notebook sans",
+      "previewFile": "Pangolin-Regular.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "static",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/pangolin/OFL.txt",
+        "files": {
+          "Pangolin-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/pangolin/Pangolin-Regular.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "Sriracha",
+      "name": "Sriracha",
+      "folder": "latin/Sriracha",
+      "style": "[Cute · Lively] Upbeat rounded brush-pen UI font",
+      "previewFile": "Sriracha-Regular.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "static",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sriracha/OFL.txt",
+        "files": {
+          "Sriracha-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/sriracha/Sriracha-Regular.ttf"
+        }
+      },
+      "vietnamese": true
+    },
+    {
+      "id": "SpaceGrotesk",
+      "name": "Space Grotesk",
+      "folder": "latin/SpaceGrotesk",
+      "style": "[Quirky Modern] Playful technical geometric with friendly flair",
+      "previewFile": "SpaceGrotesk-Medium.ttf",
+      "onDemand": true,
+      "download": {
+        "format": "variable",
+        "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt",
+        "files": {
+          "SpaceGrotesk-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+        }
+      },
+      "vietnamese": true
     }
   ],
   "scriptPacks": {
@@ -401,6 +766,167 @@
             "Gaegu-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gaegu/Gaegu-Bold.ttf"
           }
         }
+      },
+      {
+        "id": "DoHyeon",
+        "name": "Do Hyeon (Baemin)",
+        "folder": "ko/DoHyeon",
+        "style": "[Cute · Chunky] Cheerful bold cutout geometric by Woowa Brothers",
+        "previewFile": "DoHyeon-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/dohyeon/OFL.txt",
+          "files": {
+            "DoHyeon-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/dohyeon/DoHyeon-Regular.ttf"
+          }
+        },
+        "category": "Cute / Chunky"
+      },
+      {
+        "id": "GamjaFlower",
+        "name": "Gamja Flower",
+        "folder": "ko/GamjaFlower",
+        "style": "[Cute · Sweet] Warm neat rounded-pen Hangul (full 11,172)",
+        "previewFile": "GamjaFlower-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/gamjaflower/OFL.txt",
+          "files": {
+            "GamjaFlower-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gamjaflower/GamjaFlower-Regular.ttf"
+          }
+        },
+        "category": "Cute / Hand"
+      },
+      {
+        "id": "PoorStory",
+        "name": "Poor Story",
+        "folder": "ko/PoorStory",
+        "style": "[Cute · Storybook] Charming tidy fairy-tale rounded Hangul",
+        "previewFile": "PoorStory-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/poorstory/OFL.txt",
+          "files": {
+            "PoorStory-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/poorstory/PoorStory-Regular.ttf"
+          }
+        },
+        "category": "Cute / Story"
+      },
+      {
+        "id": "SingleDay",
+        "name": "Single Day",
+        "folder": "ko/SingleDay",
+        "style": "[Cute · Cheerful] Bouncy, happy casual everyday Hangul",
+        "previewFile": "SingleDay-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/singleday/OFL.txt",
+          "files": {
+            "SingleDay-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/singleday/SingleDay-Regular.ttf"
+          }
+        },
+        "category": "Cute / Bouncy"
+      },
+      {
+        "id": "HiMelody",
+        "name": "Hi Melody",
+        "folder": "ko/HiMelody",
+        "style": "[Cute · Gentle] Soft, sweet rounded-hand Hangul (full 11,172)",
+        "previewFile": "HiMelody-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/himelody/OFL.txt",
+          "files": {
+            "HiMelody-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/himelody/HiMelody-Regular.ttf"
+          }
+        },
+        "category": "Cute / Sweet"
+      },
+      {
+        "id": "CuteFont",
+        "name": "Cute Font",
+        "folder": "ko/CuteFont",
+        "style": "[Cute · Tall] Playful upright cute Hangul with light spirit",
+        "previewFile": "CuteFont-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/cutefont/OFL.txt",
+          "files": {
+            "CuteFont-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/cutefont/CuteFont-Regular.ttf"
+          }
+        },
+        "category": "Cute / Tall"
+      },
+      {
+        "id": "Gugi",
+        "name": "Gugi",
+        "folder": "ko/Gugi",
+        "style": "[Cute · Retro] Adorable retro-modern rounded geometric Hangul",
+        "previewFile": "Gugi-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/gugi/OFL.txt",
+          "files": {
+            "Gugi-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gugi/Gugi-Regular.ttf"
+          }
+        },
+        "category": "Cute / Retro"
+      },
+      {
+        "id": "GowunBatang",
+        "name": "Gowun Batang",
+        "folder": "ko/GowunBatang",
+        "style": "[Cute · Soft Serif] Warm, sweet gentle Korean serif (2 weights)",
+        "previewFile": "GowunBatang-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/gowunbatang/OFL.txt",
+          "files": {
+            "GowunBatang-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gowunbatang/GowunBatang-Regular.ttf",
+            "GowunBatang-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/gowunbatang/GowunBatang-Bold.ttf"
+          }
+        },
+        "category": "Soft Serif"
+      },
+      {
+        "id": "Hahmlet",
+        "name": "Hahmlet",
+        "folder": "ko/Hahmlet",
+        "style": "[Modern Serif] Contemporary crisp Korean serif (Variable)",
+        "previewFile": "Hahmlet-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/hahmlet/OFL.txt",
+          "files": {
+            "Hahmlet-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/hahmlet/Hahmlet%5Bwght%5D.ttf"
+          }
+        },
+        "category": "Modern Serif"
+      },
+      {
+        "id": "YeonSung",
+        "name": "Yeon Sung",
+        "folder": "ko/YeonSung",
+        "style": "[Warm · Cozy] Cozy friendly book-brush Hangul",
+        "previewFile": "YeonSung-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/yeonsung/OFL.txt",
+          "files": {
+            "YeonSung-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/yeonsung/YeonSung-Regular.ttf"
+          }
+        },
+        "category": "Cozy / Brush"
       }
     ],
     "ja": [
@@ -644,6 +1170,156 @@
             "KleeOne-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kleeone/KleeOne-SemiBold.ttf"
           }
         }
+      },
+      {
+        "id": "KiwiMaru",
+        "name": "Kiwi Maru",
+        "folder": "ja/KiwiMaru",
+        "style": "[Cute · Maru] Adorable soft round-tip Maru serif-sans (3 weights)",
+        "previewFile": "KiwiMaru-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/kiwimaru/OFL.txt",
+          "files": {
+            "KiwiMaru-Light.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kiwimaru/KiwiMaru-Light.ttf",
+            "KiwiMaru-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kiwimaru/KiwiMaru-Regular.ttf",
+            "KiwiMaru-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kiwimaru/KiwiMaru-Medium.ttf"
+          }
+        },
+        "category": "Cute / Maru"
+      },
+      {
+        "id": "KosugiMaru",
+        "name": "Kosugi Maru",
+        "folder": "ja/KosugiMaru",
+        "style": "[Cute · Maru UI] Classic crisp rounded Japanese UI (Apache 2.0)",
+        "previewFile": "KosugiMaru-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/apache/kosugimaru/LICENSE.txt",
+          "files": {
+            "KosugiMaru-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/apache/kosugimaru/KosugiMaru-Regular.ttf"
+          }
+        },
+        "category": "Cute / Maru"
+      },
+      {
+        "id": "Yomogi",
+        "name": "Yomogi",
+        "folder": "ja/Yomogi",
+        "style": "[Cute · Cozy Hand] Sweet, tidy handwritten Japanese notebook style",
+        "previewFile": "Yomogi-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/yomogi/OFL.txt",
+          "files": {
+            "Yomogi-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/yomogi/Yomogi-Regular.ttf"
+          }
+        },
+        "category": "Cute / Hand"
+      },
+      {
+        "id": "HachiMaruPop",
+        "name": "Hachi Maru Pop",
+        "folder": "ja/HachiMaruPop",
+        "style": "[Cute · Pop] Bubbly, joyful pop rounded Japanese",
+        "previewFile": "HachiMaruPop-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/hachimarupop/OFL.txt",
+          "files": {
+            "HachiMaruPop-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/hachimarupop/HachiMaruPop-Regular.ttf"
+          }
+        },
+        "category": "Cute / Pop"
+      },
+      {
+        "id": "YuseiMagic",
+        "name": "Yusei Magic",
+        "folder": "ja/YuseiMagic",
+        "style": "[Cute · Marker] Cheerful clean marker-pen Japanese UI",
+        "previewFile": "YuseiMagic-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/yuseimagic/OFL.txt",
+          "files": {
+            "YuseiMagic-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/yuseimagic/YuseiMagic-Regular.ttf"
+          }
+        },
+        "category": "Cute / Marker"
+      },
+      {
+        "id": "KaiseiDecol",
+        "name": "Kaisei Decol",
+        "folder": "ja/KaiseiDecol",
+        "style": "[Cute · Decol Serif] Charming dot-tipped playful Mincho (3 weights)",
+        "previewFile": "KaiseiDecol-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseidecol/OFL.txt",
+          "files": {
+            "KaiseiDecol-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseidecol/KaiseiDecol-Regular.ttf",
+            "KaiseiDecol-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseidecol/KaiseiDecol-Medium.ttf",
+            "KaiseiDecol-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseidecol/KaiseiDecol-Bold.ttf"
+          }
+        },
+        "category": "Cute / Mincho"
+      },
+      {
+        "id": "KaiseiOpti",
+        "name": "Kaisei Opti",
+        "folder": "ja/KaiseiOpti",
+        "style": "[Warm · Soft Serif] Gentle rounded-terminal Mincho (3 weights)",
+        "previewFile": "KaiseiOpti-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseiopti/OFL.txt",
+          "files": {
+            "KaiseiOpti-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseiopti/KaiseiOpti-Regular.ttf",
+            "KaiseiOpti-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseiopti/KaiseiOpti-Medium.ttf",
+            "KaiseiOpti-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaiseiopti/KaiseiOpti-Bold.ttf"
+          }
+        },
+        "category": "Warm / Mincho"
+      },
+      {
+        "id": "ShipporiAntique",
+        "name": "Shippori Antique",
+        "folder": "ja/ShipporiAntique",
+        "style": "[Cute · Retro] Playful vintage-modern Antique Gothic",
+        "previewFile": "ShipporiAntique-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporiantique/OFL.txt",
+          "files": {
+            "ShipporiAntique-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporiantique/ShipporiAntique-Regular.ttf"
+          }
+        },
+        "category": "Retro / Antique"
+      },
+      {
+        "id": "NotoSerifJP",
+        "name": "Noto Serif JP",
+        "folder": "ja/NotoSerifJP",
+        "style": "[Mincho] Google & Adobe universal balanced Japanese serif (Variable)",
+        "previewFile": "NotoSerifJP-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifjp/OFL.txt",
+          "files": {
+            "NotoSerifJP-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf"
+          }
+        },
+        "category": "Mincho"
       }
     ],
     "zh": [
@@ -861,6 +1537,142 @@
             "NotoSerifTC-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoseriftc/NotoSerifTC%5Bwght%5D.ttf"
           }
         }
+      },
+      {
+        "id": "ZCOOLKuaiLe",
+        "name": "ZCOOL KuaiLe",
+        "folder": "zh/ZCOOLKuaiLe",
+        "style": "[SC · Cute] Iconic 'Happy Font' — bubbly, cheerful Simplified Chinese",
+        "previewFile": "ZCOOLKuaiLe-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolkuaile/OFL.txt",
+          "files": {
+            "ZCOOLKuaiLe-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf"
+          }
+        },
+        "variant": "SC",
+        "category": "Cute / Happy"
+      },
+      {
+        "id": "ZCOOLQingKeHuangYou",
+        "name": "ZCOOL HuangYou",
+        "folder": "zh/ZCOOLQingKeHuangYou",
+        "style": "[SC · Cute Rounded] Friendly rounded-corner geometric UI sans",
+        "previewFile": "ZCOOLQingKeHuangYou-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/OFL.txt",
+          "files": {
+            "ZCOOLQingKeHuangYou-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf"
+          }
+        },
+        "variant": "SC",
+        "category": "Cute / Rounded"
+      },
+      {
+        "id": "ZCOOLXiaoWei",
+        "name": "ZCOOL XiaoWei",
+        "folder": "zh/ZCOOLXiaoWei",
+        "style": "[SC · Charming] Delicate, warm contemporary XiaoWei serif-sans",
+        "previewFile": "ZCOOLXiaoWei-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolxiaowei/OFL.txt",
+          "files": {
+            "ZCOOLXiaoWei-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf"
+          }
+        },
+        "variant": "SC",
+        "category": "Charming"
+      },
+      {
+        "id": "LXGWXiHei",
+        "name": "LXGW XiHei",
+        "folder": "zh/LXGWXiHei",
+        "variant": "SC",
+        "category": "Heiti",
+        "style": "[SC · Clean Heiti] Crisp, ultra-readable screen Heiti",
+        "previewFile": "LXGWXiHei-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/lxgw/LxgwXiHei/main/LICENSE.md",
+          "files": {
+            "LXGWXiHei-Regular.ttf": "https://github.com/lxgw/LxgwXiHei/releases/download/v1.003/LXGWXiHeiCL.ttf"
+          }
+        }
+      },
+      {
+        "id": "Huninn",
+        "name": "Open Huninn",
+        "folder": "zh/Huninn",
+        "style": "[TC · Cute Rounded] Taiwan's #1 adorable rounded UI font",
+        "previewFile": "Huninn-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/huninn/OFL.txt",
+          "files": {
+            "Huninn-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/huninn/Huninn-Regular.ttf"
+          }
+        },
+        "variant": "TC",
+        "category": "Cute / Rounded"
+      },
+      {
+        "id": "Iansui",
+        "name": "Iansui",
+        "folder": "zh/Iansui",
+        "style": "[TC · Cute Kai] Sweet, ultra-legible Klee-derived Taiwanese UI",
+        "previewFile": "Iansui-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/iansui/OFL.txt",
+          "files": {
+            "Iansui-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/iansui/Iansui-Regular.ttf"
+          }
+        },
+        "variant": "TC",
+        "category": "Cute / Kai"
+      },
+      {
+        "id": "ChocolateClassicalSans",
+        "name": "Chocolate Classical",
+        "folder": "zh/ChocolateClassicalSans",
+        "style": "[TC · Warm Heiti] Cozy, refined classical Traditional Chinese Heiti",
+        "previewFile": "ChocolateClassicalSans-Regular.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "static",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/chocolateclassicalsans/OFL.txt",
+          "files": {
+            "ChocolateClassicalSans-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/chocolateclassicalsans/ChocolateClassicalSans-Regular.ttf"
+          }
+        },
+        "variant": "TC",
+        "category": "Warm / Heiti"
+      },
+      {
+        "id": "ChironSungHK",
+        "name": "Chiron Sung HK",
+        "folder": "zh/ChironSungHK",
+        "style": "[HK/TC · Song] Modernized editorial Song serif (Variable)",
+        "previewFile": "ChironSungHK-Medium.ttf",
+        "onDemand": true,
+        "download": {
+          "format": "variable",
+          "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/chironsunghk/OFL.txt",
+          "files": {
+            "ChironSungHK-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/chironsunghk/ChironSungHK%5Bwght%5D.ttf"
+          }
+        },
+        "variant": "HK",
+        "category": "Song / Serif"
       }
     ]
   },
@@ -872,7 +1684,9 @@
       "badge": "Recommended",
       "description": "Sharp Figma-style Latin/VN paired with Korea's cleanest rounded UI Hangul",
       "latin": "Inter",
-      "scripts": { "ko": "SUIT" }
+      "scripts": {
+        "ko": "SUIT"
+      }
     },
     {
       "id": "InterWanted",
@@ -881,7 +1695,9 @@
       "badge": "Modern",
       "description": "Crisp Inter paired with sleek, wide modern Korean Hangul",
       "latin": "Inter",
-      "scripts": { "ko": "WantedSans" }
+      "scripts": {
+        "ko": "WantedSans"
+      }
     },
     {
       "id": "InterMalgun",
@@ -899,7 +1715,9 @@
       "badge": "All-in-One",
       "description": "Single unified Korean government UI font with crisp numerals & clear I/l/1",
       "latin": "PretendardGOV",
-      "scripts": { "ko": "PretendardGOV" }
+      "scripts": {
+        "ko": "PretendardGOV"
+      }
     },
     {
       "id": "JakartaSUIT",
@@ -908,7 +1726,9 @@
       "badge": "Rounded",
       "description": "Warm, rounded geometric Latin/VN harmonized with SUIT Hangul",
       "latin": "PlusJakartaSans",
-      "scripts": { "ko": "SUIT" }
+      "scripts": {
+        "ko": "SUIT"
+      }
     },
     {
       "id": "LexendSUIT",
@@ -917,7 +1737,9 @@
       "badge": "Wide Spacing",
       "description": "Extra-wide letter spacing engineered for low-fatigue 1080p reading",
       "latin": "Lexend",
-      "scripts": { "ko": "SUIT" }
+      "scripts": {
+        "ko": "SUIT"
+      }
     },
     {
       "id": "BeVietnamSUIT",
@@ -926,7 +1748,9 @@
       "badge": "Vietnamese+",
       "description": "Typography crafted specifically for Vietnamese accents paired with SUIT Hangul",
       "latin": "BeVietnamPro",
-      "scripts": { "ko": "SUIT" }
+      "scripts": {
+        "ko": "SUIT"
+      }
     }
   ]
 }
