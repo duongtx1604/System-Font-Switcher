@@ -1,0 +1,350 @@
+<Window x:Class="SystemFontSwitcher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="System Font Switcher"
+        Width="980" Height="660" MinWidth="860" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResizeWithGrip">
+    <Border Background="{DynamicResource BgWindow}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="58"/>
+            </Grid.RowDefinitions>
+
+            <!-- Custom Modern Ditto Frameless Titlebar -->
+            <Border Grid.Row="0" Background="{DynamicResource BgSidebar}" CornerRadius="10,10,0,0"
+                    BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Margin="14,0,10,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="22" Height="22" CornerRadius="5" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0">
+                            <TextBlock Text="Aa" Foreground="{DynamicResource AccentFgBrush}" FontWeight="Bold" FontSize="11"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="System Font Switcher" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource BgSurface}" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="v2.0" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="BtnThemeToggle" Content="Light Mode" Style="{StaticResource SecondaryButton}"
+                                Padding="10,4" FontSize="11.5" Margin="0,0,8,0" Click="BtnThemeToggle_Click"/>
+                        <Button Content="—" Width="32" Height="28" Background="Transparent" Foreground="{DynamicResource TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="BtnMinimize_Click"/>
+                        <Button Content="✕" Width="32" Height="28" Background="Transparent" Foreground="{DynamicResource TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="BtnClose_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Main Content: Left Sidebar + Right Panel (Modern Ditto Options Architecture) -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="210"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Navigation Sidebar -->
+                <Border Grid.Column="0" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,1,0">
+                    <StackPanel Margin="0,12,0,0">
+                        <RadioButton x:Name="NavPresets" Style="{StaticResource SidebarNavItem}" IsChecked="True" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="★" Width="22" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock Text="Quick Presets"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavCustom" Style="{StaticResource SidebarNavItem}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="❖" Width="22" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock Text="Custom Mix"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavDisplay" Style="{StaticResource SidebarNavItem}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⚙" Width="22" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock Text="Display &amp; ClearType"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavTests" Style="{StaticResource SidebarNavItem}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✓" Width="22" Foreground="{DynamicResource SuccessBrush}"/>
+                                <TextBlock Text="Verify &amp; Tests"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavAbout" Style="{StaticResource SidebarNavItem}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="ⓘ" Width="22" Foreground="{DynamicResource TextSecondary}"/>
+                                <TextBlock Text="About &amp; Restore"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right Active View -->
+                <Grid Grid.Column="1" Margin="24,18,24,16">
+
+                    <!-- VIEW 1: QUICK PRESETS -->
+                    <Grid x:Name="ViewPresets" Visibility="Visible">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                            <TextBlock Text="Quick Presets" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Curated, pre-balanced system font combos ready to apply in one click."
+                                       Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+
+                        <ListBox x:Name="LstPresets" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 SelectionChanged="LstPresets_SelectionChanged">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,6"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="card" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}"
+                                                        BorderThickness="1" CornerRadius="8" Padding="14,10" Cursor="Hand">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="card" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="card" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                                        <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter TargetName="card" Property="BorderThickness" Value="1.5"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding name}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13.5"/>
+                                                <Border Background="{DynamicResource BgInput}" CornerRadius="4" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding badge}" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding description}" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="11.5" Foreground="{DynamicResource SuccessBrush}"
+                                                   Text="Ready"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Live DirectWrite Preview Card (Presets) -->
+                        <Border Grid.Row="2" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock x:Name="TxtPresetPreviewTitle" Text="Live DirectWrite Preview" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="10pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="PreviewSize_Click" Tag="13.3"/>
+                                        <Button Content="11pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="PreviewSize_Click" Tag="14.7"/>
+                                        <Button Content="13pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Click="PreviewSize_Click" Tag="17.3"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBox x:Name="TxtLivePreview" TextWrapping="Wrap" AcceptsReturn="True" Height="82"
+                                         Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
+                                         BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="10,8"
+                                         FontSize="14.7"
+                                         Text="Windows 11 — 시스템 설정 — Cài đặt hệ thống 2026&#x0a;Tiếng Việt đầy đủ dấu: Tự động hóa, thiết kế (ắ, ệ, ộ, ử, ỹ) · 한국어 수정된 날짜 | 유형 | 크기&#x0a;C:\Apps\Demo\Demo.sln | 0123456789 | Il1 O0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- VIEW 2: CUSTOM MIX & MATCH -->
+                    <Grid x:Name="ViewCustom" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                            <TextBlock Text="Custom Mix &amp; Match" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Choose your Base Latin/Vietnamese font independently, then optionally attach a Korean script pack (more languages extensible via catalog.json)."
+                                       Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <Border Grid.Row="1" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderThickness="1" CornerRadius="8" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="1. Base Font (English / Vietnamese / European)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="CmbBaseLatin" SelectionChanged="CustomMix_SelectionChanged" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="2. Optional Secondary Script — Korean (Hangul)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="CmbKoreanPack" SelectionChanged="CustomMix_SelectionChanged" Margin="0,0,0,12"/>
+
+                                <Grid>
+                                    <TextBlock x:Name="TxtCustomStatus" Text="Combination status: Ready (pre-built)"
+                                               Foreground="{DynamicResource SuccessBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Future scripts (Japanese, Chinese, Thai) plug directly into catalog.json"
+                                               Foreground="{DynamicResource TextMuted}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Custom Live Preview -->
+                        <Border Grid.Row="2" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,14,0,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtCustomPreviewHeader" Grid.Row="0" Text="Live Mix Preview (Type anything to test alignment)"
+                                           Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,8"/>
+                                <TextBox x:Name="TxtCustomPreview" Grid.Row="1" TextWrapping="Wrap" AcceptsReturn="True"
+                                         Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
+                                         BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="12,10" FontSize="15"
+                                         Text="The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Tiếng Việt: Tự động hóa hệ thống công nghiệp, tối ưu hiển thị (ắ, ệ, ộ, ử, ỹ, Ể, Ứ, Ự)&#x0a;한국어: 한국어 글꼴 — 화면 표시 보고서 2026-12-31 오후 4:30"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- VIEW 3: DISPLAY & CLEARTYPE -->
+                    <ScrollViewer x:Name="ViewDisplay" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Display &amp; ClearType Tuning" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Fine-tune GDI ClearType, DirectWrite contrast, and Win32 font metrics while keeping Display Scale at 100%."
+                                       Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,3,0,14"/>
+
+                            <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="65"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="38"/>
+                                        <RowDefinition Height="38"/>
+                                        <RowDefinition Height="38"/>
+                                        <RowDefinition Height="38"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="ClearType Gamma (GDI)" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                    <Slider x:Name="SldGamma" Grid.Row="0" Grid.Column="1" Minimum="1000" Maximum="2200" TickFrequency="100" IsSnapToTickEnabled="True" Value="1800" VerticalAlignment="Center" ValueChanged="TuningSlider_ValueChanged"/>
+                                    <TextBlock x:Name="LblGamma" Grid.Row="0" Grid.Column="2" Text="1800" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="DirectWrite Contrast (Avalon)" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                    <Slider x:Name="SldContrast" Grid.Row="1" Grid.Column="1" Minimum="50" Maximum="200" TickFrequency="25" IsSnapToTickEnabled="True" Value="150" VerticalAlignment="Center" ValueChanged="TuningSlider_ValueChanged"/>
+                                    <TextBlock x:Name="LblContrast" Grid.Row="1" Grid.Column="2" Text="150" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Win32 Window Font Size" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                    <Slider x:Name="SldWinPx" Grid.Row="2" Grid.Column="1" Minimum="12" Maximum="14" TickFrequency="1" IsSnapToTickEnabled="True" Value="13" VerticalAlignment="Center" ValueChanged="TuningSlider_ValueChanged"/>
+                                    <TextBlock x:Name="LblWinPx" Grid.Row="2" Grid.Column="2" Text="13 px" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Accessibility Text Scale" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                    <Slider x:Name="SldTextScale" Grid.Row="3" Grid.Column="1" Minimum="100" Maximum="115" TickFrequency="1" IsSnapToTickEnabled="True" Value="108" VerticalAlignment="Center" ValueChanged="TuningSlider_ValueChanged"/>
+                                    <TextBlock x:Name="LblTextScale" Grid.Row="3" Grid.Column="2" Text="108%" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <WrapPanel Margin="0,0,0,12">
+                                <Button Content="Apply Display Settings Only" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnApplyDisplay_Click"/>
+                                <Button Content="Fix Legacy Win32 Dialogs [9]" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnLegacyDialog_Click"/>
+                                <Button Content="Open BetterClearTypeTuner" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnOpenBctt_Click"/>
+                                <Button Content="Open noMeiryoUI" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnOpenNoMeiryo_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- VIEW 4: VERIFY & TESTS -->
+                    <Grid x:Name="ViewTests" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                            <TextBlock Text="Verify &amp; Live Diagnostics" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Run the full automated regression &amp; live GDI pixel measurement suite directly on this machine."
+                                       Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button x:Name="BtnRunTests" Content="▶  Run Automated Test Suite" Style="{StaticResource PrimaryButton}" Click="BtnRunTests_Click"/>
+                            <TextBlock x:Name="TxtTestSummary" Text="" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="14,0,0,0" FontSize="13"/>
+                        </StackPanel>
+
+                        <TextBox x:Name="TxtTestOutput" Grid.Row="2" IsReadOnly="True" TextWrapping="NoWrap"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                 FontFamily="Consolas" FontSize="12" Padding="12"
+                                 Background="{DynamicResource BgSidebar}" Foreground="{DynamicResource TextPrimary}"
+                                 BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                 Text="Click 'Run Automated Test Suite' to verify all font files, Vietnamese/Korean glyph coverage, protected Windows icons, and live GDI balance ratios."/>
+                    </Grid>
+
+                    <!-- VIEW 5: ABOUT & RESTORE -->
+                    <StackPanel x:Name="ViewAbout" Visibility="Collapsed">
+                        <TextBlock Text="About &amp; System Restore" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock Text="Zero DLL injection · Zero background RAM · Native Windows 10/11 system typography tool."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,3,0,16"/>
+
+                        <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Current Machine State" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="TxtAboutActiveFont" Foreground="{DynamicResource TextPrimary}" FontSize="13" Margin="0,2"/>
+                                <TextBlock x:Name="TxtAboutBackup" Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,2"/>
+                                <TextBlock Text="Protected untouched: Segoe Fluent Icons, Segoe UI Emoji, Malgun Gothic" Foreground="{DynamicResource SuccessBrush}" FontSize="12" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Made by Duong Truong (duongtx1604)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,8"/>
+                                <WrapPanel>
+                                    <Button Content="System Font Switcher (GitHub)" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="OpenUrl_Click" Tag="https://github.com/duongtx1604/System-Font-Switcher"/>
+                                    <Button Content="Modern Ditto (Clipboard)" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="OpenUrl_Click" Tag="https://github.com/duongtx1604/modern-ditto"/>
+                                    <Button Content="Jboard (Android Keyboard)" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="OpenUrl_Click" Tag="https://github.com/duongtx1604/Jboard"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- Modern Ditto Bottom Action Bar -->
+            <Border Grid.Row="2" Background="{DynamicResource BgSidebar}" CornerRadius="0,0,10,10"
+                    BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="18,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="DotStatus" Width="8" Height="8" Fill="{DynamicResource SuccessBrush}" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="TxtFooterStatus" Text="Ready" Foreground="{DynamicResource TextSecondary}" FontSize="12.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="BtnRestore" Content="Restore Default" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="BtnRestore_Click"/>
+                        <Button x:Name="BtnApply" Content="Apply Font" Style="{StaticResource PrimaryButton}" MinWidth="126" Click="BtnApply_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

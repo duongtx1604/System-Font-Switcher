@@ -17,6 +17,12 @@ Native Registry & Merged Fonts · Zero DLL Injection · 100% Reversible · Safe 
 
 ---
 
+## Desktop GUI (Modern Ditto-Inspired) & Live Preview
+
+No console menus required: launch **`SystemFontSwitcher.exe`** (a tiny **56 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) to browse **Quick Presets**, build **Custom Mix & Match** combinations (Base Latin/VN + optional language packs), type directly into the **Live DirectWrite Preview**, tune ClearType, run all **18 automated tests**, or restore Windows defaults in one click. *(The classic `Switch_System_Font.bat` CLI menu remains available for keyboard/script users.)*
+
+![System Font Switcher v2.0 desktop GUI with Quick Presets and Live DirectWrite Preview](docs/gui-presets.png)
+
 ## Visual Comparison: Before & After
 
 Replacing the default Windows UI font (`Segoe UI` / `Malgun Gothic`) with a modern typeface like **Inter** normally causes Korean Hangul to render noticeably smaller, thinner, and misaligned on the same line. **System Font Switcher** merges and balances Latin, Vietnamese, and Korean glyphs into a single native font family so every character shares one consistent visual weight, height, and baseline across File Explorer, Settings, menus, and desktop apps.
@@ -32,7 +38,7 @@ Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgu
 - **Cleaner, sharper Windows UI:** Upgrades system typography to modern, high-legibility UI fonts (`Inter`, `SUIT`, `Wanted Sans`, `Pretendard GOV`, `Plus Jakarta Sans`, `Lexend`, `Be Vietnam Pro`) paired with tuned ClearType & DirectWrite contrast settings.
 - **Unified English, Vietnamese & Korean on one baseline:** Full Vietnamese compound diacritics (`ắ, ệ, ộ, ử, ỹ, Ể, Ứ, Ự`) and balanced Korean Hangul live inside the **exact same `.ttf` / `.ttc` file**—no jarring font switching mid-sentence.
 - **Zero DLL injection & 0 MB background RAM:** Unlike hook-based renderers (`MacType`, `Windhawk`, `FontMod`), this tool runs no resident service and injects no DLLs. It is safe for corporate/work laptops running enterprise EDR/DLP/DRM suites (ESET, Fasoo, MarkAny) and industrial Win32/WPF software.
-- **Measured on live Windows, not just claimed:** Includes an automated **15-case verification & pixel-measurement suite** (`Test_Font_Switcher.ps1`) that measures actual GDI rendered output directly on your running system.
+- **Measured on live Windows, not just claimed:** Includes an automated **18-case verification & pixel-measurement suite** (`Test_Font_Switcher.ps1`) that validates `catalog.json`, modular glyph budgets (`≤ 65,535`), GUI binary integrity, and actual GDI rendered output directly on your running system.
 
 | Metric (Measured on Windows 11, 1080p @ 100%) | Naive Registry Swap | System Font Switcher (Merged) |
 | :--- | :---: | :---: |
@@ -64,16 +70,16 @@ All 7 combos are pre-merged and pre-balanced in the [portable release zip](https
 
 ---
 
-## Quick Start (1-Click)
+## Quick Start (GUI or 1-Click CLI)
 
 1. Download **`System-Font-Switcher-v*.zip`** from [Releases](https://github.com/duongtx1604/System-Font-Switcher/releases/latest) and **extract the entire folder**.
    *(Do not download GitHub's auto-generated "Source code (zip)" — it excludes the pre-built `fonts/Merged` binaries.)*
-2. Double-click **`Switch_System_Font.bat`** and accept the Administrator UAC prompt.
-3. Press **`1`** (for **Inter + SUIT**) — or press **`P`** first to preview all 7 combos in your browser — save your work, and **Restart**.
-4. *(Optional)* If legacy Win32 dialogs still display smaller Korean text, press **`9`** and restart.
-5. Press **`T`** at any time to run the **15-case automated verification & live pixel measurement suite**.
+2. Double-click **`SystemFontSwitcher.exe`** (modern Dark/Light GUI with live preview) — or **`Switch_System_Font.bat`** if you prefer the classic terminal menu.
+3. Choose a **Quick Preset** (such as **Inter + SUIT** or **Inter Only**) or switch to **Custom Mix** to combine any Base Latin font with an optional Korean pack (more languages plug directly into `catalog.json`), then click **Apply Font** and **Restart**.
+4. *(Optional)* Use **Display & ClearType** to fine-tune Gamma/Contrast or fix legacy Win32 dialogs (`[9]`).
+5. Click **Run Automated Test Suite** (or press **`T`** in CLI) to verify all **18 checks & live GDI pixel balance**.
 
-**Want to revert to stock Windows?** Open `Switch_System_Font.bat`, press **`8`**, and restart.
+**Want to revert to stock Windows?** Click **Restore Default** in the GUI (or press **`8`** in CLI) and restart.
 
 ---
 
@@ -118,13 +124,18 @@ Before making its first change, the tool snapshots your machine's exact original
 
 ```bash
 pip install fonttools
+# Build all presets defined in catalog.json:
 python Build_Merged_Fonts.py
+
+# Or build any modular Latin-Only / Custom Mix combination:
+python Build_Merged_Fonts.py --latin PlusJakartaSans --out-name Custom_PlusJakartaSans_Only
+python Build_Merged_Fonts.py --latin Lexend --script ko:WantedSans --out-name Custom_Lexend_WantedSans
 ```
 
-To add your own font combo:
+To add your own font or a new language script pack (Japanese, Chinese, Thai, etc.):
 1. Drop your `.ttf` weights into `fonts/<FontFamily>/`.
-2. Add one entry to `COMBOS` in `Build_Merged_Fonts.py` and re-run it.
-3. Add a menu option in `Switch_System_Font.ps1`, then run **`Test_Font_Switcher.ps1`** (press `T`) to verify all 15 regression and live-pixel checks pass.
+2. Register the font or script pack in **`catalog.json`** (single source of truth shared by both the Python merger and C# WPF GUI).
+3. Run **`Test_Font_Switcher.ps1`** (or **Verify & Tests** in the GUI) to confirm all **18 checks** pass.
 
 ---
 

@@ -4,7 +4,19 @@
     Moi bo la 1 file gop Latin + Viet + Han (xem Build_Merged_Fonts.py).
     Chay duoc tu bat ky o dia/USB nao. Trang thai goc cua TUNG MAY luu tai C:\ProgramData\SystemFontSwitcher.
 #>
-param([switch]$LoadOnly)   # -LoadOnly: chi nap ham, dung de kiem thu
+param(
+    [switch]$LoadOnly,          # -LoadOnly: chi nap ham, dung de kiem thu
+    [string]$ApplyComboId = "", # Goi khong tuong tac tu GUI: -ApplyComboId "InterSUIT"
+    [string]$ApplyLabel   = "",
+    [switch]$Restore,
+    [switch]$LegacyDialog,
+    [switch]$ApplyDisplayOnly,
+    [int]$Gamma           = 1800,
+    [int]$Contrast        = 150,
+    [int]$WindowPx        = 13,
+    [int]$TextScale       = 108,
+    [switch]$NoPrompt
+)
 
 $ErrorActionPreference = 'Stop'
 $root      = $PSScriptRoot
@@ -180,22 +192,23 @@ function Set-WindowFont($px96, $face) {
         Set-RegValue $wm $k $b "Binary"
     }
 }
-function Set-DisplayPreset {
+function Set-DisplayPreset($gammaVal = 1800, $contrastVal = 150, $winPx = 13, $textScaleVal = 108) {
     $desk = "$uRoot\Control Panel\Desktop"
     Set-RegValue $desk "FontSmoothing" "2" "String"
     Set-RegValue $desk "FontSmoothingType" 2 "DWord"
-    Set-RegValue $desk "FontSmoothingGamma" 1800 "DWord"
+    Set-RegValue $desk "FontSmoothingGamma" $gammaVal "DWord"
     Set-RegValue $desk "FontSmoothingOrientation" 1 "DWord"
     $av = "$uRoot\SOFTWARE\Microsoft\Avalon.Graphics\DISPLAY1"
-    $preset = [ordered]@{ ClearTypeLevel = 100; EnhancedContrastLevel = 150; GrayscaleEnhancedContrastLevel = 150; GammaLevel = 2000; PixelStructure = 1; TextContrastLevel = 1 }
+    $preset = [ordered]@{ ClearTypeLevel = 100; EnhancedContrastLevel = $contrastVal; GrayscaleEnhancedContrastLevel = $contrastVal; GammaLevel = 2000; PixelStructure = 1; TextContrastLevel = 1 }
     foreach ($k in $preset.Keys) { Set-RegValue $av $k $preset[$k] "DWord" }
-    Set-WindowFont 13 "Segoe UI"
+    Set-WindowFont $winPx "Segoe UI"
     Set-RegValue "$desk\WindowMetrics" "IconSpacing" "-1350" "String"
     Set-RegValue "$desk\WindowMetrics" "IconVerticalSpacing" "-1350" "String"
     Set-RegValue "$desk\WindowMetrics" "MenuHeight" "-315" "String"
-    Set-RegValue "$uRoot\Software\Microsoft\Accessibility" "TextScaleFactor" 108 "DWord"
+    Set-RegValue "$uRoot\Software\Microsoft\Accessibility" "TextScaleFactor" $textScaleVal "DWord"
 }
 function Request-Restart {
+    if ($NoPrompt) { return }
     $ans = Read-Host "Can Restart de Windows nap font. Hay luu cong viec truoc. Restart ngay? [y/N]"
     if ($ans -match '^[Yy]') { Restart-Computer -Force }
 }
@@ -205,7 +218,7 @@ function Apply-Combo($label, $combo) {
     foreach ($kv in $mergedMap.GetEnumerator()) { Set-RegValue "$mRoot\Fonts" $kv.Key $files[$kv.Value] "String" }
     foreach ($n in "Segoe UI", "Segoe UI Variable") { Remove-RegValue "$mRoot\FontSubstitutes" $n }
     Set-RegValue "$mRoot\FontSubstitutes" "MS Shell Dlg 2" "Segoe UI" "String"
-    Set-DisplayPreset
+    Set-DisplayPreset $Gamma $Contrast $WindowPx $TextScale
     Remove-UnusedMergedFonts
     Write-Host "`n  [OK] Da ap dung: $label" -ForegroundColor Green
     Write-Host "  Sau khi Restart, mo lai va bam [T] de do kich thuoc chu that tren may." -ForegroundColor Cyan
@@ -261,7 +274,28 @@ function Restore-Default {
 if ($LoadOnly) { return }
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) { Write-Host "Can quyen Administrator: hay mo bang Switch_System_Font.bat" -ForegroundColor Red; Read-Host "Enter de thoat"; exit 1 }
+if (-not $isAdmin) { Write-Host "Can quyen Administrator: hay mo bang Switch_System_Font.bat hoac SystemFontSwitcher.exe" -ForegroundColor Red; if (-not $NoPrompt) { Read-Host "Enter de thoat" }; exit 1 }
+
+# Non-interactive CLI entry points for GUI / automation
+if ($ApplyComboId) {
+    $lbl = if ($ApplyLabel) { $ApplyLabel } else { $ApplyComboId }
+    Apply-Combo $lbl $ApplyComboId
+    exit 0
+}
+if ($Restore) {
+    Restore-Default
+    exit 0
+}
+if ($LegacyDialog) {
+    Set-LegacyDialogFont
+    exit 0
+}
+if ($ApplyDisplayOnly) {
+    Save-OriginalState
+    Set-DisplayPreset $Gamma $Contrast $WindowPx $TextScale
+    Write-Host "  [OK] Da cap nhat thong so hien thi (Gamma=$Gamma, Contrast=$Contrast, Size=${WindowPx}px, Text=${TextScale}%)." -ForegroundColor Green
+    exit 0
+}
 
 $cur  = Get-RegValue "$mRoot\Fonts" "Segoe UI (TrueType)"
 $line = "=" * 82

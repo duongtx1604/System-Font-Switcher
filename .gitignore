@@ -1,4 +1,7 @@
 # Font da gop nam trong ban zip o Releases; tao lai bang Build_Merged_Fonts.py
 fonts/Merged/
 __pycache__/
+gui/obj/
+gui/bin/
+__pycache__/
 *.zip

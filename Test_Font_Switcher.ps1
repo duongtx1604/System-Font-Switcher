@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Bo 15 Test Case tu dong kiem tra toan dien System_Font_Switcher (chong mat tinh nang khi update & dam bao 0% loi app).
+    Bo 18 Test Case tu dong kiem tra toan dien System_Font_Switcher v2.0 (chong mat tinh nang khi update & dam bao 0% loi app).
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -24,7 +24,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 15 CASE - SYSTEM FONT SWITCHER (REGRESSION & APP SAFETY)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 18 CASE - SYSTEM FONT SWITCHER v2.0 (REGRESSION & MODULAR)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -105,8 +105,8 @@ Assert-Test 7 "Khong dong vao Malgun Gothic" $malgunOk "OK=$malgunOk"
 $hard = [regex]::Matches($srcText + (Get-Content -LiteralPath $batPath -Raw), '(?i)[A-Z]:\\(?!ProgramData)[^\s"]*') | ForEach-Object { $_.Value } | Where-Object { $_ -notmatch '^(?i)(HKLM|HKCU):' -and $_ -notmatch '^M:' }
 Assert-Test 8 "Khong co duong dan co dinh" (-not $hard) ("Found=$(@($hard) -join ', ')")
 
-# TC09: Thong so hien thi
-$presetOk = ($srcText -match '"FontSmoothingGamma" 1800') -and ($srcText -match 'EnhancedContrastLevel = 150') -and ($srcText -match 'GammaLevel = 2000') -and ($srcText -match 'Set-WindowFont 13')
+# TC09: Thong so hien thi mac dinh
+$presetOk = ($srcText -match '\$gammaVal\s*=\s*1800') -and ($srcText -match '\$contrastVal\s*=\s*150') -and ($srcText -match 'GammaLevel = 2000') -and ($srcText -match '\$winPx\s*=\s*13') -and ($srcText -match '\$textScaleVal\s*=\s*108')
 Assert-Test 9 "Giu bo thong so hien thi 1800/150/13px" $presetOk "OK=$presetOk"
 
 # TC10: Phan mem di kem
@@ -208,6 +208,35 @@ foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt")) {
     }
 }
 Assert-Test 15 "Du tai lieu/anh & sach dau an AI" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
+
+# TC16: Kiem tra catalog.json hop le & toan bo font khai bao deu ton tai
+$catPath = Join-Path $root "catalog.json"
+$catOk = $false; $catDetail = "catalog.json missing"
+if (Test-Path -LiteralPath $catPath) {
+    try {
+        $cat = Get-Content -LiteralPath $catPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $missCat = @()
+        foreach ($lf in $cat.latinFonts) {
+            if (-not (Test-Path (Join-Path "$root\fonts\$($lf.folder)" $lf.previewFile))) { $missCat += $lf.id }
+        }
+        foreach ($kp in $cat.scriptPacks.ko) {
+            if ($kp.folder -and $kp.previewFile -and -not (Test-Path (Join-Path "$root\fonts\$($kp.folder)" $kp.previewFile))) { $missCat += $kp.id }
+        }
+        $catOk = ($cat.latinFonts.Count -ge 5) -and ($cat.presets.Count -ge 7) -and ($missCat.Count -eq 0)
+        $catDetail = "Latin=$($cat.latinFonts.Count), KoPacks=$($cat.scriptPacks.ko.Count), Presets=$($cat.presets.Count), Missing=$($missCat.Count)"
+    } catch { $catDetail = $_.Exception.Message }
+}
+Assert-Test 16 "catalog.json hop le & du font nguon" $catOk $catDetail
+
+# TC17: Kiem tra kien truc mo-dun trong Build_Merged_Fonts.py (Latin-Only, multi-script, Glyph Budget 65535)
+$modOk = ($pyText -match 'def merge_multi') -and ($pyText -match 'def build_spec') -and ($pyText -match 'MAX_TRUETYPE_GLYPHS\s*=\s*65535') -and ($pyText -match '--latin') -and ($pyText -match '--script')
+Assert-Test 17 "Merger ho tro mo-dun & Glyph Budget 65535" $modOk "ModularCLIAndBudgetGuard=$modOk"
+
+# TC18: Kiem tra GUI SystemFontSwitcher.exe & giao dien CLI khong tuong tac
+$guiExe = Join-Path $root "SystemFontSwitcher.exe"
+$guiSwitches = ($srcText -match '\$ApplyComboId') -and ($srcText -match '\$Restore') -and ($srcText -match '\$LegacyDialog') -and ($srcText -match '\$ApplyDisplayOnly')
+$guiOk = (Test-Path -LiteralPath $guiExe) -and ((Get-Item -LiteralPath $guiExe).Length -gt 20000) -and $guiSwitches
+Assert-Test 18 "GUI SystemFontSwitcher.exe & CLI hooks" $guiOk ("ExeExists=$(Test-Path -LiteralPath $guiExe), SizeKB=$(if(Test-Path $guiExe){[math]::Round((Get-Item $guiExe).Length/1KB,1)}else{0}), Switches=$guiSwitches")
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue

@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.Serialization.Json;
+using System.Security.Principal;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.Win32;
+using SystemFontSwitcher.Models;
+
+namespace SystemFontSwitcher.Services
+{
+    public class FontEngineService
+    {
+        public string RootDir { get; }
+        public string CatalogPath => Path.Combine(RootDir, "catalog.json");
+        public string ApplierScriptPath => Path.Combine(RootDir, "Switch_System_Font.ps1");
+        public string MergerScriptPath => Path.Combine(RootDir, "Build_Merged_Fonts.py");
+        public string TestScriptPath => Path.Combine(RootDir, "Test_Font_Switcher.ps1");
+        public string StateFilePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SystemFontSwitcher", "state.json");
+
+        public FontEngineService(string rootDir)
+        {
+            RootDir = rootDir;
+        }
+
+        public bool IsAdministrator()
+        {
+            try
+            {
+                using var id = WindowsIdentity.GetCurrent();
+                return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
+            }
+            catch { return false; }
+        }
+
+        public FontCatalog LoadCatalog()
+        {
+            if (!File.Exists(CatalogPath))
+                throw new FileNotFoundException("catalog.json not found", CatalogPath);
+
+            var settings = new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true };
+            var serializer = new DataContractJsonSerializer(typeof(FontCatalog), settings);
+            using var fs = File.OpenRead(CatalogPath);
+            var catalog = serializer.ReadObject(fs) as FontCatalog ?? new FontCatalog();
+            foreach (var p in catalog.presets)
+            {
+                p.IsBuilt = IsComboBuilt(p.id);
+            }
+            return catalog;
+        }
+
+        public bool IsComboBuilt(string comboId)
+        {
+            string dir = Path.Combine(RootDir, "fonts", "Merged", comboId);
+            return File.Exists(Path.Combine(dir, $"SFS-{comboId}-Regular.ttf"))
+                && File.Exists(Path.Combine(dir, $"SFS-{comboId}-Bold.ttf"))
+                && File.Exists(Path.Combine(dir, $"SFS-{comboId}-Variable.ttc"));
+        }
+
+        public string ResolveComboId(FontCatalog catalog, string latinId, string koreanId)
+        {
+            bool hasKo = !string.IsNullOrEmpty(koreanId) && koreanId != "None";
+            var match = catalog.presets.FirstOrDefault(p =>
+            {
+                if (!string.Equals(p.latin, latinId, StringComparison.OrdinalIgnoreCase)) return false;
+                string pKo = (p.scripts != null && p.scripts.ContainsKey("ko")) ? p.scripts["ko"] : null;
+                if (!hasKo) return string.IsNullOrEmpty(pKo) || pKo == "None";
+                return string.Equals(pKo, koreanId, StringComparison.OrdinalIgnoreCase);
+            });
+            if (match != null) return match.id;
+            return hasKo ? $"Custom_{latinId}_ko_{koreanId}" : $"Custom_{latinId}_Only";
+        }
+
+        public string GetActiveSegoeUiFont()
+        {
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts");
+                return key?.GetValue("Segoe UI (TrueType)") as string ?? "segoeui.ttf";
+            }
+            catch { return "Unknown"; }
+        }
+
+        public bool HasBackupState() => File.Exists(StateFilePath);
+
+        public string FindPythonCommand()
+        {
+            foreach (var cmd in new[] { "python", "py" })
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo(cmd, "--version")
+                    {
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true
+                    };
+                    using var p = Process.Start(psi);
+                    p.WaitForExit(3000);
+                    if (p.ExitCode == 0) return cmd;
+                }
+                catch { }
+            }
+            return null;
+        }
+
+        public async Task<EngineResult> BuildCustomComboAsync(string latinId, string koreanId, string comboId)
+        {
+            string py = FindPythonCommand();
+            if (string.IsNullOrEmpty(py))
+            {
+                return new EngineResult
+                {
+                    Success = false,
+                    ExitCode = -1,
+                    Error = "Python + fontTools is required to build a brand-new custom combination.\nInstall with: pip install fonttools"
+                };
+            }
+
+            var args = new StringBuilder($"\"{MergerScriptPath}\" --latin \"{latinId}\" --out-name \"{comboId}\"");
+            if (!string.IsNullOrEmpty(koreanId) && koreanId != "None")
+                args.Append($" --script \"ko:{koreanId}\"");
+
+            return await RunProcessCaptureAsync(py, args.ToString(), RootDir);
+        }
+
+        public async Task<EngineResult> ApplyComboAsync(string comboId, string label, DisplayTuningOptions tuning)
+        {
+            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" " +
+                          $"-ApplyComboId \"{comboId}\" -ApplyLabel \"{label}\" " +
+                          $"-Gamma {tuning.Gamma} -Contrast {tuning.Contrast} -WindowPx {tuning.WindowPx} -TextScale {tuning.TextScale} -NoPrompt";
+            return await RunPowerShellElevatedAsync(args);
+        }
+
+        public async Task<EngineResult> ApplyDisplayOnlyAsync(DisplayTuningOptions tuning)
+        {
+            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" " +
+                          $"-ApplyDisplayOnly -Gamma {tuning.Gamma} -Contrast {tuning.Contrast} -WindowPx {tuning.WindowPx} -TextScale {tuning.TextScale} -NoPrompt";
+            return await RunPowerShellElevatedAsync(args);
+        }
+
+        public async Task<EngineResult> RestoreDefaultAsync()
+        {
+            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" -Restore -NoPrompt";
+            return await RunPowerShellElevatedAsync(args);
+        }
+
+        public async Task<EngineResult> ApplyLegacyDialogFixAsync()
+        {
+            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" -LegacyDialog -NoPrompt";
+            return await RunPowerShellElevatedAsync(args);
+        }
+
+        public async Task<EngineResult> RunTestsAsync()
+        {
+            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{TestScriptPath}\"";
+            return await RunProcessCaptureAsync("powershell.exe", args, RootDir);
+        }
+
+        private async Task<EngineResult> RunPowerShellElevatedAsync(string psArgs)
+        {
+            if (IsAdministrator())
+                return await RunProcessCaptureAsync("powershell.exe", psArgs, RootDir);
+
+            // Elevate cleanly via UAC only when applying system changes; log output to temp file so GUI can display it
+            string logFile = Path.Combine(Path.GetTempPath(), $"sfs_op_{Guid.NewGuid():N}.log");
+            string wrappedArgs = $"-NoProfile -ExecutionPolicy Bypass -Command \"& powershell.exe {psArgs.Replace("\"", "`\"")} *> '{logFile}'; exit $LASTEXITCODE\"";
+
+            return await Task.Run(() =>
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo("powershell.exe", wrappedArgs)
+                    {
+                        UseShellExecute = true,
+                        Verb = "runas",
+                        WindowStyle = ProcessWindowStyle.Hidden,
+                        WorkingDirectory = RootDir
+                    };
+                    using var proc = Process.Start(psi);
+                    proc.WaitForExit();
+                    string log = File.Exists(logFile) ? File.ReadAllText(logFile, Encoding.UTF8) : "";
+                    try { File.Delete(logFile); } catch { }
+                    return new EngineResult
+                    {
+                        Success = proc.ExitCode == 0,
+                        ExitCode = proc.ExitCode,
+                        Output = log,
+                        Error = proc.ExitCode == 0 ? "" : log
+                    };
+                }
+                catch (Exception ex)
+                {
+                    return new EngineResult { Success = false, ExitCode = -1, Error = ex.Message };
+                }
+            });
+        }
+
+        private Task<EngineResult> RunProcessCaptureAsync(string fileName, string arguments, string workDir)
+        {
+            return Task.Run(() =>
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo(fileName, arguments)
+                    {
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        StandardOutputEncoding = Encoding.UTF8,
+                        StandardErrorEncoding = Encoding.UTF8,
+                        CreateNoWindow = true,
+                        WorkingDirectory = workDir
+                    };
+                    using var proc = Process.Start(psi);
+                    string stdout = proc.StandardOutput.ReadToEnd();
+                    string stderr = proc.StandardError.ReadToEnd();
+                    proc.WaitForExit();
+                    return new EngineResult
+                    {
+                        Success = proc.ExitCode == 0,
+                        ExitCode = proc.ExitCode,
+                        Output = stdout,
+                        Error = stderr
+                    };
+                }
+                catch (Exception ex)
+                {
+                    return new EngineResult { Success = false, ExitCode = -1, Error = ex.Message };
+                }
+            });
+        }
+    }
+}

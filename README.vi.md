@@ -4,6 +4,8 @@
 
 **[⬇ Tải bản mới nhất (zip)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)** · [English](README.md)
 
+![Giao diện GUI System Font Switcher v2.0 phong cách Modern Ditto](docs/gui-presets.png)
+
 ![So sánh trước và sau](docs/before-after.png)
 
 ## Vấn đề
@@ -19,12 +21,11 @@ Công cụ này **gộp chữ Hàn vào cùng file với chữ Latin/Việt**, t
 ## Cách dùng
 
 1. Tải file zip ở [Releases](https://github.com/duongtx1604/System-Font-Switcher/releases/latest) và **giải nén** cả thư mục.
-2. Mở `Switch_System_Font.bat`, đồng ý cấp quyền quản trị.
-3. Bấm `1` (Inter + SUIT), lưu công việc rồi Restart.
-4. Hộp thoại phần mềm cũ còn chữ Hàn nhỏ thì bấm `9` rồi Restart.
-5. Bấm `T` để chạy bộ 15 test tự động & đo trực tiếp trên Windows đang chạy.
+2. Mở **`SystemFontSwitcher.exe`** (giao diện GUI Dark/Light có xem trước trực tiếp — hoặc mở `Switch_System_Font.bat` nếu thích menu dòng lệnh).
+3. Chọn **Quick Presets** (dùng nhanh 1 click) hoặc sang tab **Custom Mix** để tự chọn **Font Cơ sở (Anh/Việt)** + **Gói tiếng Hàn tùy chọn** (hoặc *Latin Only*), sau đó bấm **Apply Font** và Restart.
+4. Bấm **Run Automated Test Suite** (hoặc phím `T` trong CLI) để chạy đủ **18 test kiểm chứng & đo pixel thật trên máy**.
 
-Muốn quay lại mặc định: bấm `8` rồi Restart.
+Muốn quay lại mặc định: bấm **Restore Default** (hoặc phím `8`) rồi Restart.
 
 ## 7 bộ font
 

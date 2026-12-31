@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "2.0",
+  "scriptProfiles": {
+    "ko": {
+      "name": "Korean (Hangul)",
+      "nativeName": "한국어",
+      "heightRatio": 1.30,
+      "stemFactor": 0.90,
+      "heightGlyph": "한",
+      "stemGlyph": "ㅣ",
+      "codePageBit": 19,
+      "unicodeRanges": [
+        [12288, 12351],
+        [12592, 12687],
+        [12800, 13311],
+        [44032, 55203],
+        [65280, 65519]
+      ]
+    },
+    "ja": {
+      "name": "Japanese (Kana & Kanji)",
+      "nativeName": "日本語",
+      "heightRatio": 1.31,
+      "stemFactor": 0.88,
+      "heightGlyph": "漢",
+      "stemGlyph": "丨",
+      "codePageBit": 17,
+      "unicodeRanges": [
+        [12288, 12543],
+        [19968, 40959],
+        [65280, 65519]
+      ]
+    },
+    "zh": {
+      "name": "Chinese (Hanzi)",
+      "nativeName": "中文",
+      "heightRatio": 1.32,
+      "stemFactor": 0.88,
+      "heightGlyph": "永",
+      "stemGlyph": "丨",
+      "codePageBit": 18,
+      "unicodeRanges": [
+        [12288, 12351],
+        [19968, 40959],
+        [65280, 65519]
+      ]
+    },
+    "th": {
+      "name": "Thai",
+      "nativeName": "ไทย",
+      "heightRatio": 0.82,
+      "stemFactor": 0.95,
+      "heightGlyph": "ก",
+      "stemGlyph": "ก",
+      "codePageBit": 16,
+      "unicodeRanges": [
+        [3584, 3711]
+      ]
+    }
+  },
+  "latinFonts": [
+    {
+      "id": "Inter",
+      "name": "Inter",
+      "folder": "Inter",
+      "style": "Clean modern UI (Figma / Linear style)",
+      "vietnamese": true,
+      "previewFile": "Inter-Medium.ttf"
+    },
+    {
+      "id": "PlusJakartaSans",
+      "name": "Plus Jakarta Sans",
+      "folder": "PlusJakartaSans",
+      "style": "Friendly rounded geometric UI",
+      "vietnamese": true,
+      "previewFile": "PlusJakartaSans-Medium.ttf"
+    },
+    {
+      "id": "Lexend",
+      "name": "Lexend",
+      "folder": "Lexend",
+      "style": "Wide airy spacing for effortless reading",
+      "vietnamese": true,
+      "previewFile": "Lexend-Medium.ttf"
+    },
+    {
+      "id": "BeVietnamPro",
+      "name": "Be Vietnam Pro",
+      "folder": "BeVietnamPro",
+      "style": "Purpose-built Vietnamese diacritic clarity",
+      "vietnamese": true,
+      "previewFile": "BeVietnamPro-Medium.ttf"
+    },
+    {
+      "id": "PretendardGOV",
+      "name": "Pretendard GOV",
+      "folder": "PretendardGOV",
+      "style": "Unified Korean gov UI standard (clear I/l/1, 0/O)",
+      "vietnamese": true,
+      "builtInScripts": ["ko"],
+      "previewFile": "PretendardGOV-Medium.ttf"
+    }
+  ],
+  "scriptPacks": {
+    "ko": [
+      {
+        "id": "None",
+        "name": "None (Latin Only / Windows Default)",
+        "folder": null,
+        "style": "No CJK merged — lightest file, uses Windows fallback if Korean appears",
+        "previewFile": null
+      },
+      {
+        "id": "SUIT",
+        "name": "SUIT",
+        "folder": "SUIT",
+        "style": "Korea's #1 rounded UI Hangul — open & easy to read",
+        "previewFile": "SUIT-Medium.ttf"
+      },
+      {
+        "id": "WantedSans",
+        "name": "Wanted Sans",
+        "folder": "WantedSans",
+        "style": "Sleek, modern wide geometric Hangul",
+        "previewFile": "WantedSans-Medium.ttf"
+      },
+      {
+        "id": "PretendardGOV",
+        "name": "Pretendard GOV",
+        "folder": "PretendardGOV",
+        "style": "Clean Source Han Sans UI Hangul",
+        "previewFile": "PretendardGOV-Medium.ttf"
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "InterSUIT",
+      "key": "1",
+      "name": "Inter + SUIT",
+      "badge": "Recommended",
+      "description": "Sharp Figma-style Latin/VN paired with Korea's cleanest rounded UI Hangul",
+      "latin": "Inter",
+      "scripts": { "ko": "SUIT" }
+    },
+    {
+      "id": "InterWanted",
+      "key": "2",
+      "name": "Inter + Wanted Sans",
+      "badge": "Modern",
+      "description": "Crisp Inter paired with sleek, wide modern Korean Hangul",
+      "latin": "Inter",
+      "scripts": { "ko": "WantedSans" }
+    },
+    {
+      "id": "InterMalgun",
+      "key": "3",
+      "name": "Inter Only (Windows Korean)",
+      "badge": "Latin Only",
+      "description": "Pure Inter for English/Vietnamese/European; leaves Korean to Windows Malgun Gothic",
+      "latin": "Inter",
+      "scripts": {}
+    },
+    {
+      "id": "PretendardGOV",
+      "key": "4",
+      "name": "Pretendard GOV",
+      "badge": "All-in-One",
+      "description": "Single unified Korean government UI font with crisp numerals & clear I/l/1",
+      "latin": "PretendardGOV",
+      "scripts": { "ko": "PretendardGOV" }
+    },
+    {
+      "id": "JakartaSUIT",
+      "key": "5",
+      "name": "Plus Jakarta Sans + SUIT",
+      "badge": "Rounded",
+      "description": "Warm, rounded geometric Latin/VN harmonized with SUIT Hangul",
+      "latin": "PlusJakartaSans",
+      "scripts": { "ko": "SUIT" }
+    },
+    {
+      "id": "LexendSUIT",
+      "key": "6",
+      "name": "Lexend + SUIT",
+      "badge": "Wide Spacing",
+      "description": "Extra-wide letter spacing engineered for low-fatigue 1080p reading",
+      "latin": "Lexend",
+      "scripts": { "ko": "SUIT" }
+    },
+    {
+      "id": "BeVietnamSUIT",
+      "key": "7",
+      "name": "Be Vietnam Pro + SUIT",
+      "badge": "Vietnamese+",
+      "description": "Typography crafted specifically for Vietnamese accents paired with SUIT Hangul",
+      "latin": "BeVietnamPro",
+      "scripts": { "ko": "SUIT" }
+    }
+  ]
+}
