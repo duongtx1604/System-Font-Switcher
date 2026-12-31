@@ -44,6 +44,12 @@ Verified live with Windows GDI ClearType pixel measurements (`96 px` & `13 px`, 
 
 ![Real Windows GDI ClearType verification matrix across 10 cute and cheerful Korean font mixes](docs/korean-cute-matrix.png)
 
+### Pixel-Level Proof: Optical Synthetic Bold & 11,172 Hangul Completion for Single-Weight Fonts
+
+Even when an upstream font ships with only a single `Regular` file (such as `Gowun Dodum`, `Cafe24 Ssurround Air`, `Orbit`, `Stylish`, `Jua`, `LXGW Neo XiHei`, `LXGW Marker Gothic`, or `WD-XL Lubrifont SC`), `Build_Merged_Fonts.py` applies **height-compensated, miter-clamped anisotropic contour emboldening** for `SemiBold`/`Bold` and automatically completes all **11,172/11,172 real Hangul syllables** (zero blank placeholder glyphs):
+
+![Pixel-level GDI audit at 15px UI and 34px zoom comparing Regular vs Optical Synthetic Bold across all 8 one-weight fonts](docs/synthetic-bold-audit.png)
+
 ### Latin × Korean Cross-Mix Matrix (8 Diverse Families)
 
 ![Real Windows GDI ClearType verification matrix across 8 diverse Latin x Korean custom mixes](docs/custom-mix-matrix.png)
@@ -200,7 +206,8 @@ All 7 curated presets are pre-merged in the [portable release zip](https://githu
 ## How the Universal Optical Matching Engine Works (`Build_Merged_Fonts.py` v3.0)
 
 - **On-Demand Downloader & Variable TTF Instancer (`ensure_font_downloaded`):** Downloads requested Japanese/Chinese TTFs on first use into local cache (`fonts/ja/`, `fonts/zh/`) and automatically instantiates Variable TTFs (`Noto Sans JP/SC/TC/HK`, `M PLUS 1/2`, `Chiron Hei/GoRound`, `Noto Serif SC/TC`) into static TrueType weights.
-- **Exact Horizontal Ray-Intersection Stem Measurement (`measure_stem_em`):** Casts horizontal rays across Latin `'T'` and script stem anchors (`'ㅣ'` for Korean, `'丨'/'川'/'十'/'木'` for Japanese, `'丨'/'中'/'丰'/'十'` for Chinese) to select the closest matching weight across any font family, backed by a **Bold-Contrast Guard** so Bold (`700`) always stays visibly bolder than Regular (`400`).
+- **Exact Horizontal Ray-Intersection Stem Measurement (`measure_stem_em`):** Casts horizontal rays across Latin `'T'` and script stem anchors (`'ㅣ'` for Korean, `'丨'/'川'/'十'/'木'` for Japanese, `'丨'/'中'/'丰'/'十'` for Chinese) to select the closest matching weight across any font family, backed by a **Bold-Contrast Guard** and **Optical Synthetic Bold** (`_embolden_tt_glyph` — anisotropic FreeType-style contour offset with miter limit `≤ 1.85`, aspect-ratio guard for condensed fonts, and vertical height compensation) so even single-weight fonts get crisp, artifact-free `Bold` weights.
+- **11,172/11,172 Real Hangul Auto-Completion (`_count_hangul_syllables`):** Automatically detects partial KS-X-1001 or blank-placeholder Hangul fonts (`Jua`, `Orbit`, `Sunflower`, `Gaegu`, `NanumSquare Round`, `SUIT`) and fills rare missing syllables seamlessly from bundled 6-weight `Noto Sans KR` at matched optical scale and weight.
 - **Blended `CapHeight` + `xHeight` Optical Scaling & Multi-Glyph Midline Alignment:** Scales Hangul (`1.30×`), Japanese (`1.31×`), and Chinese (`1.31×`) while aligning script optical midpoints (`'한/가/글'`, `'漢/永/あ/ア'`, `'永/中/字'`) directly to Latin `'H'` (`≤ 0.5–1 px` GDI error).
 - **Han Unification Priority & `65,535` Glyph Budget Guard:** Configures `U+4E00–U+9FFF` priority (`--han-priority ja|zh`) when combining Japanese + Chinese, prioritizes Kana/Hangul/Bopomofo ahead of rare ideographs, sets proper `OS/2` Windows codepage bits (`8` VN, `19` KO, `17` JA, `18` ZH-SC, `20` ZH-TC), and packages 6 static weights + `Variable.ttc` under neutral `SFSwitch` names renamed to `Segoe UI` at install time.
 

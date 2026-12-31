@@ -34,6 +34,7 @@ Usage:
 import argparse
 import io
 import json
+import math
 import os
 import sys
 import urllib.request
@@ -57,6 +58,12 @@ HANGUL_RATIO = 1.30
 HANGUL_STEM = 0.90
 ASCENT, DESCENT = 1.079, 0.251
 MAX_TRUETYPE_GLYPHS = 65535
+
+# Optical Synthetic Bold limits (for 1-weight fonts so Bold stays crisp & open at 13px 96 DPI)
+SYNTH_BOLD_MIN_DELTA_EM = 0.016
+SYNTH_BOLD_MAX_STRENGTH_EM = 0.038
+SYNTH_BOLD_Y_RATIO = 0.68
+SYNTH_BOLD_MITER_LIMIT = 1.85
 
 WEIGHT_CANDIDATES = ("Thin", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black")
 VAR_INST_WEIGHTS = [("Regular", 400), ("Medium", 500), ("SemiBold", 600), ("Bold", 700)]
@@ -474,11 +481,112 @@ def _is_script_core_cp(cp, script_code):
     return False
 
 
+def _embolden_tt_glyph(glyph, strength_x, strength_y):
+    """
+    FreeType-style anisotropic contour-normal emboldening directly on TrueType (glyf) coordinates.
+    Pushes outer clockwise contours outward and inner counter-clockwise holes inward with a
+    clamped miter limit (<= 1.85) so complex Hangul/Hanzi strokes stay crisp without spikes.
+    """
+    if strength_x <= 0 or not hasattr(glyph, "coordinates") or glyph.numberOfContours <= 0:
+        return
+    coords = glyph.coordinates
+    end_pts = glyph.endPtsOfContours
+
+    # Verify winding orientation via total signed shoelace area (TrueType clockwise outer < 0)
+    total_area = 0.0
+    start = 0
+    for end in end_pts:
+        n = end - start + 1
+        if n >= 3:
+            for k in range(n):
+                x1, y1 = coords[start + k]
+                x2, y2 = coords[start + ((k + 1) % n)]
+                total_area += x1 * y2 - x2 * y1
+        start = end + 1
+    orient = 1.0 if total_area <= 0 else -1.0
+
+    hx = strength_x * 0.5
+    hy = strength_y * 0.5
+    min_d = 1.0 / SYNTH_BOLD_MITER_LIMIT
+    new_coords = list(coords)
+
+    start = 0
+    for end in end_pts:
+        n = end - start + 1
+        if n < 3:
+            start = end + 1
+            continue
+        pts = [coords[start + k] for k in range(n)]
+        for k in range(n):
+            px, py = pts[k]
+            # Find previous distinct point
+            prev_x, prev_y = px, py
+            for step in range(1, n):
+                cx, cy = pts[(k - step) % n]
+                if cx != px or cy != py:
+                    prev_x, prev_y = cx, cy
+                    break
+            # Find next distinct point
+            next_x, next_y = px, py
+            for step in range(1, n):
+                cx, cy = pts[(k + step) % n]
+                if cx != px or cy != py:
+                    next_x, next_y = cx, cy
+                    break
+
+            dx_in, dy_in = px - prev_x, py - prev_y
+            dx_out, dy_out = next_x - px, next_y - py
+            len_in = math.hypot(dx_in, dy_in)
+            len_out = math.hypot(dx_out, dy_out)
+            if len_in < 1e-6 or len_out < 1e-6:
+                continue
+
+            # Outward unit normals for clockwise-outer TrueType contours: (-dy, dx) * orient
+            nx_in, ny_in = (-dy_in / len_in) * orient, (dx_in / len_in) * orient
+            nx_out, ny_out = (-dy_out / len_out) * orient, (dx_out / len_out) * orient
+
+            bx, by = nx_in + nx_out, ny_in + ny_out
+            dot = nx_in * nx_out + ny_in * ny_out
+            denom = 1.0 + dot
+            if denom < 0.25 or math.hypot(bx, by) < 1e-4:
+                # Sharp hairpin turn: fall back to incoming normal with safe unit length
+                ox, oy = nx_in, ny_in
+            else:
+                # Exact miter vector = (n_in + n_out) / (1 + dot), clamped to miter limit
+                scale_m = 1.0 / max(denom, min_d)
+                ox, oy = bx * scale_m, by * scale_m
+                mag = math.hypot(ox, oy)
+                if mag > SYNTH_BOLD_MITER_LIMIT:
+                    f = SYNTH_BOLD_MITER_LIMIT / mag
+                    ox *= f
+                    oy *= f
+
+            new_coords[start + k] = (round(px + ox * hx), round(py + oy * hy))
+        start = end + 1
+
+    glyph.coordinates = type(coords)(new_coords)
+
+
+def _count_hangul_syllables(font_path):
+    """Count real (non-empty contour) Hangul syllables in U+AC00..U+D7A3."""
+    sf = TTFont(font_path)
+    cm = sf.getBestCmap() or {}
+    glyf = sf["glyf"] if "glyf" in sf else None
+    if glyf is None:
+        return sum(1 for cp in cm if 0xAC00 <= cp <= 0xD7A3)
+    count = 0
+    for cp in range(0xAC00, 0xD7A4):
+        gn = cm.get(cp)
+        if gn and glyf[gn].numberOfContours != 0:
+            count += 1
+    return count
+
+
 def merge_multi(latin_path, script_layers, script_meta=None):
     """
-    Merge base Latin/Vietnamese font with an ordered list of (script_code, script_ttf_path) layers.
+    Merge base Latin/Vietnamese font with an ordered list of (script_code, script_ttf_path[, synth_bold_em]) layers.
     Enforces TrueType's 65,535 glyph budget and applies universal optical scaling, centering,
-    and horizontal rhythm harmonization across KO / JA / ZH scripts.
+    optical synthetic bold (when a 1-weight script needs Bold contrast), and horizontal rhythm.
     """
     font = TTFont(latin_path)
     upm = font["head"].unitsPerEm
@@ -498,7 +606,11 @@ def merge_multi(latin_path, script_layers, script_meta=None):
     claimed_cps = set()
     budget_truncated = False
 
-    for script_code, script_path in script_layers:
+    for layer in script_layers:
+        if len(layer) >= 3:
+            script_code, script_path, synth_bold_em = layer[0], layer[1], float(layer[2] or 0.0)
+        else:
+            script_code, script_path, synth_bold_em = layer[0], layer[1], 0.0
         if not script_path or os.path.abspath(script_path) == os.path.abspath(latin_path):
             profile = SCRIPT_PROFILES.get(script_code, {})
             if "codePageBit" in profile:
@@ -523,6 +635,19 @@ def merge_multi(latin_path, script_layers, script_meta=None):
             continue
         scale = cap_h * eff_ratio / (box[3] - box[1])
 
+        # Aspect-aware clamp for ultra-condensed fonts (e.g. WD-XL Lubrifont SC) so dense strokes never clog
+        sf_cmap, sf_set, sf_hmtx = sf.getBestCmap(), sf.getGlyphSet(), sf["hmtx"]
+        sb_x = synth_bold_em * upm
+        if sb_x > 0 and ord(h_glyph) in sf_cmap:
+            h_adv = sf_hmtx[sf_cmap[ord(h_glyph)]][0]
+            h_aspect = h_adv / max(1.0, (box[3] - box[1]))
+            if h_aspect < 0.92:
+                sb_x *= max(0.50, h_aspect / 0.92)
+        sb_y = sb_x * SYNTH_BOLD_Y_RATIO
+        # Preserve exact visual height (Reg vs Bold) by compensating vertical embolden expansion
+        if sb_y > 0 and cap_h * eff_ratio > sb_y:
+            scale *= (cap_h * eff_ratio - sb_y) / (cap_h * eff_ratio)
+
         mids = []
         for cg in center_glyphs:
             cb = bounds(sf, cg)
@@ -530,10 +655,8 @@ def merge_multi(latin_path, script_layers, script_meta=None):
                 mids.append((cb[1] + cb[3]) / 2.0)
         script_mid = sum(mids) / len(mids) if mids else (box[1] + box[3]) / 2.0
         dy = cap_mid - scale * script_mid
+        sb_adv_pad = round(sb_x * 0.85) if sb_x > 0 else 0
 
-        sf_cmap, sf_set, sf_hmtx = sf.getBestCmap(), sf.getGlyphSet(), sf["hmtx"]
-
-        # Prioritize Kana/Bopomofo/Hangul/Punctuation ahead of rare CJK ideographs if near 65,535 budget
         def cp_priority(item):
             cp = item[0]
             if 0x3040 <= cp <= 0x31FF:
@@ -555,9 +678,15 @@ def merge_multi(latin_path, script_layers, script_meta=None):
                 continue
 
             if gname not in done:
+                rec = DecomposingRecordingPen(sf_set)
+                sf_set[gname].draw(rec)
+                # Skip blank placeholder glyphs in partial fonts (e.g. Jua's empty U+D7A3) so fallback fills them
+                if len(rec.value) == 0 and is_core:
+                    continue
+
                 raw_adv = sf_hmtx[gname][0] * scale
                 pad = round(raw_adv * pad_frac) if (is_core and pad_frac > 0) else 0
-                tx = pad / 2.0
+                tx = (pad + sb_adv_pad) / 2.0
 
                 if cp in latin_cmap and is_core:
                     target_name = latin_cmap[cp]
@@ -566,16 +695,18 @@ def merge_multi(latin_path, script_layers, script_meta=None):
                         budget_truncated = True
                         continue
                     target_name = f"{script_code}_{cp:04X}"
+                    if target_name in glyf.glyphs:
+                        target_name = f"{script_code}_{cp:04X}_{len(order)}"
                     order.append(target_name)
 
-                rec = DecomposingRecordingPen(sf_set)
-                sf_set[gname].draw(rec)
                 pen = TTGlyphPen(None)
                 rec.replay(TransformPen(pen, (scale, 0, 0, scale, tx, dy)))
                 glyph = pen.glyph()
+                if sb_x > 0 and is_core:
+                    _embolden_tt_glyph(glyph, sb_x, sb_y)
                 glyf.glyphs[target_name] = glyph
                 glyph.recalcBounds(glyf)
-                hmtx.metrics[target_name] = (round(raw_adv) + pad, getattr(glyph, "xMin", 0))
+                hmtx.metrics[target_name] = (round(raw_adv) + pad + (sb_adv_pad if is_core else 0), getattr(glyph, "xMin", 0))
                 done[gname] = target_name
 
             added[cp] = done[gname]
@@ -587,7 +718,6 @@ def merge_multi(latin_path, script_layers, script_meta=None):
             if sub.isUnicode() and sub.format != 14:
                 sub.cmap.update(added)
 
-        # Set Windows OS/2 codepage bit (supports zh Traditional bit 20 as well as Simplified bit 18)
         meta = script_meta.get(script_code) or {}
         if script_code == "zh" and meta.get("variant") in ("TC", "HK"):
             os2.ulCodePageRange1 |= 1 << int(profile.get("codePageBitTraditional", 20))
@@ -682,6 +812,19 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
 
     weight_order = [w for w in ("Regular", "Medium", "SemiBold", "Bold") if w in {v[0] for v in STATIC.values()}]
     medium_stems = {}
+    medium_paths = {}
+    # Pre-check if any Korean pack has < 11,000 real Hangul outlines (e.g. KS-X-1001 or blank placeholders)
+    # and auto-complete missing rare syllables using bundled 6-weight NotoSansKR (11,172/11,172 real outlines).
+    ko_fallback_fam = None
+    for sc, sf in ordered_scripts:
+        if sc == "ko":
+            fp_check = src(sf, "Regular", "ko")
+            if os.path.exists(fp_check) and _count_hangul_syllables(fp_check) < 11000:
+                if os.path.exists(src("NotoSansKR", "Regular", "ko")):
+                    ko_fallback_fam = "NotoSansKR"
+                elif os.path.exists(src("WantedSans", "Regular", "ko")):
+                    ko_fallback_fam = "WantedSans"
+
     for w in weight_order:
         lp = src(latin_family, w)
         layers = []
@@ -690,10 +833,35 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
             min_gt = medium_stems.get(scode) if w == "Bold" else None
             pick = closest_script_weight(lp, sfam, scode, min_stem_gt=min_gt)
             if pick:
+                picked_path, target_stem, measured_stem = pick
                 if w == "Medium":
-                    medium_stems[scode] = pick[2]
-                layers.append((scode, pick[0]))
-                layer_notes.append(f"{scode}:{os.path.basename(pick[0])} (stem={pick[2]:.4f}/{pick[1]:.4f}em)")
+                    medium_stems[scode] = measured_stem
+                    medium_paths[scode] = picked_path
+
+                # Optical Synthetic Bold: if a 1-weight (or sparse) script reused the exact same file
+                # for SemiBold/Bold and is visibly thinner than target_stem, cleanly offset contours!
+                synth_em = 0.0
+                if w in ("SemiBold", "Bold") and picked_path == medium_paths.get(scode):
+                    delta = target_stem - measured_stem
+                    if delta >= SYNTH_BOLD_MIN_DELTA_EM:
+                        # Scale conservatively (SemiBold uses ~65% of max bold delta, Bold uses full clamped delta)
+                        cap_em = SYNTH_BOLD_MAX_STRENGTH_EM * (0.65 if w == "SemiBold" else 1.0)
+                        synth_em = min(cap_em, delta * 0.85)
+                    elif w == "Bold" and delta > 0.004:
+                        # Ensure gentle visible bold contrast even when Regular is close to target
+                        synth_em = min(0.020, max(0.014, delta * 0.85))
+
+                layers.append((scode, picked_path, synth_em))
+                sb_tag = f" +synthBold({synth_em:.3f}em)" if synth_em > 0 else ""
+                layer_notes.append(f"{scode}:{os.path.basename(picked_path)} (stem={measured_stem:.4f}/{target_stem:.4f}em{sb_tag})")
+
+                # Auto-complete missing rare Hangul syllables (11,172/11,172) for KS-X-1001 packs
+                if scode == "ko" and ko_fallback_fam and ko_fallback_fam != sfam:
+                    fb_pick = closest_script_weight(lp, ko_fallback_fam, "ko", min_stem_gt=min_gt)
+                    if fb_pick:
+                        layers.append(("ko", fb_pick[0], 0.0))
+                        layer_notes.append(f"ko-fill:{os.path.basename(fb_pick[0])}")
+
         merged_bytes, gcount = merge_multi(lp, layers, script_meta=script_meta)
         base[w] = merged_bytes
         glyph_count = max(glyph_count, gcount)

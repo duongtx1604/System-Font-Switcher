@@ -1,6 +1,6 @@
-# System Font Switcher (v3.1)
+# System Font Switcher (v3.2)
 
-Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ **55 họ font mã nguồn mở (12 Latin/Việt · 18 Hàn gồm 10 font dễ thương/vui vẻ · 13 Nhật · 12 Trung)**.
+Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ **55 họ font mã nguồn mở (12 Latin/Việt · 18 Hàn gồm 10 font dễ thương/vui vẻ · 13 Nhật · 12 Trung)**, tích hợp **Optical Synthetic Bold** cho font 1-weight và **tự lấp đủ 11.172/11.172 âm tiết Hangul thật**.
 
 **[⬇ Tải bản mới nhất (zip)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)** · [English](README.md)
 
@@ -17,6 +17,12 @@ Tất cả các gói Nhật (Gothic UD, Variable, Mincho Serif), Trung (Giản t
 ## 10 font Tiếng Hàn phong cách Dễ thương · Vui vẻ · Dễ nhìn (10/10 PASS GDI)
 
 ![Bảng đối chiếu GDI thực tế cho 10 font tiếng Hàn dễ thương vui vẻ](docs/korean-cute-matrix.png)
+
+## Kiểm chứng từng pixel: Optical Synthetic Bold & Lấp đủ 11.172 Hangul (Font 1-weight)
+
+Ngay cả 8 font gốc chỉ có 1 file `Regular` (`Cafe24 Ssurround Air`, `Gowun Dodum`, `Orbit`, `Stylish`, `Jua`, `LXGW Neo XiHei`, `LXGW Marker Gothic`, `WD-XL Lubrifont SC`) đều được nở nét Bold quang học không vỡ góc, bù chiều cao chuẩn xác (`Reg 400 == Bold 700`) và tự lấp đủ 11.172 âm tiết Hangul thật:
+
+![Kiểm chứng từng pixel ở 15px và phóng to 34px cho Optical Synthetic Bold](docs/synthetic-bold-audit.png)
 
 ## Danh mục 55 họ font mô-đun
 

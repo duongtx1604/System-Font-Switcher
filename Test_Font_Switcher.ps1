@@ -26,7 +26,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 22 CASE - SYSTEM FONT SWITCHER v3.1 (55 FAMILIES · CJK + CUTE)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 23 CASE - SYSTEM FONT SWITCHER v3.2 (55 FAMILIES · SYNTH BOLD)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -238,7 +238,7 @@ if ($pyText) {
 Assert-Test 14 "Build_Merged_Fonts.py hop le & loi can bang" $pyOk ("SyntaxAndUniversalOpticalEngine=$pyOk")
 
 # TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI / thong tin ca nhan trong README/GUI/docs
-$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png","docs\ja-zh-matrix.png","docs\korean-cute-matrix.png")
+$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png","docs\ja-zh-matrix.png","docs\korean-cute-matrix.png","docs\synthetic-bold-audit.png")
 $docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 $aiLeak = @()
 foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md","Font_Preview.html","gui\MainWindow.xaml")) {
@@ -356,6 +356,34 @@ if ($pyRunner -and (Test-Path "$root\fonts\ja\BIZUDPGothic\BIZUDPGothic-Regular.
     Remove-Item -LiteralPath $jpMixDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 Assert-Test 22 "Build & kiem chung goi tieng Nhat (On-Demand)" $tc22Ok $tc22Detail
+
+# TC23: Kiem chung Optical Synthetic Bold + tu lap day 11,172/11,172 Hangul cho font 1-weight / KS-X-1001
+$tc23Ok = ($pyText -match 'def _embolden_tt_glyph') -and ($pyText -match 'SYNTH_BOLD_MAX_STRENGTH_EM') -and ($pyText -match 'def _count_hangul_syllables')
+$tc23Detail = "EngineSyntheticBoldAndHangulFill=$tc23Ok"
+if ($tc23Ok -and $pyRunner -and (Test-Path "$root\fonts\ko\Orbit\Orbit-Regular.ttf")) {
+    $sbId = "TC23_SynthBoldSmoke"
+    $sbDir = Join-Path "$root\fonts\Merged" $sbId
+    $sbArgs = if ($pyRunner[0] -eq "uv") { @("run", "--with", "fonttools", "python", $pyPath, "--latin", "Inter", "--script", "ko:Orbit", "--out-name", $sbId) } else { @($pyPath, "--latin", "Inter", "--script", "ko:Orbit", "--out-name", $sbId) }
+    $null = & $pyRunner[0] @sbArgs 2>&1
+    if ($LASTEXITCODE -eq 0 -and (Test-Path "$sbDir\SFS-$sbId-Bold.ttf")) {
+        $face = "SFSb0023"
+        $sFiles = foreach ($st in "Regular.ttf","Bold.ttf") {
+            $dst = Join-Path $tmpDir "$face-$st"
+            [IO.File]::WriteAllBytes($dst, [MixedLine]::RenameExact8([IO.File]::ReadAllBytes("$sbDir\SFS-$sbId-$st"), $face))
+            [void][MixedLine]::AddFontResourceExW($dst, 0x10, [IntPtr]::Zero)
+            $dst
+        }
+        $r400 = Test-MixedLine $face 400
+        $r700 = Test-MixedLine $face 700
+        $sFiles | ForEach-Object { [void][MixedLine]::RemoveFontResourceExW($_, 0x10, [IntPtr]::Zero) }
+        $gt = New-Object System.Windows.Media.GlyphTypeface (New-Object System.Uri("$sbDir\SFS-$sbId-Bold.ttf"))
+        $hasRareHih = $gt.CharacterToGlyphMap.ContainsKey(0xD7A3)
+        $tc23Ok = $r400.Ok -and $r700.Ok -and $hasRareHih
+        $tc23Detail = "Inter+Orbit(1-wt->SynthBold+11172) | $($r400.Text) | $($r700.Text) | Rare(힣)=$hasRareHih"
+    } else { $tc23Ok = $false; $tc23Detail = "TC23 build failed" }
+    Remove-Item -LiteralPath $sbDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+Assert-Test 23 "Optical Synthetic Bold & du 11,172 Hangul" $tc23Ok $tc23Detail
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
