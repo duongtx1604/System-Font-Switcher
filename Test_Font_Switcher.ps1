@@ -26,21 +26,21 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 23 CASE - SYSTEM FONT SWITCHER v4.0 (100 OPEN-SOURCE FONTS)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 23 CASE - SYSTEM FONT SWITCHER v4.1 (100 FONTS · 12 PRESETS)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
 $tokens = $null; $errors = $null
 [System.Management.Automation.Language.Parser]::ParseFile($ps1Path, [ref]$tokens, [ref]$errors) | Out-Null
-$requiredMenus = '1','2','3','4','5','6','7','8','9','P','T','B','N' | ForEach-Object { "\[$_\]" }
+$requiredMenus = '1','2','3','4','5','6','7','8','9','10','11','12','R','L','P','T','B','N' | ForEach-Object { "\[$_\]" }
 $missingMenus = $requiredMenus | Where-Object { $srcText -notmatch $_ }
-Assert-Test 1 "Cu phap PS1 & du 13 phim menu" ($errors.Count -eq 0 -and $missingMenus.Count -eq 0) ("SyntaxErrors=$($errors.Count), MissingMenus=$($missingMenus.Count)")
+Assert-Test 1 "Cu phap PS1 & du 18 phim menu (1..12+R/L)" ($errors.Count -eq 0 -and $missingMenus.Count -eq 0) ("SyntaxErrors=$($errors.Count), MissingMenus=$($missingMenus.Count)")
 
 # TC02: Moi combo trong menu co du 7 file gop
 $combos = [regex]::Matches($srcText, 'Apply-Combo "[^"]+"\s+"(\w+)"') | ForEach-Object { $_.Groups[1].Value }
 $styles = @("Regular.ttf","Bold.ttf","Semibold.ttf","Light.ttf","Semilight.ttf","Black.ttf","Variable.ttc")
 $missing = foreach ($c in $combos) { foreach ($st in $styles) { if (-not (Test-Path "$root\fonts\Merged\$c\SFS-$c-$st")) { "$c-$st" } } }
-Assert-Test 2 "Du file gop cho moi bo font trong menu" ($combos.Count -eq 7 -and -not $missing) ("Combos=$($combos.Count), Missing=$(@($missing).Count)")
+Assert-Test 2 "Du file gop cho 12 Quick Presets trong menu" ($combos.Count -eq 12 -and -not $missing) ("Combos=$($combos.Count), Missing=$(@($missing).Count)")
 
 # TC03: Font phat hanh mang ten trung tinh; sau buoc doi ten luc cai thi Windows phai nhan ra la "Segoe UI"
 if (-not ("SfsFontName" -as [type])) { . $ps1Path -LoadOnly; $ErrorActionPreference = 'Continue' }
@@ -167,13 +167,14 @@ public static class MixedLine {
         return b;
     }
 
-    // Tra ve: chieu cao H, chieu cao chu Han, lech tam doc (px)
-    public static double[] Measure(string face, int px, int weight) {
+    // Tra ve: chieu cao H, chieu cao chu CJK, lech tam doc (px)
+    public static double[] Measure(string face, int px, int weight) { return Measure(face, px, weight, '\uD55C'); }
+    public static double[] Measure(string face, int px, int weight, char cjk) {
         using (var b = new Bitmap(px * 6, px * 3)) using (var g = Graphics.FromImage(b)) {
             g.Clear(Color.Black);
             IntPtr d = g.GetHdc(), f = CreateFontW(-px,0,0,0,weight,0,0,0,1,0,0,4,0,face), o = SelectObject(d, f);
             Size z; GetTextExtentPoint32W(d, "H ", 2, out z);
-            SetBkMode(d, 1); SetTextColor(d, 0xFFFFFF); TextOutW(d, px, px / 2, "H \uD55C", 3);
+            SetBkMode(d, 1); SetTextColor(d, 0xFFFFFF); TextOutW(d, px, px / 2, "H " + cjk, 3);
             SelectObject(d, o); DeleteObject(f); g.ReleaseHdc(d);
             int split = px + z.Width - 1;
             var a = Rows(b, 0, split); var k = Rows(b, split, b.Width);
@@ -187,8 +188,8 @@ public static class MixedLine {
     }
 }
 "@ }
-function Test-MixedLine($face, $weight) {
-    $big = [MixedLine]::Measure($face, 96, $weight); $small = [MixedLine]::Measure($face, 13, $weight)
+function Test-MixedLine($face, $weight, [char]$cjk = [char]0xD55C) {
+    $big = [MixedLine]::Measure($face, 96, $weight, $cjk); $small = [MixedLine]::Measure($face, 13, $weight, $cjk)
     $ratio = [Math]::Round($big[1] / $big[0], 2)
     $max = if ($face -eq "Consolas") { 1.50 } else { 1.38 }
     [pscustomobject]@{ Ok = ($ratio -ge 1.24 -and $ratio -le $max -and [Math]::Abs($small[2]) -le 1)
@@ -196,8 +197,10 @@ function Test-MixedLine($face, $weight) {
 }
 
 $sizeBad = @(); $ratios = @(); $idx = 1
-foreach ($c in ($combos | Where-Object { $_ -ne "InterMalgun" })) {
+$cjkPresets = @($combos | Where-Object { $_ -ne "InterMalgun" })
+foreach ($c in $cjkPresets) {
     $face = "SFPrs{0:D3}" -f $idx; $idx++
+    $anchor = if ($c -like "*JP") { [char]0x6F22 } elseif ($c -like "*ZH") { [char]0x6C38 } else { [char]0xD55C }
     $tmpFiles = foreach ($st in "Regular.ttf","Bold.ttf") {
         $dst = Join-Path $tmpDir "$face-$st"
         [IO.File]::WriteAllBytes($dst, [MixedLine]::RenameExact8([IO.File]::ReadAllBytes("$root\fonts\Merged\$c\SFS-$c-$st"), $face))
@@ -205,13 +208,13 @@ foreach ($c in ($combos | Where-Object { $_ -ne "InterMalgun" })) {
         $dst
     }
     foreach ($w in 400, 700) {
-        $r = Test-MixedLine $face $w
+        $r = Test-MixedLine $face $w $anchor
         if (-not $r.Ok) { $sizeBad += "$c $($r.Text)" }
         $ratios += [double]($r.Text -replace '.*=([\d.]+)x.*', '$1')
     }
     $tmpFiles | ForEach-Object { [void][MixedLine]::RemoveFontResourceExW($_, 0x10, [IntPtr]::Zero) }
 }
-Assert-Test 11 "Chu Han can bang & thang hang (6 bo gop)" ($sizeBad.Count -eq 0) $(if ($sizeBad) { $sizeBad -join ' | ' } else { "Ti le han/H = $(($ratios | Measure-Object -Min).Minimum)-$(($ratios | Measure-Object -Max).Maximum)x, lech tam <= 1px" })
+Assert-Test 11 "CJK can bang & thang hang ($($cjkPresets.Count) bo gop)" ($sizeBad.Count -eq 0) $(if ($sizeBad) { $sizeBad -join ' | ' } else { "Ti le CJK/H = $(($ratios | Measure-Object -Min).Minimum)-$(($ratios | Measure-Object -Max).Maximum)x, lech tam <= 1px" })
 
 # TC12: do tren WINDOWS DANG CHAY, khong nap file rieng -> dung cai ung dung dang thay
 $curFile = $hklmFonts.'Segoe UI (TrueType)'

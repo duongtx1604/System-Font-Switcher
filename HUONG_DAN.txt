@@ -1,4 +1,4 @@
-﻿SYSTEM FONT SWITCHER v4.0 - BAN PORTABLE (100 OPEN-SOURCE FONTS)
+﻿SYSTEM FONT SWITCHER v4.1 - BAN PORTABLE (12 QUICK PRESETS · 100 OPEN-SOURCE FONTS)
 Đổi font hệ thống Windows 10/11 sắc nét với 100 bộ font mã nguồn mở (30 Latin/VN · 28 Hàn · 22 Nhật · 20 Trung),
 tự động cân bằng kích thước, nét đậm/nhạt (kể cả Optical Synthetic Bold cho font 1 weight) và thẳng hàng giữa mọi ngôn ngữ.
 
@@ -6,23 +6,26 @@ CÁCH DÙNG (KHUYÊN DÙNG - GIAO DIỆN ĐỒ HỌA GUI)
 1. Giải nén cả thư mục ra ổ đĩa hoặc USB (không chạy trực tiếp bên trong file .zip).
 2. Mở SystemFontSwitcher.exe (giao diện Dark/Light kiểu Modern Ditto, không cần quyền Admin khi chỉ xem trước).
    Nếu SmartScreen hiện cảnh báo: bấm More info > Run anyway.
-3. Chọn nhanh 1 trong 7 bộ dựng sẵn ở mục Quick Presets (khuyên dùng: Inter + SUIT)
+3. Chọn nhanh 1 trong 12 bộ nổi bật dựng sẵn ở mục Quick Presets (Inter + SUIT, IBM Plex Pro Tech, Quicksand + NanumSquare Round Cute, Nunito + Tmoney RoundWind, Inter + BIZ UDPGothic Nhật, Nunito + LXGW Marker Gothic Trung...)
    HOẶC sang mục Custom Mix để phối bất kỳ font Anh/Việt nào với Hàn / Nhật / Trung (100 họ font, tự tải On-Demand & cân bằng quang học).
 4. Bấm "Apply Font" (hoặc "Build & Apply Mix"), đồng ý hộp thoại UAC, lưu công việc rồi Restart máy.
-5. Nếu hộp thoại phần mềm cũ còn chữ Hàn nhỏ: vào mục Display & ClearType -> bấm "Fix Legacy Win32 Dialogs [9]" rồi Restart.
+5. Nếu hộp thoại phần mềm cũ còn chữ CJK nhỏ: vào mục Display & ClearType -> bấm "Fix Legacy Win32 Dialogs [L]" rồi Restart.
 6. Vào mục Verify & Tests -> bấm "Run Automated Test Suite" để kiểm tra 23 test case tự động (tất cả PASS là đạt).
 Font đã được chép thẳng vào C:\Windows\Fonts nên áp dụng xong có thể rút USB hoặc di chuyển thư mục.
 
-CÁCH DÙNG NHANH QUA DÒNG LỆNH (CLI / BATCH)
+CÁCH DÙNG NHANH QUA DÒNG LỆNH (CLI / BATCH — TIẾNG ANH MẶC ĐỊNH)
 - Mở Switch_System_Font.bat (tự nâng quyền Admin):
-  [1] Inter + SUIT (khuyên dùng)   [2] Inter + Wanted Sans   [3] Inter + Malgun Gothic
-  [4] Pretendard GOV               [5] Plus Jakarta Sans + SUIT
-  [6] Lexend + SUIT                [7] Be Vietnam Pro + SUIT
-  [8] Khôi phục mặc định Windows   [9] Sửa hộp thoại Win32 cũ
-  [P] Mở trang xem trước HTML      [T] Chạy bộ 23 test kiểm tra
+  [1]  Inter + SUIT (Recommended)      [2]  Inter + Wanted Sans
+  [3]  Inter Only (Windows Korean)     [4]  Pretendard GOV
+  [5]  Plus Jakarta Sans + SUIT        [6]  Lexend + SUIT
+  [7]  Be Vietnam Pro + SUIT           [8]  IBM Plex Sans + IBM Plex Sans KR (Pro Tech)
+  [9]  Quicksand + NanumSquare Round   [10] Nunito + Tmoney RoundWind (Soft Cozy)
+  [11] Inter + BIZ UDPGothic (JP UD)   [12] Nunito + LXGW Marker Gothic (ZH Cute)
+  [R]  Restore Windows Default         [L]  Fix Legacy Win32 Dialogs
+  [P]  HTML Preview                    [T]  Run 23 Automated Tests
 
 KHÔI PHỤC NGUYÊN TRẠNG
-Bấm nút "Restore Default" trong SystemFontSwitcher.exe (hoặc phím [8] trong Switch_System_Font.bat) rồi Restart:
+Bấm nút "Restore Default" trong SystemFontSwitcher.exe (hoặc phím [R] trong Switch_System_Font.bat) rồi Restart:
 máy trở về đúng 100% trạng thái trước khi dùng công cụ.
 Bản sao lưu gốc được lưu riêng cho từng máy tại C:\ProgramData\SystemFontSwitcher\state.json — đừng xóa file này khi còn dùng font.
 

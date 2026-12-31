@@ -26,7 +26,7 @@
                         </Border>
                         <TextBlock Text="System Font Switcher" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
                         <Border Background="{DynamicResource BgSurface}" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="v4.0" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                            <TextBlock Text="v4.1" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
                         </Border>
                     </StackPanel>
 
@@ -97,11 +97,12 @@
 
                         <StackPanel Grid.Row="0" Margin="0,0,0,12">
                             <TextBlock Text="Quick Presets" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
-                            <TextBlock Text="Curated, pre-balanced system font combos ready to apply in one click."
+                            <TextBlock Text="12 curated, pre-balanced system font combos (Modern, Tech, Cute, Japanese &amp; Chinese) ready in one click."
                                        Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,3,0,0"/>
                         </StackPanel>
 
                         <ListBox x:Name="LstPresets" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                                 VirtualizingPanel.IsVirtualizing="False"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  SelectionChanged="LstPresets_SelectionChanged">
                             <ListBox.ItemContainerStyle>
@@ -172,12 +173,12 @@
                                         <Button Content="13pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Click="PreviewSize_Click" Tag="17.3"/>
                                     </StackPanel>
                                 </Grid>
-                                <TextBox x:Name="TxtLivePreview" TextWrapping="Wrap" AcceptsReturn="True" Height="134"
+                                <TextBox x:Name="TxtLivePreview" TextWrapping="Wrap" AcceptsReturn="True" Height="148"
                                          VerticalScrollBarVisibility="Auto"
                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
                                          BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="10,8"
                                          FontSize="14.7"
-                                         Text="H 한 · Aa 가나다 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v4.0\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị chữ rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ Ờ Ớ).&#x0a;한국어 UI: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽, 뚫, 닭)&#x0a;Mixed: Windows 11 Dark Mode 설정 — Tối ưu hóa giao diện 시스템 폰트 (100% Scale · 96 DPI · ClearType 1800) để đọc tài liệu và lập trình nhiều giờ không mỏi mắt."/>
+                                         Text="H 한 漢 永 · Aa 가나다 あア 汉字 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v4.1\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị chữ rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ).&#x0a;한국어 UI: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽)&#x0a;日本語: 新しいフォルダ | 更新日時 | 種類 | サイズ — 漢字・ひらがな・カタカナ表示テスト (東京・開発環境 2026年8月15日)&#x0a;中文: 新建文件夹 | 修改日期 | 类型 | 大小 — 简体中文与繁體漢字清晰度测试 (系统字体优化 100% 缩放 · 96 DPI)"/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -329,7 +330,7 @@
 
                             <WrapPanel Margin="0,0,0,12">
                                 <Button Content="Apply Display Settings Only" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnApplyDisplay_Click"/>
-                                <Button Content="Fix Legacy Win32 Dialogs [9]" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnLegacyDialog_Click"/>
+                                <Button Content="Fix Legacy Win32 Dialogs [L]" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnLegacyDialog_Click"/>
                                 <Button Content="Open BetterClearTypeTuner" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnOpenBctt_Click"/>
                                 <Button Content="Open noMeiryoUI" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="BtnOpenNoMeiryo_Click"/>
                             </WrapPanel>

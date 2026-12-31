@@ -1,8 +1,8 @@
 ﻿<#
 .SYNOPSIS
-    System Font Switcher (ban portable) - doi font Windows 10/11, chu Anh - Han - Viet cung kich thuoc.
-    Moi bo la 1 file gop Latin + Viet + Han (xem Build_Merged_Fonts.py).
-    Chay duoc tu bat ky o dia/USB nao. Trang thai goc cua TUNG MAY luu tai C:\ProgramData\SystemFontSwitcher.
+    System Font Switcher (Portable) - Upgrade Windows 10/11 system typography with optically balanced EN / VI / KO / JA / ZH fonts.
+    Each preset ships as merged TrueType + Variable TTC files (see Build_Merged_Fonts.py).
+    Runs from any drive or USB stick. Per-machine original state backup is saved at C:\ProgramData\SystemFontSwitcher\state.json.
 #>
 param(
     [switch]$LoadOnly,          # -LoadOnly: chi nap ham, dung de kiem thu
@@ -119,7 +119,7 @@ function Save-OriginalState {
         $state[$id] = [pscustomobject]@{ Kind = $cur.Kind; Data = $data }
     }
     Write-State $state
-    if ($state.Count -and -not (Test-Path -LiteralPath $stateFile)) { throw "Khong luu duoc trang thai goc vao $stateFile" }
+    if ($state.Count -and -not (Test-Path -LiteralPath $stateFile)) { throw "Failed to save original system state to $stateFile" }
 }
 
 # ---------- Ap dung ----------
@@ -159,13 +159,13 @@ function Install-MergedFonts($combo) {
     $installed = @{}
     foreach ($style in ($mergedMap.Values | Sort-Object -Unique)) {
         $src = Join-Path $fontsRoot "Merged\$combo\SFS-$combo-$style"
-        if (-not (Test-Path -LiteralPath $src)) { throw "Thieu file $src" }
+        if (-not (Test-Path -LiteralPath $src)) { throw "Missing merged font file: $src" }
         $data = [SfsFontName]::Apply([IO.File]::ReadAllBytes($src))
         $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($data)) -replace '-', ''
         $name = "{0}-{1}{2}" -f [IO.Path]::GetFileNameWithoutExtension($src), $hash.Substring(0, 8), [IO.Path]::GetExtension($src)
         $dst  = Join-Path $fontsDir $name
         if (-not (Test-Path -LiteralPath $dst)) { [IO.File]::WriteAllBytes($dst, $data) }
-        if ((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash -ne $hash) { throw "Copy loi: $dst" }
+        if ((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash -ne $hash) { throw "File verification failed after copy: $dst" }
         $installed[$style] = $name
     }
     return $installed
@@ -209,31 +209,31 @@ function Set-DisplayPreset($gammaVal = 1800, $contrastVal = 150, $winPx = 13, $t
 }
 function Request-Restart {
     if ($NoPrompt) { return }
-    $ans = Read-Host "Can Restart de Windows nap font. Hay luu cong viec truoc. Restart ngay? [y/N]"
+    $ans = Read-Host "A Windows restart is required to reload system fonts. Save your work first. Restart now? [y/N]"
     if ($ans -match '^[Yy]') { Restart-Computer -Force }
 }
 function Apply-Combo($label, $combo) {
     Save-OriginalState
-    $files = Install-MergedFonts $combo      # loi o day thi Registry chua bi dong vao
+    $files = Install-MergedFonts $combo      # If anything fails here, Registry stays untouched
     foreach ($kv in $mergedMap.GetEnumerator()) { Set-RegValue "$mRoot\Fonts" $kv.Key $files[$kv.Value] "String" }
     foreach ($n in "Segoe UI", "Segoe UI Variable") { Remove-RegValue "$mRoot\FontSubstitutes" $n }
     Set-RegValue "$mRoot\FontSubstitutes" "MS Shell Dlg 2" "Segoe UI" "String"
     Set-DisplayPreset $Gamma $Contrast $WindowPx $TextScale
     Remove-UnusedMergedFonts
-    Write-Host "`n  [OK] Da ap dung: $label" -ForegroundColor Green
-    Write-Host "  Sau khi Restart, mo lai va bam [T] de do kich thuoc chu that tren may." -ForegroundColor Cyan
+    Write-Host "`n  [OK] Applied: $label" -ForegroundColor Green
+    Write-Host "  After restarting, reopen this tool and press [T] to measure live GDI alignment." -ForegroundColor Cyan
     Request-Restart
 }
-# Font khong co chu Han thi GDI tu lay Malgun Gothic va thu nho; "MS Shell Dlg" la ten ao nen tro thang sang font gop duoc.
+# Legacy Win32 dialogs use the virtual "MS Shell Dlg" font name; mapping it to Segoe UI fixes small CJK fallback text.
 function Set-LegacyDialogFont {
     if (-not (Test-ToolActive)) {
-        $msg = "Hay chon va ap dung mot bo font truoc khi sua hop thoai cu."
+        $msg = "Please apply a font preset [1]-[12] first before fixing legacy Win32 dialogs."
         Write-Host "`n  $msg" -ForegroundColor Yellow
         if ($NoPrompt) { throw $msg }
         return
     }
     Set-RegValue "$mRoot\FontSubstitutes" "MS Shell Dlg" "Segoe UI" "String"
-    Write-Host "`n  [OK] Hop thoai cu se dung font da gop." -ForegroundColor Green
+    Write-Host "`n  [OK] Legacy Win32 dialogs will now use your merged system font." -ForegroundColor Green
     Request-Restart
 }
 
@@ -271,15 +271,15 @@ function Restore-Default {
     }
     Write-State $state
     Remove-UnusedMergedFonts
-    if ($missing.M -or $missing.U) { Write-Host "`n  [OK] May nay khong co (du) ban luu goc: da dung gia tri mac dinh cua Windows." -ForegroundColor Yellow }
-    else { Write-Host "`n  [OK] Da tra may nay ve dung trang thai truoc khi dung cong cu." -ForegroundColor Green }
+    if ($missing.M -or $missing.U) { Write-Host "`n  [OK] No complete original backup found on this PC: restored standard Windows defaults." -ForegroundColor Yellow }
+    else { Write-Host "`n  [OK] Restored this PC to its exact original state before using System Font Switcher." -ForegroundColor Green }
     Request-Restart
 }
 
 if ($LoadOnly) { return }
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) { Write-Host "Can quyen Administrator: hay mo bang Switch_System_Font.bat hoac SystemFontSwitcher.exe" -ForegroundColor Red; if (-not $NoPrompt) { Read-Host "Enter de thoat" }; exit 1 }
+if (-not $isAdmin) { Write-Host "Administrator privileges required: please launch via Switch_System_Font.bat or SystemFontSwitcher.exe" -ForegroundColor Red; if (-not $NoPrompt) { Read-Host "Press Enter to exit" }; exit 1 }
 
 # Non-interactive CLI entry points for GUI / automation
 if ($ApplyComboId -or $Restore -or $LegacyDialog -or $ApplyDisplayOnly) {
@@ -294,7 +294,7 @@ if ($ApplyComboId -or $Restore -or $LegacyDialog -or $ApplyDisplayOnly) {
         } elseif ($ApplyDisplayOnly) {
             Save-OriginalState
             Set-DisplayPreset $Gamma $Contrast $WindowPx $TextScale
-            Write-Host "  [OK] Da cap nhat thong so hien thi (Gamma=$Gamma, Contrast=$Contrast, Size=${WindowPx}px, Text=${TextScale}%)." -ForegroundColor Green
+            Write-Host "  [OK] Updated display & ClearType settings (Gamma=$Gamma, Contrast=$Contrast, Size=${WindowPx}px, Text=${TextScale}%)." -ForegroundColor Green
         }
         exit 0
     } catch {
@@ -304,46 +304,57 @@ if ($ApplyComboId -or $Restore -or $LegacyDialog -or $ApplyDisplayOnly) {
 }
 
 $cur  = Get-RegValue "$mRoot\Fonts" "Segoe UI (TrueType)"
-$line = "=" * 82
+$line = "=" * 84
 Write-Host $line -ForegroundColor Cyan
-Write-Host "   SYSTEM FONT SWITCHER - ANH / HAN / VIET CUNG KICH THUOC (Windows 10/11)" -ForegroundColor Cyan
+Write-Host "   SYSTEM FONT SWITCHER v4.1 — OPTICALLY BALANCED WINDOWS 10/11 TYPOGRAPHY" -ForegroundColor Cyan
 Write-Host $line -ForegroundColor Cyan
-Write-Host "   Hien tai: Segoe UI -> '$($cur.Data)'" -ForegroundColor Yellow
-Write-Host ("-" * 82) -ForegroundColor DarkGray
-Write-Host "   [1] Inter + SUIT                 [KHUYEN DUNG]" -ForegroundColor Green
-Write-Host "   [2] Inter + Wanted Sans          [Chu Han hien dai]" -ForegroundColor White
-Write-Host "   [3] Inter + Malgun Gothic        [Han goc Windows - app cu co the bi nho]" -ForegroundColor White
-Write-Host "   [4] Pretendard GOV               [Latin va Han cung mot bo]" -ForegroundColor White
-Write-Host "   [5] Plus Jakarta Sans + SUIT     [Bo tron]" -ForegroundColor White
-Write-Host "   [6] Lexend + SUIT                [Khoang cach chu rong]" -ForegroundColor White
-Write-Host "   [7] Be Vietnam Pro + SUIT        [Toi uu dau tieng Viet]" -ForegroundColor White
-Write-Host "   [8] KHOI PHUC may nay ve trang thai truoc khi dung cong cu" -ForegroundColor Yellow
-Write-Host "   [9] Sua them chu Han nho trong HOP THOAI CU (chon 1-7 truoc)" -ForegroundColor White
-Write-Host ("-" * 82) -ForegroundColor DarkGray
-Write-Host "   [P] Xem truoc font | [T] Do kiem tra | [B] BetterClearTypeTuner | [N] noMeiryoUI | [0] Thoat" -ForegroundColor Magenta
+Write-Host "   Active: Segoe UI -> '$($cur.Data)'" -ForegroundColor Yellow
+Write-Host ("-" * 84) -ForegroundColor DarkGray
+Write-Host "   [1]  Inter + SUIT                     [Recommended · Sharp UI + Clean Hangul]" -ForegroundColor Green
+Write-Host "   [2]  Inter + Wanted Sans              [Modern · Sleek Wide Korean]" -ForegroundColor White
+Write-Host "   [3]  Inter Only (Windows Korean)      [Latin Only · Keeps Windows Malgun]" -ForegroundColor White
+Write-Host "   [4]  Pretendard GOV                   [All-in-One · Unified EN/VN/KR]" -ForegroundColor White
+Write-Host "   [5]  Plus Jakarta Sans + SUIT         [Rounded · Warm Geometric UI]" -ForegroundColor White
+Write-Host "   [6]  Lexend + SUIT                    [Wide Spacing · Anti-Fatigue 1080p]" -ForegroundColor White
+Write-Host "   [7]  Be Vietnam Pro + SUIT            [Vietnamese+ · Native VN Diacritics]" -ForegroundColor White
+Write-Host "   [8]  IBM Plex Sans + IBM Plex Sans KR [Pro Tech · Unified IBM Engineering]" -ForegroundColor Cyan
+Write-Host "   [9]  Quicksand + NanumSquare Round    [Cute Rounded · Cheerful Daily UI]" -ForegroundColor Magenta
+Write-Host "   [10] Nunito + Tmoney RoundWind        [Soft Cozy · Warm Rounded Hangul]" -ForegroundColor Magenta
+Write-Host "   [11] Inter + BIZ UDPGothic            [Japanese UD · Crisp Kana & Kanji]" -ForegroundColor Cyan
+Write-Host "   [12] Nunito + LXGW Marker Gothic      [Chinese Cute · Rounded SC/TC Hanzi]" -ForegroundColor Cyan
+Write-Host ("-" * 84) -ForegroundColor DarkGray
+Write-Host "   [R]  RESTORE Windows Default fonts & original display settings" -ForegroundColor Yellow
+Write-Host "   [L]  Fix small CJK text in Legacy Win32 Dialogs (apply a preset first)" -ForegroundColor White
+Write-Host "   [P]  HTML Preview | [T] Automated Tests | [B] ClearType Tuner | [N] noMeiryoUI | [0] Exit" -ForegroundColor Gray
+Write-Host "   Tip: Open SystemFontSwitcher.exe to mix & preview all 100 open-source fonts!" -ForegroundColor DarkCyan
 Write-Host $line -ForegroundColor Cyan
 
-$choice = Read-Host "Chon phim (1..9 / P / T / B / N / 0)"
+$choice = Read-Host "Select option (1..12 / R / L / P / T / B / N / 0)"
 try {
     switch ($choice.Trim().ToUpper()) {
-        "1" { Apply-Combo "Inter + SUIT"              "InterSUIT" }
-        "2" { Apply-Combo "Inter + Wanted Sans"       "InterWanted" }
-        "3" { Apply-Combo "Inter + Malgun Gothic"     "InterMalgun" }
-        "4" { Apply-Combo "Pretendard GOV"            "PretendardGOV" }
-        "5" { Apply-Combo "Plus Jakarta Sans + SUIT"  "JakartaSUIT" }
-        "6" { Apply-Combo "Lexend + SUIT"             "LexendSUIT" }
-        "7" { Apply-Combo "Be Vietnam Pro + SUIT"     "BeVietnamSUIT" }
-        "8" { Restore-Default }
-        "9" { Set-LegacyDialogFont }
-        "P" { Start-Process (Join-Path $root "Font_Preview.html") }
-        "T" { & (Join-Path $root "Test_Font_Switcher.ps1") }
-        "B" { $exe = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "BetterClearTypeTuner-ARM64.exe" } else { "BetterClearTypeTuner.exe" }
-              Start-Process (Join-Path $root "BetterClearTypeTuner\$exe") }
-        "N" { Start-Process (Join-Path $root "noMeiryoUI\noMeiryoUI.exe") }
-        default { Write-Host "Da thoat." -ForegroundColor Gray }
+        "1"  { Apply-Combo "Inter + SUIT"                     "InterSUIT" }
+        "2"  { Apply-Combo "Inter + Wanted Sans"              "InterWanted" }
+        "3"  { Apply-Combo "Inter Only (Windows Korean)"      "InterMalgun" }
+        "4"  { Apply-Combo "Pretendard GOV"                   "PretendardGOV" }
+        "5"  { Apply-Combo "Plus Jakarta Sans + SUIT"         "JakartaSUIT" }
+        "6"  { Apply-Combo "Lexend + SUIT"                    "LexendSUIT" }
+        "7"  { Apply-Combo "Be Vietnam Pro + SUIT"            "BeVietnamSUIT" }
+        "8"  { Apply-Combo "IBM Plex Sans + IBM Plex Sans KR" "IBMPlexKR" }
+        "9"  { Apply-Combo "Quicksand + NanumSquare Round"    "QuicksandRound" }
+        "10" { Apply-Combo "Nunito + Tmoney RoundWind"        "NunitoRoundWind" }
+        "11" { Apply-Combo "Inter + BIZ UDPGothic"            "InterBIZJP" }
+        "12" { Apply-Combo "Nunito + LXGW Marker Gothic"      "NunitoMarkerZH" }
+        "R"  { Restore-Default }
+        "L"  { Set-LegacyDialogFont }
+        "P"  { Start-Process (Join-Path $root "Font_Preview.html") }
+        "T"  { & (Join-Path $root "Test_Font_Switcher.ps1") }
+        "B"  { $exe = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "BetterClearTypeTuner-ARM64.exe" } else { "BetterClearTypeTuner.exe" }
+               Start-Process (Join-Path $root "BetterClearTypeTuner\$exe") }
+        "N"  { Start-Process (Join-Path $root "noMeiryoUI\noMeiryoUI.exe") }
+        default { Write-Host "Exited." -ForegroundColor Gray }
     }
 } catch {
-    Write-Host "`n  [LOI] $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "  Neu loi xay ra giua chung, chay lai roi chon [8] de khoi phuc." -ForegroundColor Yellow
+    Write-Host "`n  [ERROR] $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "  If an error occurred mid-way, reopen this script and press [R] to restore." -ForegroundColor Yellow
 }
-Read-Host "Enter de dong"
+Read-Host "Press Enter to close"

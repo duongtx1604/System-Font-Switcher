@@ -1751,6 +1751,61 @@
       "scripts": {
         "ko": "SUIT"
       }
+    },
+    {
+      "id": "IBMPlexKR",
+      "key": "8",
+      "name": "IBM Plex Sans + IBM Plex Sans KR",
+      "badge": "Pro Tech",
+      "description": "Unified IBM engineering typography — crisp Latin/VN & Korean sharing identical geometric DNA",
+      "latin": "IBMPlexSans",
+      "scripts": {
+        "ko": "IBMPlexSansKR"
+      }
+    },
+    {
+      "id": "QuicksandRound",
+      "key": "9",
+      "name": "Quicksand + NanumSquare Round",
+      "badge": "Cute Rounded",
+      "description": "Playful, soft-rounded daily driver with crystal-clear 13px readability & full 11,172 Hangul",
+      "latin": "Quicksand",
+      "scripts": {
+        "ko": "NanumSquareRound"
+      }
+    },
+    {
+      "id": "NunitoRoundWind",
+      "key": "10",
+      "name": "Nunito + Tmoney RoundWind",
+      "badge": "Soft Cozy",
+      "description": "Warm, friendly rounded Latin/VN harmonized with breezy, cheerful Korean Hangul",
+      "latin": "Nunito",
+      "scripts": {
+        "ko": "TmoneyRoundWind"
+      }
+    },
+    {
+      "id": "InterBIZJP",
+      "key": "11",
+      "name": "Inter + BIZ UDPGothic",
+      "badge": "Japanese UD",
+      "description": "Sharp Inter Latin/VN paired with Morisawa Universal Design Japanese Kana & Kanji",
+      "latin": "Inter",
+      "scripts": {
+        "ja": "BIZUDPGothic"
+      }
+    },
+    {
+      "id": "NunitoMarkerZH",
+      "key": "12",
+      "name": "Nunito + LXGW Marker Gothic",
+      "badge": "Chinese Cute",
+      "description": "Friendly rounded Latin/VN paired with cute, crisp Simplified & Traditional Chinese Hanzi",
+      "latin": "Nunito",
+      "scripts": {
+        "zh": "LXGWMarkerGothic"
+      }
     }
   ]
 }

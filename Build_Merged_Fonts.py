@@ -37,6 +37,7 @@ import json
 import math
 import os
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 
@@ -235,8 +236,8 @@ def _ensure_entry_downloaded(entry, label_code):
             try:
                 with open(lic_dst, "wb") as lf:
                     lf.write(_download_bytes(lic_url))
-            except Exception:
-                pass
+            except (OSError, urllib.error.URLError) as exc:
+                print(f"    [WARN] Could not fetch license {lic_url}: {exc}", flush=True)
 
 
 def ensure_latin_downloaded(font_id):
@@ -473,9 +474,8 @@ def closest_script_weight(latin_path, script_family, script_code="ko", min_stem_
         cand = (diff, path, measured_stem)
         if best is None or diff < best[0]:
             best = cand
-        if min_stem_gt is not None and measured_stem > min_stem_gt + 0.005:
-            if best_heavier is None or diff < best_heavier[0]:
-                best_heavier = cand
+        if min_stem_gt is not None and measured_stem > min_stem_gt + 0.005 and (best_heavier is None or diff < best_heavier[0]):
+            best_heavier = cand
 
     if best_heavier is not None and best_heavier[0] <= 0.045:
         chosen = best_heavier
@@ -589,7 +589,7 @@ def _count_hangul_syllables(font_path):
     """Count real (non-empty contour) Hangul syllables in U+AC00..U+D7A3."""
     sf = TTFont(font_path)
     cm = sf.getBestCmap() or {}
-    glyf = sf["glyf"] if "glyf" in sf else None
+    glyf = sf["glyf"] if "glyf" in sf else None  # noqa: SIM401
     if glyf is None:
         return sum(1 for cp in cm if 0xAC00 <= cp <= 0xD7A3)
     count = 0

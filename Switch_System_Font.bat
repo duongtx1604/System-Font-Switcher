@@ -1,9 +1,10 @@
 @echo off
-title System Font Switcher (Anh - Han - Viet)
+title System Font Switcher (Windows 10/11 — EN / VI / KO / JA / ZH)
 set "SFS_SELF=%~f0"
 set "SFS_PS1=%~dp0Switch_System_Font.ps1"
 if not exist "%SFS_PS1%" (
-    echo Khong thay Switch_System_Font.ps1. Hay GIAI NEN ca thu muc roi chay lai, dung chay ngay trong file zip.
+    echo [ERROR] Switch_System_Font.ps1 not found.
+    echo Please EXTRACT the entire folder first instead of running directly inside a ZIP archive.
     pause
     exit /b 1
 )

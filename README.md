@@ -17,9 +17,9 @@
 
 ---
 
-## Desktop GUI v4.0 — 100 Modular Open-Source Font Families
+## Desktop GUI v4.1 — 12 Standout Quick Presets & 100 Open-Source Font Families
 
-Launch **`SystemFontSwitcher.exe`** (a lightweight **~67 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) to apply **7 pre-built Quick Presets** in one click, or freely mix **100 open-source font families** (**30 Latin/VN · 28 Korean · 22 Japanese · 20 Chinese SC/TC**) spanning crisp UI, rounded, bubbly, cheerful hand, storybook, retro, Maru, Kai, and Mincho/Song serif styles—all optically matched in height, stroke density, and baseline! On-demand packs download automatically from official upstream Google Fonts / GitHub sources so the repository stays lean and fast.
+Launch **`SystemFontSwitcher.exe`** (a lightweight **~70 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) or the **English-default CLI (`Switch_System_Font.bat`)** to apply **12 pre-built Quick Presets** in one click (covering Sharp UI, Pro Tech, Cute Rounded, Soft Cozy, Japanese UD, and Chinese Cute), or freely mix **100 open-source font families** (**30 Latin/VN · 28 Korean · 22 Japanese · 20 Chinese SC/TC**) — all optically matched in height, stroke density, and baseline! On-demand packs download automatically from official upstream Google Fonts / GitHub sources so the repository stays lean and fast.
 
 ![System Font Switcher v4.0 Multi-Script Custom Mix GUI with 100 Open-Source Families](docs/gui-custom-mix.png)
 
@@ -68,12 +68,12 @@ Even when an upstream font ships with only a single `Regular` file (such as `Gow
 
 Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgun Gothic` + `Yu Gothic UI` + `Microsoft YaHei`) that often look cramped, mismatched across scripts, or blurry—especially on **1080p monitors at 100% scaling (96 DPI)** and in **Dark Mode**.
 
-- **45 Modular Open-Source Typefaces:** Mix and match freely across **12 Latin/VN** + **8 Korean** *(bundled)* + **13 Japanese** *(on-demand)* + **12 Chinese (6 SC + 6 TC/HK)** *(on-demand)*, spanning Neo-Grotesque, Geometric, Humanist, Technical/Corporate, Universal Design, Rounded, Semi-Kai, and Mincho/Song Serif styles.
+- **100 Modular Open-Source Typefaces:** Mix and match freely across **30 Latin/VN** + **28 Korean** + **22 Japanese** + **20 Chinese (10 SC + 10 TC/HK)**, spanning Neo-Grotesque, Geometric, Humanist, Technical/Corporate, Universal Design, Cute Rounded, Playful Hand, Semi-Kai, and Mincho/Song Serif styles.
 - **Single-Script & Multi-Script Merging:** Build pure Latin, `Latin + KO`, `Latin + JA`, `Latin + ZH`, or **multi-script combos** like `IBM Plex Sans + KR + JP` (19,591 / 65,535 glyphs) with configurable **Hanzi/Kanji Priority (`JP > ZH` or `ZH > JP`)** and automatic TrueType `65,535` glyph-budget protection.
 - **Zero DLL Injection & 0 MB Background RAM:** Unlike hook-based renderers (`MacType`, `Windhawk`, `FontMod`), this tool runs no resident service and injects no DLLs. Safe for corporate/work laptops running enterprise EDR/DLP/DRM suites (ESET, Fasoo, MarkAny) and industrial Win32/WPF software.
-- **Measured on Live Windows, Not Just Claimed:** Includes an automated **22-case verification & live GDI pixel-measurement suite** (`Test_Font_Switcher.ps1`) verifying Vietnamese/Korean/Japanese glyph coverage, OFL licenses, protected Windows 11 icons, live OS rendering, and on-the-fly Custom Mix GDI balance.
+- **Measured on Live Windows, Not Just Claimed:** Includes an automated **23-case verification & live GDI pixel-measurement suite** (`Test_Font_Switcher.ps1`) verifying Vietnamese/Korean/Japanese glyph coverage, OFL licenses, protected Windows 11 icons, live OS rendering, Optical Synthetic Bold, and on-the-fly Custom Mix GDI balance.
 
-| Metric (Measured on Windows 11, 1080p @ 100%) | Naive Registry Swap | System Font Switcher v3.0 |
+| Metric (Measured on Windows 11, 1080p @ 100%) | Naive Registry Swap | System Font Switcher v4.1 |
 | :--- | :---: | :---: |
 | **CJK / Latin Cap-Height Ratio (`한/漢/永 ÷ H`)** | ~1.06–1.18x (visibly shrunk) | **1.28–1.33x** across KO, JA & ZH mixes |
 | **Vertical Baseline Alignment Error (`13 px` GDI)** | 2–3 px off-center | **≤ 0.5–1 px** |
@@ -81,7 +81,7 @@ Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgu
 | **DLL Injection / EDR-DRM Conflicts** | None | **None (100% native Windows)** |
 | **Windows 11 Icons & Emoji (`Segoe Fluent Icons`)** | Often broken if misconfigured | **100% untouched & verified** |
 | **Notepad / Store App Korean (`Malgun Gothic`)** | Can show `▯▯▯` boxes | **100% preserved & verified** |
-| **One-Click Full Rollback** | Manual | **Built-in (`Restore Default` / `[8]`)** |
+| **One-Click Full Rollback** | Manual | **Built-in (`Restore Default` / `[R]`)** |
 
 ---
 
@@ -197,9 +197,9 @@ Auto-downloaded from official Google Fonts / GitHub Releases when selected:
 
 ---
 
-## 7 Pre-Built Quick Presets
+## 12 Pre-Built Quick Presets
 
-All 7 curated presets are pre-merged in the [portable release zip](https://github.com/duongtx1604/System-Font-Switcher/releases/latest) — ready to apply in one click without Python:
+All **12 standout curated presets** are pre-merged in the [portable release zip](https://github.com/duongtx1604/System-Font-Switcher/releases/latest) — ready to apply in one click via GUI or the English-default CLI (`Switch_System_Font.bat`), with no Python required:
 
 | Key | Preset | Style & Best For |
 | :---: | :--- | :--- |
@@ -210,20 +210,27 @@ All 7 curated presets are pre-merged in the [portable release zip](https://githu
 | **`5`** | **Plus Jakarta Sans + SUIT** | Friendly rounded geometric Latin/VN harmonized with `SUIT` Hangul |
 | **`6`** | **Lexend + SUIT** | Extra-wide spacing engineered for low-fatigue 1080p reading |
 | **`7`** | **Be Vietnam Pro + SUIT** | Purpose-built Vietnamese typography paired with `SUIT` Hangul |
+| **`8`** | **IBM Plex Sans + IBM Plex Sans KR** *(Pro Tech)* | Unified IBM engineering typography — crisp Latin/VN & Korean sharing identical geometric DNA |
+| **`9`** | **Quicksand + NanumSquare Round** *(Cute Rounded)* | Playful, soft-rounded daily driver with crystal-clear 13px readability & full 11,172 Hangul |
+| **`10`** | **Nunito + Tmoney RoundWind** *(Soft Cozy)* | Warm, friendly rounded Latin/VN harmonized with breezy, cheerful Korean Hangul |
+| **`11`** | **Inter + BIZ UDPGothic** *(Japanese UD)* | Sharp `Inter` paired with Morisawa Universal Design Japanese Kana & Kanji |
+| **`12`** | **Nunito + LXGW Marker Gothic** *(Chinese Cute)* | Friendly rounded Latin/VN paired with cute, crisp Simplified & Traditional Chinese Hanzi |
 
-![Preview of all 7 curated English, Vietnamese, and Korean presets](docs/preview.png)
+![Real Windows GDI ClearType showcase of the 5 new standout v4.1 Quick Presets](docs/quick-presets-v41.png)
+
+![Preview of the core English, Vietnamese, and Korean presets](docs/preview.png)
 
 ---
 
-## Quick Start (GUI or CLI)
+## Quick Start (GUI or English CLI)
 
 1. Download **`System-Font-Switcher-v*.zip`** from [Releases](https://github.com/duongtx1604/System-Font-Switcher/releases/latest) and **extract the entire folder**.
-2. Double-click **`SystemFontSwitcher.exe`** (or **`Switch_System_Font.bat`** for the classic console menu).
-3. Pick a **Quick Preset**, or open **Custom Mix** to combine any **Latin/VN + Korean + Japanese + Chinese** packs (click **Download, Build & Preview** to fetch on-demand JP/ZH packs and inspect the exact optically merged font live).
+2. Double-click **`SystemFontSwitcher.exe`** (or **`Switch_System_Font.bat`** for the English-default console menu).
+3. Pick any of the **12 Quick Presets**, or open **Custom Mix** to combine any **Latin/VN + Korean + Japanese + Chinese** packs (click **Download, Build & Preview** to fetch on-demand packs and inspect the exact optically merged font live).
 4. Click **Apply Font** and **Restart** Windows.
-5. *(Optional)* Open **Verify & Tests** (or press **`T`** in CLI) to run all **22 automated checks & live GDI pixel measurements**.
+5. *(Optional)* Open **Verify & Tests** (or press **`T`** in CLI) to run all **23 automated checks & live GDI pixel measurements**.
 
-**Want to revert to stock Windows?** Click **Restore Default** in the GUI (or press **`8`** in CLI) and restart.
+**Want to revert to stock Windows?** Click **Restore Default** in the GUI (or press **`R`** in CLI) and restart.
 
 ---
 
@@ -244,7 +251,7 @@ The GUI automatically detects either `python` (`fonttools`) or **`uv`** (`uv run
 ```bash
 pip install fonttools   # or: uv run --with fonttools python ...
 
-# Build all 7 Quick Presets:
+# Build all 12 Quick Presets:
 python Build_Merged_Fonts.py
 
 # Single-script Custom Mix (auto-downloads JA/ZH on demand):
@@ -258,7 +265,7 @@ python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:IBMPlexSansKR --scr
 # Tri-script with explicit Hanzi/Kanji priority:
 python Build_Merged_Fonts.py --latin Inter --script ko:SUIT --script ja:NotoSansJP --script zh:NotoSansSC --han-priority zh
 
-# Run all 22 automated checks & live GDI verification:
+# Run all 23 automated checks & live GDI verification:
 powershell -ExecutionPolicy Bypass -File Test_Font_Switcher.ps1
 ```
 
@@ -273,7 +280,7 @@ powershell -ExecutionPolicy Bypass -File Test_Font_Switcher.ps1
 | `HKCU\Control Panel\Desktop` & `Avalon.Graphics` | Tunes ClearType (`FontSmoothingGamma = 1800`, `EnhancedContrastLevel = 150`, `GammaLevel = 2000`), `13px` window metrics, and airy icon spacing. |
 | `HKCU\Software\Microsoft\Accessibility` | Sets text size to `108%` while preserving **Display Scale at 100%**. |
 
-Original machine state is snapshotted to `C:\ProgramData\SystemFontSwitcher\state.json` before first apply; clicking **Restore Default** (`[8]`) restores it completely.
+Original machine state is snapshotted to `C:\ProgramData\SystemFontSwitcher\state.json` before first apply; clicking **Restore Default** (`[R]`) restores it completely.
 
 > [!WARNING]
 > This utility modifies Windows Registry font keys. Create a System Restore Point before first use. Primarily verified on Windows 11 (1080p @ 100% scale).
@@ -292,6 +299,6 @@ More fast, native, privacy-first tools by **Duong Truong** (`duongtx1604`):
 ## Licenses & Credits
 
 - Scripts, GUI, and documentation: [MIT License](LICENSE).
-- All 45 open-source font families (bundled & on-demand) and companion utilities (`BetterClearTypeTuner`, `noMeiryoUI`) retain their respective original licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [`licenses/`](licenses/).
+- All 100 open-source font families (bundled & on-demand) and companion utilities (`BetterClearTypeTuner`, `noMeiryoUI`) retain their respective original licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [`licenses/`](licenses/).
 
 *Independent open-source project, not affiliated with Microsoft. Segoe UI is a trademark of Microsoft Corporation.*

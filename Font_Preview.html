@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>System Font Switcher — Full Multilingual Preview</title>
+<title>System Font Switcher v4.1 — All 12 Quick Presets Preview</title>
 <style>
 @font-face{font-family:InterSUIT;src:url(fonts/Merged/InterSUIT/SFS-InterSUIT-Regular.ttf);font-weight:400}
 @font-face{font-family:InterSUIT;src:url(fonts/Merged/InterSUIT/SFS-InterSUIT-Bold.ttf);font-weight:700}
@@ -18,12 +18,23 @@
 @font-face{font-family:LexendSUIT;src:url(fonts/Merged/LexendSUIT/SFS-LexendSUIT-Bold.ttf);font-weight:700}
 @font-face{font-family:BeVietnamSUIT;src:url(fonts/Merged/BeVietnamSUIT/SFS-BeVietnamSUIT-Regular.ttf);font-weight:400}
 @font-face{font-family:BeVietnamSUIT;src:url(fonts/Merged/BeVietnamSUIT/SFS-BeVietnamSUIT-Bold.ttf);font-weight:700}
+@font-face{font-family:IBMPlexKR;src:url(fonts/Merged/IBMPlexKR/SFS-IBMPlexKR-Regular.ttf);font-weight:400}
+@font-face{font-family:IBMPlexKR;src:url(fonts/Merged/IBMPlexKR/SFS-IBMPlexKR-Bold.ttf);font-weight:700}
+@font-face{font-family:QuicksandRound;src:url(fonts/Merged/QuicksandRound/SFS-QuicksandRound-Regular.ttf);font-weight:400}
+@font-face{font-family:QuicksandRound;src:url(fonts/Merged/QuicksandRound/SFS-QuicksandRound-Bold.ttf);font-weight:700}
+@font-face{font-family:NunitoRoundWind;src:url(fonts/Merged/NunitoRoundWind/SFS-NunitoRoundWind-Regular.ttf);font-weight:400}
+@font-face{font-family:NunitoRoundWind;src:url(fonts/Merged/NunitoRoundWind/SFS-NunitoRoundWind-Bold.ttf);font-weight:700}
+@font-face{font-family:InterBIZJP;src:url(fonts/Merged/InterBIZJP/SFS-InterBIZJP-Regular.ttf);font-weight:400}
+@font-face{font-family:InterBIZJP;src:url(fonts/Merged/InterBIZJP/SFS-InterBIZJP-Bold.ttf);font-weight:700}
+@font-face{font-family:NunitoMarkerZH;src:url(fonts/Merged/NunitoMarkerZH/SFS-NunitoMarkerZH-Regular.ttf);font-weight:400}
+@font-face{font-family:NunitoMarkerZH;src:url(fonts/Merged/NunitoMarkerZH/SFS-NunitoMarkerZH-Bold.ttf);font-weight:700}
 body{background:#1e1e2e;color:#cdd6f4;margin:24px;font:14px InterSUIT,sans-serif;line-height:1.55}
 h1{font-size:20px;margin:0 0 6px;color:#cba6f7}
 .sub{color:#a6adc8;font-size:13px;margin:0 0 18px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:14px}
 .c{background:#252538;border:1px solid #3b3d52;border-radius:8px;padding:16px 18px}
 .c h2{font-size:15px;margin:0 0 10px;color:#cba6f7}
+.badge{display:inline-block;background:#313244;color:#a6e3a1;font-size:11px;padding:2px 7px;border-radius:4px;margin-left:6px;vertical-align:middle}
 p{margin:5px 0}
 .s{font-size:13px}
 .m{font-size:13px;color:#bac2de}
@@ -31,31 +42,46 @@ p{margin:5px 0}
 </style>
 </head>
 <body>
-<h1>System Font Switcher — Full Multilingual Typography Preview</h1>
-<p class="sub">All 7 pre-built Quick Presets (Regular 400 &amp; Bold 700) — English, Vietnamese compound diacritics, Korean UI &amp; complex batchim, numbers &amp; symbols.</p>
+<h1>System Font Switcher v4.1 — All 12 Quick Presets Preview</h1>
+<p class="sub">12 pre-built Quick Presets (Regular 400 &amp; Bold 700) — English, Vietnamese compound diacritics, Korean, Japanese &amp; Chinese, numbers &amp; symbols.</p>
 <div class="g" id="cards"></div>
 <script>
 const combos = [
-  ["1 · Inter + SUIT (Recommended)", "InterSUIT,'Malgun Gothic'"],
-  ["2 · Inter + Wanted Sans", "InterWanted,'Malgun Gothic'"],
-  ["3 · Inter Only (Windows Malgun Gothic)", "InterMalgun,'Malgun Gothic'"],
-  ["4 · Pretendard GOV (All-in-One)", "PretendardGOV,'Malgun Gothic'"],
-  ["5 · Plus Jakarta Sans + SUIT", "JakartaSUIT,'Malgun Gothic'"],
-  ["6 · Lexend + SUIT (Wide Spacing)", "LexendSUIT,'Malgun Gothic'"],
-  ["7 · Be Vietnam Pro + SUIT", "BeVietnamSUIT,'Malgun Gothic'"]
+  ["1 · Inter + SUIT", "Recommended", "InterSUIT,'Malgun Gothic'", "ko"],
+  ["2 · Inter + Wanted Sans", "Modern", "InterWanted,'Malgun Gothic'", "ko"],
+  ["3 · Inter Only (Windows Korean)", "Latin Only", "InterMalgun,'Malgun Gothic'", "ko"],
+  ["4 · Pretendard GOV", "All-in-One", "PretendardGOV,'Malgun Gothic'", "ko"],
+  ["5 · Plus Jakarta Sans + SUIT", "Rounded", "JakartaSUIT,'Malgun Gothic'", "ko"],
+  ["6 · Lexend + SUIT", "Wide Spacing", "LexendSUIT,'Malgun Gothic'", "ko"],
+  ["7 · Be Vietnam Pro + SUIT", "Vietnamese+", "BeVietnamSUIT,'Malgun Gothic'", "ko"],
+  ["8 · IBM Plex Sans + IBM Plex Sans KR", "Pro Tech", "IBMPlexKR,'Malgun Gothic'", "ko"],
+  ["9 · Quicksand + NanumSquare Round", "Cute Rounded", "QuicksandRound,'Malgun Gothic'", "ko"],
+  ["10 · Nunito + Tmoney RoundWind", "Soft Cozy", "NunitoRoundWind,'Malgun Gothic'", "ko"],
+  ["11 · Inter + BIZ UDPGothic", "Japanese UD", "InterBIZJP,'Meiryo'", "ja"],
+  ["12 · Nunito + LXGW Marker Gothic", "Chinese Cute", "NunitoMarkerZH,'Microsoft YaHei'", "zh"]
 ];
 const box = document.getElementById("cards");
-for (const [title, fam] of combos) {
+for (const [title, badge, fam, lang] of combos) {
   const el = document.createElement("div");
   el.className = "c";
   el.style.fontFamily = fam;
+  const cjkLine = lang === "ja"
+    ? "<b>新しいフォルダ | 更新日時 | 種類 | サイズ — 漢字・ひらがな・カタカナ表示テスト (東京 2026年8月15日)</b>"
+    : lang === "zh"
+    ? "<b>新建文件夹 | 修改日期 | 类型 | 大小 — 简体中文与繁體漢字清晰度测试 (系统字体优化 100% 缩放)</b>"
+    : "<b>새로 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (맑, 밟, 넓, 읽, 뚫, 닭)</b>";
+  const bigLine = lang === "ja"
+    ? "日本語 Hx Tiếng Việt ẾỄ 漢字あア 0123456789"
+    : lang === "zh"
+    ? "中文繁體 Hx Tiếng Việt ẾỄ 永字八法 0123456789"
+    : "한국어 Hx Tiếng Việt ẾỄ 가나다 0123456789";
   el.innerHTML = `
-    <h2>${title}</h2>
-    <p class="s">H 한 · Aa 가나다 · The quick brown fox jumps over the lazy dog — 0123456789 | Il1| O0Q</p>
-    <p class="s"><b>새로 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (맑, 밟, 넓, 읽, 뚫, 닭)</b></p>
+    <h2>${title}<span class="badge">${badge}</span></h2>
+    <p class="s">H 한 漢 永 · Aa · The quick brown fox jumps over the lazy dog — 0123456789 | Il1| O0Q</p>
+    <p class="s">${cjkLine}</p>
     <p class="m">Tiếng Việt: Bản cập nhật tối ưu hiển thị rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ).</p>
-    <p class="m">Mixed: Windows 11 Dark Mode 설정 — C:\\Workspace\\App\\v2.1\\settings.json · €¥₩₫ +-=*/% {}[]()</p>
-    <p class="l">한국어 Hx Tiếng Việt ẾỄ 가나다 0123456789</p>`;
+    <p class="m">Mixed: Windows 11 Dark Mode — C:\\Apps\\v4.1\\settings.json · €¥₩₫ +-=*/% {}[]()</p>
+    <p class="l">${bigLine}</p>`;
   box.appendChild(el);
 }
 </script>

@@ -1,10 +1,14 @@
-# System Font Switcher (v4.0 — 100 Họ Font Đa Ngôn Ngữ)
+# System Font Switcher (v4.1 — 12 Quick Presets & 100 Họ Font Đa Ngôn Ngữ)
 
-Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, dễ thương, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — hỗ trợ tròn **100 họ font mã nguồn mở (30 Latin/Việt · 28 Hàn · 22 Nhật · 20 Trung)**, tích hợp **Optical Synthetic Bold** cho cả font Latin & CJK 1-weight và **tự lấp đủ 11.172/11.172 âm tiết Hangul thật**.
+Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, dễ thương, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — tích hợp sẵn **12 Quick Presets nổi bật nhất** (áp dụng 1 click qua GUI hoặc CLI tiếng Anh mặc định) và **100 họ font mã nguồn mở (30 Latin/Việt · 28 Hàn · 22 Nhật · 20 Trung)** với **Optical Synthetic Bold** và **tự lấp đủ 11.172/11.172 âm tiết Hangul thật**.
 
 **[⬇ Tải bản mới nhất (zip)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)** · [English](README.md)
 
-![Giao diện GUI Custom Mix v3.0 đa ngôn ngữ Anh/Việt/Hàn/Nhật/Trung](docs/gui-custom-mix.png)
+![Giao diện GUI Custom Mix v4.1 đa ngôn ngữ Anh/Việt/Hàn/Nhật/Trung](docs/gui-custom-mix.png)
+
+## 5 Quick Presets nổi bật mới (v4.1) — Pro Tech · Cute Rounded · Soft Cozy · Nhật · Trung
+
+![Kiểm chứng GDI thực tế cho 5 Quick Presets mới nổi bật nhất v4.1](docs/quick-presets-v41.png)
 
 ## Bộ sưu tập 100 họ font (v4.0) — Dễ thương, Đa dạng & Đo GDI chuẩn từng pixel
 
@@ -45,17 +49,17 @@ Ngay cả 8 font gốc chỉ có 1 file `Regular` (`Cafe24 Ssurround Air`, `Gowu
 ## Cách dùng
 
 1. Tải file zip ở [Releases](https://github.com/duongtx1604/System-Font-Switcher/releases/latest) và **giải nén** cả thư mục.
-2. Mở **`SystemFontSwitcher.exe`** (giao diện GUI Dark/Light — hoặc `Switch_System_Font.bat` nếu thích menu dòng lệnh).
-3. Chọn **Quick Presets** (7 bộ gộp sẵn áp dụng 1 click) hoặc sang tab **Custom Mix** để tự phối **Latin/Việt + Hàn + Nhật + Trung** (tự chọn **Han Priority `JP > ZH` / `ZH > JP`** khi dùng cả Nhật và Trung; bấm **Download, Build & Preview** để tự tải gói Nhật/Trung và xem trước trực tiếp).
-4. Bấm **Apply Font** rồi Restart. Muốn quay lại mặc định: bấm **Restore Default** (hoặc phím `8`) rồi Restart.
-5. Vào **Verify & Tests** (hoặc phím `T` trong CLI) để chạy toàn bộ **22 bài test kiểm chứng & đo GDI thực tế**.
+2. Mở **`SystemFontSwitcher.exe`** (giao diện GUI Dark/Light — hoặc `Switch_System_Font.bat` với menu dòng lệnh tiếng Anh mặc định).
+3. Chọn **Quick Presets** (**12 bộ nổi bật gộp sẵn** áp dụng 1 click: từ sắc nét kiểu Figma, IBM Plex Pro Tech, Cute bo tròn `Quicksand + NanumSquare Round` / `Nunito + Tmoney RoundWind` đến tiếng Nhật `BIZ UDPGothic` và tiếng Trung `LXGW Marker Gothic`) hoặc sang tab **Custom Mix** để tự phối **100 họ font Anh/Việt + Hàn + Nhật + Trung**.
+4. Bấm **Apply Font** rồi Restart. Muốn quay lại mặc định: bấm **Restore Default** (hoặc phím `R` trong CLI) rồi Restart.
+5. Vào **Verify & Tests** (hoặc phím `T` trong CLI) để chạy toàn bộ **23 bài test kiểm chứng & đo GDI thực tế**.
 
 ## Tự build bằng dòng lệnh
 
 ```bash
 pip install fonttools   # hoặc: uv run --with fonttools python ...
 
-# Build 7 preset mặc định:
+# Build toàn bộ 12 Quick Presets mặc định:
 python Build_Merged_Fonts.py
 
 # Build cặp Tiếng Nhật / Tiếng Trung (tự tải On-Demand):
@@ -70,7 +74,7 @@ python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:IBMPlexSansKR --scr
 
 - **Không tiêm DLL · 0 MB RAM chạy nền:** An toàn 100% trên máy công ty chạy ESET, Fasoo DRM, MarkAny DLP và phần mềm kỹ thuật Win32/WPF.
 - **Bảo vệ tuyệt đối** `Segoe Fluent Icons`, `Segoe UI Emoji` và `Malgun Gothic`.
-- Trạng thái gốc lưu tại `C:\ProgramData\SystemFontSwitcher\state.json`; bấm **Restore Default** (`[8]`) để khôi phục 100%.
+- Trạng thái gốc lưu tại `C:\ProgramData\SystemFontSwitcher\state.json`; bấm **Restore Default** (`[R]`) để khôi phục 100%.
 
 ## Các dự án khác cùng tác giả
 
@@ -79,6 +83,6 @@ python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:IBMPlexSansKR --scr
 
 ## Giấy phép
 
-Script, GUI và tài liệu: [MIT](LICENSE). 45 họ font mã nguồn mở và công cụ đi kèm giữ giấy phép gốc, xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Script, GUI và tài liệu: [MIT](LICENSE). Toàn bộ 100 họ font mã nguồn mở và công cụ đi kèm giữ giấy phép gốc, xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Dự án độc lập, không liên quan đến Microsoft. Segoe UI là nhãn hiệu của Microsoft.
