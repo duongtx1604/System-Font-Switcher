@@ -1,0 +1,38 @@
+﻿SYSTEM FONT SWITCHER - BAN PORTABLE
+Đổi font Windows 10/11 sao cho chữ Anh, Hàn, Việt cùng kích thước và thẳng hàng.
+
+CÁCH DÙNG
+1. Giải nén cả thư mục ra ổ đĩa hoặc USB (không chạy ngay trong file zip).
+2. Mở Switch_System_Font.bat, đồng ý hỏi quyền quản trị.
+   Nếu SmartScreen chặn: More info > Run anyway.
+3. Bấm 1 (Inter + SUIT, khuyên dùng), lưu công việc rồi bấm y để Restart.
+4. Hộp thoại phần mềm cũ còn chữ Hàn nhỏ thì mở lại, bấm 9 và Restart.
+5. Bấm T để đo lại. TC12 PASS là đạt.
+Font được chép vào Windows, nên áp dụng xong có thể rút USB.
+
+KHÔI PHỤC
+Bấm 8 rồi Restart: máy trở về đúng trạng thái trước khi dùng công cụ.
+Trạng thái gốc lưu riêng trên từng máy tại C:\ProgramData\SystemFontSwitcher\state.json.
+Đừng xóa file này khi còn dùng font.
+
+CÔNG CỤ CÒN ĐỔI
+- Cỡ chữ hệ thống lên 108%, khoảng cách icon rộng hơn, thông số ClearType.
+  Mục 8 trả lại tất cả.
+
+GIỚI HẠN
+- Bộ số 3 dùng chữ Hàn của Windows nên phần mềm cũ có thể vẫn hiện chữ Hàn nhỏ. Nên dùng bộ 1.
+- Phần mềm cũ gọi đích danh Tahoma, MS Sans Serif, Consolas vẫn có chữ Hàn nhỏ (Windows tự thu nhỏ).
+- Phần mềm và trang web mang font riêng không bị ảnh hưởng.
+- Chữ rộng hơn font gốc một chút, hộp thoại cũ có thể bị cắt chữ ở nút hẹp.
+- Sau bản cập nhật Windows lớn, nếu font lệch lại thì chạy lại mục 1 và 9.
+
+PHẦN MỀM ĐI KÈM
+- [B] BetterClearTypeTuner: chỉnh độ nét ClearType.
+- [N] noMeiryoUI: chỉnh font menu, tiêu đề. Công cụ đã tự đặt sẵn, thường không cần dùng.
+
+TẠO LẠI FONT (không bắt buộc)
+Cần Python:  pip install fonttools   rồi   python Build_Merged_Fonts.py
+
+BẢN QUYỀN
+Xem LICENSE, THIRD_PARTY_NOTICES.md và thư mục licenses.
+Công cụ độc lập, không liên quan đến Microsoft. Segoe UI là nhãn hiệu của Microsoft.
