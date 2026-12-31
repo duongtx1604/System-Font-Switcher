@@ -844,15 +844,23 @@ def _order_scripts(scripts_dict, han_priority="ja"):
 
 def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
     """Build all 6 static .ttf weights + Variable.ttc for any (latin, scripts) specification."""
-    out = os.path.join(OUT, combo_id)
-    os.makedirs(out, exist_ok=True)
     ordered_scripts = _order_scripts(scripts_dict, han_priority)
     script_meta = {sc: get_script_entry(sc, sf) for sc, sf in ordered_scripts}
 
-    # Pre-ensure on-demand Latin + script packs are downloaded before weight loop
+    # Pre-ensure on-demand Latin + script packs are downloaded before creating output dir or weight loop
     ensure_latin_downloaded(latin_family)
+    latin_reg = src(latin_family, "Regular")
+    if not os.path.exists(latin_reg):
+        raise FileNotFoundError(f"Unknown or missing Latin font family '{latin_family}' (expected: {latin_reg})")
+
     for sc, sf in ordered_scripts:
         ensure_font_downloaded(sc, sf)
+        sfolder = get_font_folder(sf, sc)
+        if not any(os.path.exists(os.path.join(sfolder, f"{sf}-{w}.ttf")) for w in WEIGHT_CANDIDATES):
+            raise ValueError(f"Unknown or missing script pack '{sc}:{sf}' (not found in catalog or fonts folder)")
+
+    out = os.path.join(OUT, combo_id)
+    os.makedirs(out, exist_ok=True)
 
     log = [f"[{combo_id}] Latin={latin_family} | Scripts={ordered_scripts or 'None (Latin Only)'} | HanPriority={han_priority}"]
     base = {}
@@ -955,13 +963,18 @@ def main():
 
     if args.download:
         for item in args.download:
-            if ":" in item:
-                sc, fid = item.split(":", 1)
-                sc, fid = sc.strip(), fid.strip()
-                if sc == "latin":
-                    ensure_latin_downloaded(fid)
-                else:
-                    ensure_font_downloaded(sc, fid)
+            if ":" not in item:
+                raise ValueError(f"Invalid --download format '{item}' (expected code:FontId)")
+            sc, fid = item.split(":", 1)
+            sc, fid = sc.strip(), fid.strip()
+            if sc == "latin":
+                if not get_latin_entry(fid):
+                    raise ValueError(f"Unknown Latin font ID for --download: '{fid}'")
+                ensure_latin_downloaded(fid)
+            else:
+                if not get_script_entry(sc, fid):
+                    raise ValueError(f"Unknown script pack for --download: '{sc}:{fid}'")
+                ensure_font_downloaded(sc, fid)
         return
 
     if args.latin:

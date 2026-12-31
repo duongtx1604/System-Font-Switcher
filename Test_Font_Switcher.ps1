@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Bo 20 Test Case tu dong kiem tra toan dien System_Font_Switcher v2.1 (chong mat tinh nang khi update, dam bao 0% loi app & can bang GDI cho moi Custom Mix).
+    Bo 23 Test Case tu dong kiem tra toan dien System_Font_Switcher v4.0 (100 font ma nguon mo, chong mat tinh nang khi update, dam bao 0% loi app & can bang GDI cho moi Custom Mix).
 #>
 
 $ErrorActionPreference = 'Continue'

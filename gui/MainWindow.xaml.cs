@@ -115,6 +115,10 @@ namespace SystemFontSwitcher
                 res["AccentFgBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E1E2E"));
                 res["TextPrimary"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CDD6F4"));
                 res["TextSecondary"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A6ADC8"));
+                res["TextMuted"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#7F849C"));
+                res["SuccessBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A6E3A1"));
+                res["WarningBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F9E2AF"));
+                res["DangerBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F38BA8"));
                 BtnThemeToggle.Content = "Light Mode";
             }
             else
@@ -131,6 +135,10 @@ namespace SystemFontSwitcher
                 res["AccentFgBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
                 res["TextPrimary"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4C4F69"));
                 res["TextSecondary"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6C6F85"));
+                res["TextMuted"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8C8FA1"));
+                res["SuccessBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#40A02B"));
+                res["WarningBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DF8E1D"));
+                res["DangerBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D20F39"));
                 BtnThemeToggle.Content = "Dark Mode";
             }
         }
@@ -441,6 +449,10 @@ namespace SystemFontSwitcher
                 var ask = MessageBox.Show("Original Windows fonts restored! Restart now to apply?", "Restored", MessageBoxButton.YesNo, MessageBoxImage.Information);
                 if (ask == MessageBoxResult.Yes) Process.Start("shutdown.exe", "/r /t 0");
             }
+            else if (!string.IsNullOrWhiteSpace(res.Error))
+            {
+                MessageBox.Show($"Could not restore Windows fonts:\n\n{res.Error}", "Restore Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private async void BtnApplyDisplay_Click(object sender, RoutedEventArgs e)
@@ -451,6 +463,8 @@ namespace SystemFontSwitcher
             SetBusy(false, res.Success ? "Display & ClearType settings updated" : "Failed to update display settings");
             if (res.Success)
                 MessageBox.Show("ClearType & WindowMetrics updated! Sign out or restart to see full effect.", "Display Updated", MessageBoxButton.OK, MessageBoxImage.Information);
+            else if (!string.IsNullOrWhiteSpace(res.Error))
+                MessageBox.Show($"Could not update display settings:\n\n{res.Error}", "Display Error", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         private async void BtnLegacyDialog_Click(object sender, RoutedEventArgs e)
@@ -458,9 +472,11 @@ namespace SystemFontSwitcher
             if (_isBusy) return;
             SetBusy(true, "Applying legacy Win32 dialog font fix...");
             var res = await _engine.ApplyLegacyDialogFixAsync();
-            SetBusy(false, res.Success ? "Legacy Win32 dialog fix applied (Restart required)" : "Failed");
+            SetBusy(false, res.Success ? "Legacy Win32 dialog fix applied (Restart required)" : "Legacy dialog fix cancelled or failed");
             if (res.Success)
                 MessageBox.Show("Legacy Win32 dialog mapping applied! Restart to apply.", "Done", MessageBoxButton.OK, MessageBoxImage.Information);
+            else if (!string.IsNullOrWhiteSpace(res.Error))
+                MessageBox.Show($"Could not apply legacy Win32 dialog fix:\n\n{res.Error}", "Legacy Dialog Fix", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         private async void BtnRunTests_Click(object sender, RoutedEventArgs e)
@@ -476,14 +492,24 @@ namespace SystemFontSwitcher
 
         private void BtnOpenBctt_Click(object sender, RoutedEventArgs e)
         {
-            string exe = Path.Combine(_engine.RootDir, "BetterClearTypeTuner", "BetterClearTypeTuner.exe");
-            if (File.Exists(exe)) Process.Start(exe);
+            bool isArm64 = string.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "ARM64", StringComparison.OrdinalIgnoreCase);
+            string exeName = isArm64 ? "BetterClearTypeTuner-ARM64.exe" : "BetterClearTypeTuner.exe";
+            string exe = Path.Combine(_engine.RootDir, "BetterClearTypeTuner", exeName);
+            if (!File.Exists(exe) && isArm64)
+                exe = Path.Combine(_engine.RootDir, "BetterClearTypeTuner", "BetterClearTypeTuner.exe");
+            if (File.Exists(exe))
+                Process.Start(exe);
+            else
+                MessageBox.Show($"BetterClearTypeTuner executable was not found at:\n{exe}", "Tool Missing", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         private void BtnOpenNoMeiryo_Click(object sender, RoutedEventArgs e)
         {
             string exe = Path.Combine(_engine.RootDir, "noMeiryoUI", "noMeiryoUI.exe");
-            if (File.Exists(exe)) Process.Start(exe);
+            if (File.Exists(exe))
+                Process.Start(exe);
+            else
+                MessageBox.Show($"noMeiryoUI executable was not found at:\n{exe}", "Tool Missing", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         private void OpenUrl_Click(object sender, RoutedEventArgs e)

@@ -226,7 +226,12 @@ function Apply-Combo($label, $combo) {
 }
 # Font khong co chu Han thi GDI tu lay Malgun Gothic va thu nho; "MS Shell Dlg" la ten ao nen tro thang sang font gop duoc.
 function Set-LegacyDialogFont {
-    if (-not (Test-ToolActive)) { Write-Host "`n  Hay chon mot bo font [1]-[7] truoc." -ForegroundColor Yellow; return }
+    if (-not (Test-ToolActive)) {
+        $msg = "Hay chon va ap dung mot bo font truoc khi sua hop thoai cu."
+        Write-Host "`n  $msg" -ForegroundColor Yellow
+        if ($NoPrompt) { throw $msg }
+        return
+    }
     Set-RegValue "$mRoot\FontSubstitutes" "MS Shell Dlg" "Segoe UI" "String"
     Write-Host "`n  [OK] Hop thoai cu se dung font da gop." -ForegroundColor Green
     Request-Restart
@@ -277,24 +282,25 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if (-not $isAdmin) { Write-Host "Can quyen Administrator: hay mo bang Switch_System_Font.bat hoac SystemFontSwitcher.exe" -ForegroundColor Red; if (-not $NoPrompt) { Read-Host "Enter de thoat" }; exit 1 }
 
 # Non-interactive CLI entry points for GUI / automation
-if ($ApplyComboId) {
-    $lbl = if ($ApplyLabel) { $ApplyLabel } else { $ApplyComboId }
-    Apply-Combo $lbl $ApplyComboId
-    exit 0
-}
-if ($Restore) {
-    Restore-Default
-    exit 0
-}
-if ($LegacyDialog) {
-    Set-LegacyDialogFont
-    exit 0
-}
-if ($ApplyDisplayOnly) {
-    Save-OriginalState
-    Set-DisplayPreset $Gamma $Contrast $WindowPx $TextScale
-    Write-Host "  [OK] Da cap nhat thong so hien thi (Gamma=$Gamma, Contrast=$Contrast, Size=${WindowPx}px, Text=${TextScale}%)." -ForegroundColor Green
-    exit 0
+if ($ApplyComboId -or $Restore -or $LegacyDialog -or $ApplyDisplayOnly) {
+    try {
+        if ($ApplyComboId) {
+            $lbl = if ($ApplyLabel) { $ApplyLabel } else { $ApplyComboId }
+            Apply-Combo $lbl $ApplyComboId
+        } elseif ($Restore) {
+            Restore-Default
+        } elseif ($LegacyDialog) {
+            Set-LegacyDialogFont
+        } elseif ($ApplyDisplayOnly) {
+            Save-OriginalState
+            Set-DisplayPreset $Gamma $Contrast $WindowPx $TextScale
+            Write-Host "  [OK] Da cap nhat thong so hien thi (Gamma=$Gamma, Contrast=$Contrast, Size=${WindowPx}px, Text=${TextScale}%)." -ForegroundColor Green
+        }
+        exit 0
+    } catch {
+        Write-Host "[ERROR] $($_.Exception.Message)" -ForegroundColor Red
+        exit 1
+    }
 }
 
 $cur  = Get-RegValue "$mRoot\Fonts" "Segoe UI (TrueType)"

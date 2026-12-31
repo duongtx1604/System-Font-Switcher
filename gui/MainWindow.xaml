@@ -160,8 +160,12 @@
                                 BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
-                                    <TextBlock x:Name="TxtPresetPreviewTitle" Text="Live DirectWrite Preview" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtPresetPreviewTitle" Grid.Column="0" Text="Live DirectWrite Preview" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Button x:Name="BtnPresetBold" Content="Bold" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,8,0" Click="PreviewBold_Click"/>
                                         <Button Content="10pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="PreviewSize_Click" Tag="13.3"/>
                                         <Button Content="11pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="PreviewSize_Click" Tag="14.7"/>
@@ -173,7 +177,7 @@
                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
                                          BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="10,8"
                                          FontSize="14.7"
-                                         Text="H 한 · Aa 가나다 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v2.1\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị chữ rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ Ờ Ớ).&#x0a;한국어 UI: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽, 뚫, 닭)&#x0a;Mixed: Windows 11 Dark Mode 설정 — Tối ưu hóa giao diện 시스템 폰트 (100% Scale · 96 DPI · ClearType 1800) để đọc tài liệu và lập trình nhiều giờ không mỏi mắt."/>
+                                         Text="H 한 · Aa 가나다 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v4.0\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị chữ rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ Ờ Ớ).&#x0a;한국어 UI: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽, 뚫, 닭)&#x0a;Mixed: Windows 11 Dark Mode 설정 — Tối ưu hóa giao diện 시스템 폰트 (100% Scale · 96 DPI · ClearType 1800) để đọc tài liệu và lập trình nhiều giờ không mỏi mắt."/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -194,9 +198,14 @@
 
                         <Border Grid.Row="1" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}"
                                 BorderThickness="1" CornerRadius="8" Padding="14,12">
+                            <Border.Resources>
+                                <DataTemplate x:Key="EllipsisComboItemTemplate">
+                                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/>
+                                </DataTemplate>
+                            </Border.Resources>
                             <StackPanel>
                                 <TextBlock Text="1. Base Font (English / Vietnamese · 30 Families)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,5"/>
-                                <ComboBox x:Name="CmbBaseLatin" SelectionChanged="CustomMix_SelectionChanged" Margin="0,0,0,10"/>
+                                <ComboBox x:Name="CmbBaseLatin" ItemTemplate="{StaticResource EllipsisComboItemTemplate}" SelectionChanged="CustomMix_SelectionChanged" Margin="0,0,0,10"/>
 
                                 <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
@@ -206,11 +215,11 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="2. Korean Pack (한국어 · 28 Families)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,5"/>
-                                        <ComboBox x:Name="CmbKoreanPack" SelectionChanged="CustomMix_SelectionChanged"/>
+                                        <ComboBox x:Name="CmbKoreanPack" ItemTemplate="{StaticResource EllipsisComboItemTemplate}" SelectionChanged="CustomMix_SelectionChanged"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="3. Japanese Pack (日本語 · 22 Families)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,5"/>
-                                        <ComboBox x:Name="CmbJapanesePack" SelectionChanged="CustomMix_SelectionChanged"/>
+                                        <ComboBox x:Name="CmbJapanesePack" ItemTemplate="{StaticResource EllipsisComboItemTemplate}" SelectionChanged="CustomMix_SelectionChanged"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -222,7 +231,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="4. Chinese Pack (中文 SC/TC · 20 Families)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,5"/>
-                                        <ComboBox x:Name="CmbChinesePack" SelectionChanged="CustomMix_SelectionChanged"/>
+                                        <ComboBox x:Name="CmbChinesePack" ItemTemplate="{StaticResource EllipsisComboItemTemplate}" SelectionChanged="CustomMix_SelectionChanged"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Hanzi / Kanji Priority (when JP + ZH active)" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,5"/>
@@ -234,9 +243,13 @@
                                 </Grid>
 
                                 <Grid>
-                                    <TextBlock x:Name="TxtCustomStatus" Text="Combination status: Ready (pre-built)"
-                                               Foreground="{DynamicResource SuccessBrush}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,180,0"/>
-                                    <Button x:Name="BtnBuildPreview" Content="Download / Build &amp; Preview" Style="{StaticResource SecondaryButton}"
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtCustomStatus" Grid.Column="0" Text="Combination status: Ready (pre-built)"
+                                               Foreground="{DynamicResource SuccessBrush}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                    <Button x:Name="BtnBuildPreview" Grid.Column="1" Content="Download / Build &amp; Preview" Style="{StaticResource SecondaryButton}"
                                             Padding="12,5" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
                                             Click="BtnBuildPreview_Click"/>
                                 </Grid>
@@ -252,9 +265,14 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Grid Grid.Row="0" Margin="0,0,0,8">
-                                    <TextBlock x:Name="TxtCustomPreviewHeader" Text="Live Mix Preview (Type anything to test alignment)"
-                                               Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtCustomPreviewHeader" Grid.Column="0" Text="Live Mix Preview (Type anything to test alignment)"
+                                               Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,0,10,0"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Button x:Name="BtnCustomBold" Content="Bold" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,8,0" Click="CustomPreviewBold_Click"/>
                                         <Button Content="10pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="CustomPreviewSize_Click" Tag="13.3"/>
                                         <Button Content="11pt" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="CustomPreviewSize_Click" Tag="14.7"/>
@@ -265,7 +283,7 @@
                                          VerticalScrollBarVisibility="Auto"
                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
                                          BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Padding="12,10" FontSize="14.7"
-                                         Text="H 한 漢 永 · Aa 가나다 あア 汉字 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v3.0\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ).&#x0a;한국어: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽)&#x0a;日本語: 新しいフォルダ | 更新日時 | 種類 | サイズ — 漢字・ひらがな・カタカナ表示テスト (東京・開発環境 2026年8月15日)&#x0a;中文: 新建文件夹 | 修改日期 | 类型 | 大小 — 简体中文与繁體漢字清晰度测试 (系统字体优化 100% 缩放 · 96 DPI)"/>
+                                         Text="H 한 漢 永 · Aa 가나다 あア 汉字 · The quick brown fox jumps over the lazy dog — 0123456789&#x0a;Code &amp; Symbols: Il1| O0Q rn/m {} [] () &lt;&gt; +-=*/% &amp;@# € ¥ ₩ ₫ · C:\Apps\v4.0\config.json&#x0a;Tiếng Việt: Bản cập nhật tối ưu hiển thị rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ).&#x0a;한국어: 새 폴더 만들기 | 수정된 날짜 | 유형 | 크기 — 2026년 8월 15일 오후 2:30 (다람쥐 헌 쳇바퀴에 타고파 · 맑, 밟, 넓, 읽)&#x0a;日本語: 新しいフォルダ | 更新日時 | 種類 | サイズ — 漢字・ひらがな・カタカナ表示テスト (東京・開発環境 2026年8月15日)&#x0a;中文: 新建文件夹 | 修改日期 | 类型 | 大小 — 简体中文与繁體漢字清晰度测试 (系统字体优化 100% 缩放 · 96 DPI)"/>
                             </Grid>
                         </Border>
                     </Grid>

@@ -189,31 +189,36 @@ namespace SystemFontSwitcher.Services
             return await RunProcessCaptureAsync(exe, args.ToString(), RootDir);
         }
 
+        private static string PsLiteral(string value) => "'" + (value ?? "").Replace("'", "''") + "'";
+
+        private static string EncodePsCommand(string script)
+            => Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+
         public async Task<EngineResult> ApplyComboAsync(string comboId, string label, DisplayTuningOptions tuning)
         {
-            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" " +
-                          $"-ApplyComboId \"{comboId}\" -ApplyLabel \"{label}\" " +
-                          $"-Gamma {tuning.Gamma} -Contrast {tuning.Contrast} -WindowPx {tuning.WindowPx} -TextScale {tuning.TextScale} -NoPrompt";
-            return await RunPowerShellElevatedAsync(args);
+            string cmd = $"& {PsLiteral(ApplierScriptPath)} " +
+                         $"-ApplyComboId {PsLiteral(comboId)} -ApplyLabel {PsLiteral(label)} " +
+                         $"-Gamma {tuning.Gamma} -Contrast {tuning.Contrast} -WindowPx {tuning.WindowPx} -TextScale {tuning.TextScale} -NoPrompt";
+            return await RunPowerShellElevatedAsync(cmd);
         }
 
         public async Task<EngineResult> ApplyDisplayOnlyAsync(DisplayTuningOptions tuning)
         {
-            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" " +
-                          $"-ApplyDisplayOnly -Gamma {tuning.Gamma} -Contrast {tuning.Contrast} -WindowPx {tuning.WindowPx} -TextScale {tuning.TextScale} -NoPrompt";
-            return await RunPowerShellElevatedAsync(args);
+            string cmd = $"& {PsLiteral(ApplierScriptPath)} " +
+                         $"-ApplyDisplayOnly -Gamma {tuning.Gamma} -Contrast {tuning.Contrast} -WindowPx {tuning.WindowPx} -TextScale {tuning.TextScale} -NoPrompt";
+            return await RunPowerShellElevatedAsync(cmd);
         }
 
         public async Task<EngineResult> RestoreDefaultAsync()
         {
-            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" -Restore -NoPrompt";
-            return await RunPowerShellElevatedAsync(args);
+            string cmd = $"& {PsLiteral(ApplierScriptPath)} -Restore -NoPrompt";
+            return await RunPowerShellElevatedAsync(cmd);
         }
 
         public async Task<EngineResult> ApplyLegacyDialogFixAsync()
         {
-            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{ApplierScriptPath}\" -LegacyDialog -NoPrompt";
-            return await RunPowerShellElevatedAsync(args);
+            string cmd = $"& {PsLiteral(ApplierScriptPath)} -LegacyDialog -NoPrompt";
+            return await RunPowerShellElevatedAsync(cmd);
         }
 
         public async Task<EngineResult> RunTestsAsync()
@@ -222,14 +227,22 @@ namespace SystemFontSwitcher.Services
             return await RunProcessCaptureAsync("powershell.exe", args, RootDir);
         }
 
-        private async Task<EngineResult> RunPowerShellElevatedAsync(string psArgs)
+        private async Task<EngineResult> RunPowerShellElevatedAsync(string psCommand)
         {
             if (IsAdministrator())
-                return await RunProcessCaptureAsync("powershell.exe", psArgs, RootDir);
+            {
+                string directEncoded = EncodePsCommand($"[Console]::OutputEncoding = [Text.Encoding]::UTF8; {psCommand}; exit $LASTEXITCODE");
+                return await RunProcessCaptureAsync("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -EncodedCommand {directEncoded}", RootDir);
+            }
 
-            // Elevate cleanly via UAC only when applying system changes; log output to temp file so GUI can display it
+            // Elevate cleanly via UAC using UTF-16LE -EncodedCommand so parentheses/spaces/Unicode in labels or paths never break quoting
             string logFile = Path.Combine(Path.GetTempPath(), $"sfs_op_{Guid.NewGuid():N}.log");
-            string wrappedArgs = $"-NoProfile -ExecutionPolicy Bypass -Command \"& powershell.exe {psArgs.Replace("\"", "`\"")} *> '{logFile}'; exit $LASTEXITCODE\"";
+            string wrappedScript =
+                $"$ProgressPreference = 'SilentlyContinue'; " +
+                $"try {{ {psCommand} *>&1 | Out-File -LiteralPath {PsLiteral(logFile)} -Encoding UTF8; exit $LASTEXITCODE }} " +
+                $"catch {{ $_.Exception.Message | Out-File -LiteralPath {PsLiteral(logFile)} -Encoding UTF8 -Append; exit 1 }}";
+            string encoded = EncodePsCommand(wrappedScript);
+            string wrappedArgs = $"-NoProfile -ExecutionPolicy Bypass -EncodedCommand {encoded}";
 
             return await Task.Run(() =>
             {
@@ -244,7 +257,7 @@ namespace SystemFontSwitcher.Services
                     };
                     using var proc = Process.Start(psi);
                     proc.WaitForExit();
-                    string log = File.Exists(logFile) ? File.ReadAllText(logFile, Encoding.UTF8) : "";
+                    string log = File.Exists(logFile) ? File.ReadAllText(logFile, Encoding.UTF8).Trim() : "";
                     try { File.Delete(logFile); } catch { }
                     return new EngineResult
                     {
