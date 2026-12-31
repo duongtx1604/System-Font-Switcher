@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Bo 13 Test Case tu dong kiem tra toan dien System_Font_Switcher (chong mat tinh nang khi update & dam bao 0% loi app).
+    Bo 15 Test Case tu dong kiem tra toan dien System_Font_Switcher (chong mat tinh nang khi update & dam bao 0% loi app).
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -24,7 +24,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 13 CASE - SYSTEM FONT SWITCHER (REGRESSION & APP SAFETY)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 15 CASE - SYSTEM FONT SWITCHER (REGRESSION & APP SAFETY)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -185,6 +185,29 @@ Write-Host "  [INFO] Gioi han cua Windows (khong tinh PASS/FAIL): $($info -join 
 # TC13: Registry dang tro toi file that su ton tai
 $dead = $hklmFonts.PSObject.Properties | Where-Object { $_.Name -match '^(Segoe UI|Malgun)' -and $_.Value } | Where-Object { -not (Test-Path (Join-Path "$env:WINDIR\Fonts" $_.Value)) }
 Assert-Test 13 "File font Segoe/Malgun trong Registry ton tai" (-not $dead) $(if ($dead) { $dead.Name -join ', ' } else { "OK" })
+
+# TC14: Kiem tra cu phap & hang so cot loi cua Build_Merged_Fonts.py (tranh pha hong thuat toan gop font khi update)
+$pyPath = Join-Path $root "Build_Merged_Fonts.py"
+$pyText = if (Test-Path -LiteralPath $pyPath) { Get-Content -LiteralPath $pyPath -Raw -Encoding UTF8 } else { "" }
+$pyOk = $false
+if ($pyText) {
+    $pyCheck = python -m py_compile $pyPath 2>&1
+    $hasCore = ($pyText -match 'HANGUL_RATIO') -and ($pyText -match 'HANGUL_STEM') -and ($pyText -match 'def closest_kr_weight') -and ($pyText -match 'VARIABLE_FAMILIES') -and ($pyText -match 'ulCodePageRange1')
+    $pyOk = ($LASTEXITCODE -eq 0) -and $hasCore
+}
+Assert-Test 14 "Build_Merged_Fonts.py hop le & du loi gop" $pyOk ("SyntaxAndCoreInvariants=$pyOk")
+
+# TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI trong README/docs
+$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png")
+$docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
+$aiLeak = @()
+foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt")) {
+    $p = Join-Path $root $df
+    if ((Test-Path -LiteralPath $p) -and ((Get-Content -LiteralPath $p -Raw -Encoding UTF8) -match '(?i)claude|anthropic')) {
+        $aiLeak += $df
+    }
+}
+Assert-Test 15 "Du tai lieu/anh & sach dau an AI" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
