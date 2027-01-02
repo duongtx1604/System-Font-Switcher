@@ -4,6 +4,7 @@ namespace SystemFontSwitcher.Models
 {
     public class FontCatalog
     {
+        public string engineVersion { get; set; }
         public string schemaVersion { get; set; }
         public List<LatinFontEntry> latinFonts { get; set; } = new List<LatinFontEntry>();
         public Dictionary<string, List<ScriptPackEntry>> scriptPacks { get; set; } = new Dictionary<string, List<ScriptPackEntry>>();

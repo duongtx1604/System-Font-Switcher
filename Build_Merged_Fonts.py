@@ -1,5 +1,5 @@
 """
-Build_Merged_Fonts.py (v3.0 Universal Multilingual Optical Engine + On-Demand Pack Manager)
+Build_Merged_Fonts.py (v4.2 Universal Multilingual Optical Engine + On-Demand Pack Manager)
 Merges ANY base Latin/Vietnamese font with 0, 1, or more optional script packs — Korean (ko),
 Japanese (ja), Chinese SC/TC (zh), and future scripts — into unified TrueType (.ttf) + Variable
 (.ttc) files using neutral internal family names ("SFSwitch") renamed to "Segoe UI" only at
@@ -17,6 +17,9 @@ v3.0 Capabilities:
   4. Han Unification Priority (--han-priority ja|zh) & Safe 65,535 Glyph Budget: seamlessly merges
      multi-script mixes (e.g. Latin + KO + JA, Latin + KO + ZH, or Latin + KO + JA + ZH) while
      guaranteeing TrueType's 65,535 glyph limit is never exceeded.
+  5. Complete Coverage: missing or broken Hangul outlines are filled from Noto Sans KR, and letters or
+     symbols the original Segoe UI has but the chosen Latin font lacks are filled from Inter / Noto Sans.
+  6. No Clipped Diacritics: stacked Vietnamese capitals (Ấ Ẳ Ể ...) are kept inside Segoe UI's line box.
 
 Usage:
     # Build all presets defined in catalog.json:
@@ -36,7 +39,10 @@ import io
 import json
 import math
 import os
+import shutil
 import sys
+import tempfile
+import unicodedata
 import urllib.error
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
@@ -59,6 +65,23 @@ HANGUL_RATIO = 1.30
 HANGUL_STEM = 0.90
 ASCENT, DESCENT = 1.079, 0.251
 MAX_TRUETYPE_GLYPHS = 65535
+HANGUL_TOTAL = 11172
+# Segoe UI: OS/2 xAvgCharWidth = 1.11 x mean advance of "a-z + space". GDI apps size controls with this value.
+AVG_CHAR_WIDTH_FACTOR = 1.11
+
+# Letters & symbols present in the original Segoe UI (code points only). Anything the chosen Latin font lacks is
+# filled, otherwise Windows substitutes another font at a different size.
+SYMBOL_FILL_FONTS = ("Inter", "NotoSans")
+SYMBOL_FILL_RANGES = [
+    (0xA0, 0x2AF), (0x370, 0x3E1), (0x3F0, 0x52F), (0x1E00, 0x1FFF), (0x2010, 0x2022), (0x2026, 0x2026),
+    (0x2030, 0x2030), (0x2032, 0x2034), (0x2039, 0x203A), (0x203C, 0x203E), (0x2044, 0x2044), (0x2070, 0x209C),
+    (0x20A0, 0x20C0), (0x2105, 0x2105), (0x2113, 0x2113), (0x2116, 0x2117), (0x2122, 0x2122), (0x2126, 0x2126),
+    (0x212E, 0x212E), (0x2150, 0x2189), (0x2190, 0x2194), (0x2197, 0x2197), (0x2199, 0x2199), (0x2202, 0x2202),
+    (0x2206, 0x2206), (0x220F, 0x220F), (0x2211, 0x2212), (0x2215, 0x2215), (0x2219, 0x221A), (0x221E, 0x221F),
+    (0x2229, 0x2229), (0x222B, 0x222B), (0x2234, 0x2234), (0x2236, 0x2236), (0x2248, 0x2248), (0x2260, 0x2261),
+    (0x2264, 0x2265), (0x25A0, 0x25A1), (0x25AA, 0x25AC), (0x25B2, 0x25B2), (0x25BA, 0x25BA), (0x25BC, 0x25BC),
+    (0x25C4, 0x25C4), (0x25CA, 0x25CC), (0x25CF, 0x25CF), (0x25D8, 0x25D9), (0x25E6, 0x25E6), (0x266F, 0x266F),
+]
 
 # Optical Synthetic Bold limits (for 1-weight fonts so Bold stays crisp & open at 13px 96 DPI)
 SYNTH_BOLD_MIN_DELTA_EM = 0.016
@@ -188,45 +211,54 @@ def _ensure_entry_downloaded(entry, label_code):
         return
     font_id = entry["id"]
     folder = os.path.join(ROOT, entry["folder"].replace("/", os.sep))
-    preview = os.path.join(folder, entry.get("previewFile", f"{font_id}-Regular.ttf"))
-    if os.path.exists(preview) and os.path.getsize(preview) > 15000:
-        return
-
     dl = entry.get("download")
     if not dl or not dl.get("files"):
         return
-
-    os.makedirs(folder, exist_ok=True)
     fmt = dl.get("format", "static")
-    print(f"  [DOWNLOAD] Fetching {entry['name']} ({label_code}, {fmt})...", flush=True)
+    expected = [f"{font_id}-{w}.ttf" for w, _ in VAR_INST_WEIGHTS] if fmt == "variable" else list(dl["files"])
 
-    if fmt == "variable":
-        from fontTools.varLib import instancer
-        _, url = next(iter(dl["files"].items()))
-        var_bytes = _download_bytes(url)
-        base_f = TTFont(io.BytesIO(var_bytes))
-        axes = {a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in base_f["fvar"].axes}
-        lo, _, hi = axes.get("wght", (100, 400, 900))
-        base_loc = {tag: vals[1] for tag, vals in axes.items() if tag != "wght"}
-        for wname, wval in VAR_INST_WEIGHTS:
-            wc = max(lo, min(hi, wval))
-            loc = dict(base_loc)
-            loc["wght"] = wc
-            f = TTFont(io.BytesIO(var_bytes))
-            inst = instancer.instantiateVariableFont(
-                f, loc, inplace=True, overlap=instancer.OverlapMode.KEEP_AND_SET_FLAGS
-            )
-            dst = os.path.join(folder, f"{font_id}-{wname}.ttf")
-            inst.save(dst)
-        print(f"  [CACHED] {font_id}: instantiated {len(VAR_INST_WEIGHTS)} static TTF weights", flush=True)
-    else:
-        for fname, url in dl["files"].items():
-            dst = os.path.join(folder, fname)
-            if not os.path.exists(dst) or os.path.getsize(dst) < 15000:
+    def cached(fname):
+        p = os.path.join(folder, fname)
+        return os.path.exists(p) and os.path.getsize(p) > 15000
+
+    # Check every weight: an interrupted download must not leave a pack without its Bold forever
+    if all(cached(f) for f in expected):
+        return
+
+    print(f"  [DOWNLOAD] Fetching {entry['name']} ({label_code}, {fmt})...", flush=True)
+    os.makedirs(folder, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix=".dl_", dir=folder)   # finished files are moved in one by one
+    try:
+        if fmt == "variable":
+            from fontTools.varLib import instancer
+            _, url = next(iter(dl["files"].items()))
+            var_bytes = _download_bytes(url)
+            base_f = TTFont(io.BytesIO(var_bytes))
+            axes = {a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in base_f["fvar"].axes}
+            lo, _, hi = axes.get("wght", (100, 400, 900))
+            base_loc = {tag: vals[1] for tag, vals in axes.items() if tag != "wght"}
+            for wname, wval in VAR_INST_WEIGHTS:
+                loc = dict(base_loc)
+                if "wght" in axes:
+                    loc["wght"] = max(lo, min(hi, wval))
+                inst = instancer.instantiateVariableFont(
+                    TTFont(io.BytesIO(var_bytes)), loc, inplace=True, overlap=instancer.OverlapMode.KEEP_AND_SET_FLAGS
+                )
+                inst.save(os.path.join(tmp, f"{font_id}-{wname}.ttf"))
+            print(f"  [CACHED] {font_id}: instantiated {len(VAR_INST_WEIGHTS)} static TTF weights", flush=True)
+        else:
+            for fname, url in dl["files"].items():
+                if cached(fname):
+                    continue
                 data = _download_bytes(url)
-                with open(dst, "wb") as out:
+                TTFont(io.BytesIO(data)).close()        # reject HTML error pages and truncated files
+                with open(os.path.join(tmp, fname), "wb") as out:
                     out.write(data)
                 print(f"    Saved {fname} ({len(data)//1024} KB)", flush=True)
+        for f in os.listdir(tmp):
+            os.replace(os.path.join(tmp, f), os.path.join(folder, f))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     lic_url = dl.get("licenseUrl")
     if lic_url:
@@ -585,22 +617,181 @@ def _embolden_tt_glyph(glyph, strength_x, strength_y):
     glyph.coordinates = type(coords)(new_coords)
 
 
+def _broken_core_cps(sf, script_code, ref_box):
+    """
+    Code points whose outline is blank or lies far outside the reference glyph's box. Some published fonts ship a few
+    of these (SUIT: 8,504 blank syllables), or draw one placeholder box for everything they lack (Elice DX Neolli).
+    """
+    glyf, bad, shapes = sf["glyf"], set(), {}
+    slack = 0.35 * (ref_box[3] - ref_box[1])
+    for cp, gn in (sf.getBestCmap() or {}).items():
+        if not _is_script_core_cp(cp, script_code):
+            continue
+        g = glyf[gn]
+        if g.numberOfContours == 0:
+            if cp != 0x3164:      # HANGUL FILLER is blank on purpose
+                bad.add(cp)
+        elif script_code == "ko" and 0xAC00 <= cp <= 0xD7A3 and (g.yMin < ref_box[1] - slack or g.yMax > ref_box[3] + slack):
+            bad.add(cp)
+        elif script_code == "ko" and 0xAC00 <= cp <= 0xD7A3 and not g.isComposite():
+            shapes.setdefault(tuple(g.coordinates), []).append(cp)
+    for cps in shapes.values():
+        if len(cps) > 3:          # no two syllables look alike: this is the placeholder
+            bad.update(cps)
+    return bad
+
+
 def _count_hangul_syllables(font_path):
-    """Count real (non-empty contour) Hangul syllables in U+AC00..U+D7A3."""
+    """Count usable Hangul syllables in U+AC00..U+D7A3 (blank or broken outlines do not count)."""
     sf = TTFont(font_path)
     cm = sf.getBestCmap() or {}
-    glyf = sf["glyf"] if "glyf" in sf else None  # noqa: SIM401
-    if glyf is None:
-        return sum(1 for cp in cm if 0xAC00 <= cp <= 0xD7A3)
-    count = 0
-    for cp in range(0xAC00, 0xD7A4):
-        gn = cm.get(cp)
-        if gn and glyf[gn].numberOfContours != 0:
-            count += 1
-    return count
+    box = bounds(sf, "한")
+    bad = _broken_core_cps(sf, "ko", box) if box else set()
+    return sum(1 for cp in cm if 0xAC00 <= cp <= 0xD7A3 and cp not in bad)
 
 
-def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em=0.0):
+def _leaf_components(glyf, name, dx=0, dy=0, depth=0):
+    """Yield (leaf glyph, dx, dy) of a composite, or None when a component is scaled/rotated or point-attached."""
+    g = glyf[name]
+    if not g.isComposite():
+        return [(name, dx, dy)]
+    out = []
+    for c in g.components:
+        if hasattr(c, "transform") or not hasattr(c, "x") or depth > 6:
+            return None
+        sub = _leaf_components(glyf, c.glyphName, dx + c.x, dy + c.y, depth + 1)
+        if sub is None:
+            return None
+        out += sub
+    return out
+
+
+def fit_tall_glyphs(font, limit, cap_top, x_top):
+    """
+    GDI cuts everything above usWinAscent. Segoe UI's line box (1.079 em) must stay, so letters that rise above it get
+    the part over the base letter squeezed to fit. The base letter stays a hinted component whenever possible.
+    """
+    glyf, hmtx, order = font["glyf"], font["hmtx"], list(font.getGlyphOrder())
+    rev = {}
+    for cp, gn in font.getBestCmap().items():
+        rev.setdefault(gn, cp)
+    gs, fixed = font.getGlyphSet(), 0
+    todo = {}
+    for gn in order:
+        g = glyf[gn]
+        if g.numberOfContours == 0 or getattr(g, "yMax", 0) <= limit:
+            continue
+        cp = rev.get(gn)
+        if cp is not None and unicodedata.category(chr(cp))[0] != "L":
+            continue
+        if cp is None and not g.isComposite():
+            continue
+        lower = cp is not None and unicodedata.category(chr(cp)) == "Ll"
+        todo[gn] = (x_top if lower else cap_top, g.yMax)
+    drawn = {}
+    for gn, (base_top, top) in todo.items():           # record before changing anything: glyphs reference each other
+        leaves = _leaf_components(glyf, gn) if glyf[gn].isComposite() else None
+        keep = [l for l in leaves or [] if glyf[l[0]].numberOfContours and glyf[l[0]].yMax + l[2] <= base_top * 1.12]
+        recs = []
+        if leaves and keep:
+            for name, dx, dy in leaves:
+                if (name, dx, dy) in keep or glyf[name].numberOfContours == 0:
+                    continue
+                rec = DecomposingRecordingPen(gs)
+                gs[name].draw(TransformPen(rec, (1, 0, 0, 1, dx, dy)))
+                recs.append(rec)
+        else:
+            keep = []
+            rec = DecomposingRecordingPen(gs)
+            gs[gn].draw(rec)
+            recs.append(rec)
+        drawn[gn] = (base_top, top, keep, recs)
+    for gn, (base_top, top, keep, recs) in drawn.items():
+        k = (limit - base_top) / (top - base_top)
+        pen = TTGlyphPen(None)
+        for rec in recs:
+            for op, args in rec.value:
+                getattr(pen, op)(*[pt if pt is None or pt[1] <= base_top else (pt[0], base_top + (pt[1] - base_top) * k) for pt in args])
+        marks = pen.glyph()
+        if keep:
+            mname = f"{gn}.sfsfit"
+            order.append(mname)
+            glyf.glyphs[mname] = marks
+            marks.recalcBounds(glyf)
+            hmtx.metrics[mname] = (0, marks.xMin)
+            cpen = TTGlyphPen(glyf.glyphs)
+            for name, dx, dy in keep:
+                cpen.addComponent(name, (1, 0, 0, 1, dx, dy))
+            cpen.addComponent(mname, (1, 0, 0, 1, 0, 0))
+            glyf.glyphs[gn] = cpen.glyph()
+        else:
+            glyf.glyphs[gn] = marks
+        fixed += 1
+    font.setGlyphOrder(order)
+    glyf.glyphOrder = order
+    for gn in drawn:
+        glyf[gn].recalcBounds(glyf)
+        hmtx.metrics[gn] = (hmtx.metrics[gn][0], glyf[gn].xMin)
+    return fixed
+
+
+def fit_low_glyphs(font, limit):
+    """Same as above for letters under usWinDescent (the dot of "ỵ" in Onest, Inclusive Sans, Signika Negative)."""
+    glyf, hmtx, gs, drawn = font["glyf"], font["hmtx"], font.getGlyphSet(), {}
+    for cp, gn in font.getBestCmap().items():
+        g = glyf[gn]
+        if gn in drawn or g.numberOfContours == 0 or g.yMin >= -limit or unicodedata.category(chr(cp))[0] != "L" or cp > 0x1EFF:
+            continue
+        rec = DecomposingRecordingPen(gs)
+        gs[gn].draw(rec)
+        drawn[gn] = (rec, limit / -g.yMin)
+    for gn, (rec, k) in drawn.items():
+        pen = TTGlyphPen(None)
+        for op, args in rec.value:
+            getattr(pen, op)(*[pt if pt is None or pt[1] >= 0 else (pt[0], pt[1] * k) for pt in args])
+        glyf.glyphs[gn] = pen.glyph()
+    for gn in drawn:
+        glyf[gn].recalcBounds(glyf)
+        hmtx.metrics[gn] = (hmtx.metrics[gn][0], glyf[gn].xMin)
+
+
+def fill_symbols(font, weight, latin_path):
+    """Add letters/symbols that Segoe UI has but this Latin font lacks, scaled to the same cap height."""
+    glyf, hmtx, order = font["glyf"], font["hmtx"], list(font.getGlyphOrder())
+    upm, have, added = font["head"].unitsPerEm, font.getBestCmap(), {}
+    cap = bounds(font, "H")
+    for fam in SYMBOL_FILL_FONTS:
+        path = src(fam, weight)
+        if not cap or not os.path.exists(path) or os.path.abspath(path) == os.path.abspath(latin_path):
+            continue
+        sf = TTFont(path)
+        cmap, gset, sh, sbox = sf.getBestCmap(), sf.getGlyphSet(), sf["hmtx"], bounds(sf, "H")
+        scale = (cap[3] - cap[1]) / (sbox[3] - sbox[1])
+        for a, b in SYMBOL_FILL_RANGES:
+            for cp in range(a, b + 1):
+                if cp not in cmap or cp in have or cp in added or len(order) >= MAX_TRUETYPE_GLYPHS - 32:
+                    continue
+                rec = DecomposingRecordingPen(gset)
+                gset[cmap[cp]].draw(rec)
+                if not rec.value and unicodedata.category(chr(cp)) != "Zs":
+                    continue
+                pen = TTGlyphPen(None)
+                rec.replay(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+                name = f"sym_{cp:04X}"
+                order.append(name)
+                g = glyf.glyphs[name] = pen.glyph()
+                g.recalcBounds(glyf)
+                hmtx.metrics[name] = (round(sh[cmap[cp]][0] * scale), getattr(g, "xMin", 0))
+                added[cp] = name
+    font.setGlyphOrder(order)
+    glyf.glyphOrder = order
+    for sub in font["cmap"].tables:
+        if sub.isUnicode() and sub.format != 14:
+            sub.cmap.update(added)
+    return len(added)
+
+
+def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em=0.0, weight="Medium"):
     """
     Merge base Latin/Vietnamese font with an ordered list of (script_code, script_ttf_path[, synth_bold_em]) layers.
     Enforces TrueType's 65,535 glyph budget and applies universal optical scaling, centering,
@@ -644,6 +835,10 @@ def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em
     cap_h = cap_y1 - cap_y0
     cap_mid = (cap_y0 + cap_y1) / 2.0
     pad_frac = compute_sidebearing_pad_frac(font)
+    x_b = bounds(font, "x")
+    lower_adv = [hmtx[font.getBestCmap()[ord(c)]][0] for c in "abcdefghijklmnopqrstuvwxyz "]
+    avg_width = round(AVG_CHAR_WIDTH_FACTOR * sum(lower_adv) / len(lower_adv))
+    fill_symbols(font, weight, latin_path)
 
     latin_cmap = font.getBestCmap()
     order = list(font.getGlyphOrder())
@@ -658,7 +853,7 @@ def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em
             script_code, script_path, synth_bold_em = layer[0], layer[1], float(layer[2] or 0.0)
         else:
             script_code, script_path, synth_bold_em = layer[0], layer[1], 0.0
-        if not script_path or os.path.abspath(script_path) == os.path.abspath(latin_path):
+        if not script_path:
             profile = SCRIPT_PROFILES.get(script_code, {})
             if "codePageBit" in profile:
                 os2.ulCodePageRange1 |= 1 << int(profile["codePageBit"])
@@ -681,6 +876,7 @@ def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em
         if not box or (box[3] - box[1]) == 0:
             continue
         scale = cap_h * eff_ratio / (box[3] - box[1])
+        broken = _broken_core_cps(sf, script_code, box)
 
         # Aspect-aware clamp for ultra-condensed fonts (e.g. WD-XL Lubrifont SC) so dense strokes never clog
         sf_cmap, sf_set, sf_hmtx = sf.getBestCmap(), sf.getGlyphSet(), sf["hmtx"]
@@ -718,7 +914,7 @@ def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em
         for cp, gname in sorted(sf_cmap.items(), key=cp_priority):
             if not any(a <= cp <= b for a, b in ranges):
                 continue
-            if cp in claimed_cps:
+            if cp in claimed_cps or cp in broken:
                 continue
             is_core = _is_script_core_cp(cp, script_code)
             if cp in latin_cmap and not is_core:
@@ -727,10 +923,6 @@ def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em
             if gname not in done:
                 rec = DecomposingRecordingPen(sf_set)
                 sf_set[gname].draw(rec)
-                # Skip blank placeholder glyphs in partial fonts (e.g. Jua's empty U+D7A3) so fallback fills them
-                if len(rec.value) == 0 and is_core:
-                    continue
-
                 raw_adv = sf_hmtx[gname][0] * scale
                 pad = round(raw_adv * pad_frac) if (is_core and pad_frac > 0) else 0
                 tx = (pad + sb_adv_pad) / 2.0
@@ -783,6 +975,10 @@ def merge_multi(latin_path, script_layers, script_meta=None, latin_synth_bold_em
     hhea.ascent, hhea.descent, hhea.lineGap = asc, -desc, 0
     os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = asc, -desc, 0
     os2.usWinAscent, os2.usWinDescent = asc, desc
+    os2.xAvgCharWidth = avg_width
+    fit_tall_glyphs(font, asc, cap_y1, x_b[3] if x_b else cap_y1)
+    fit_low_glyphs(font, desc)
+    order = font.getGlyphOrder()
     font["post"].formatType = 3.0
     buf = io.BytesIO()
     font.save(buf)
@@ -809,7 +1005,7 @@ def rename(data, family, suffix, weight):
         2: sub if ribbi else "Regular",
         3: f"SystemFontSwitcher;{full}",
         4: full,
-        5: "Version 3.000",
+        5: "Version 4.200",
         6: ps,
     }
     if not ribbi:
@@ -861,6 +1057,9 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
 
     out = os.path.join(OUT, combo_id)
     os.makedirs(out, exist_ok=True)
+    stamp = os.path.join(out, "engine.txt")
+    if os.path.exists(stamp):
+        os.remove(stamp)
 
     log = [f"[{combo_id}] Latin={latin_family} | Scripts={ordered_scripts or 'None (Latin Only)'} | HanPriority={han_priority}"]
     base = {}
@@ -869,17 +1068,13 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
     weight_order = [w for w in ("Regular", "Medium", "SemiBold", "Bold") if w in {v[0] for v in STATIC.values()}]
     medium_stems = {}
     medium_paths = {}
-    # Pre-check if any Korean pack has < 11,000 real Hangul outlines (e.g. KS-X-1001 or blank placeholders)
-    # and auto-complete missing rare syllables using bundled 6-weight NotoSansKR (11,172/11,172 real outlines).
+    # Korean packs with missing, blank or broken syllables (SUIT has 2,668 of 11,172) are completed from Noto Sans KR.
     ko_fallback_fam = None
     for sc, sf in ordered_scripts:
-        if sc == "ko":
-            fp_check = src(sf, "Regular", "ko")
-            if os.path.exists(fp_check) and _count_hangul_syllables(fp_check) < 11000:
-                if os.path.exists(src("NotoSansKR", "Regular", "ko")):
-                    ko_fallback_fam = "NotoSansKR"
-                elif os.path.exists(src("WantedSans", "Regular", "ko")):
-                    ko_fallback_fam = "WantedSans"
+        if sc == "ko" and sf != "NotoSansKR":
+            counts = [_count_hangul_syllables(src(sf, w, "ko")) for w in ("Regular", "Bold") if os.path.exists(src(sf, w, "ko"))]
+            if counts and min(counts) < HANGUL_TOTAL:
+                ko_fallback_fam = next((f for f in ("NotoSansKR", "WantedSans") if os.path.exists(src(f, "Regular", "ko"))), None)
 
     medium_latin_path = None
     for w in weight_order:
@@ -922,7 +1117,10 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
                         layers.append(("ko", fb_pick[0], 0.0))
                         layer_notes.append(f"ko-fill:{os.path.basename(fb_pick[0])}")
 
-        merged_bytes, gcount = merge_multi(lp, layers, script_meta=script_meta, latin_synth_bold_em=latin_sb)
+        # The first layer that has a code point wins. Chinese/Japanese go first so 。、「」 keep their native shape and
+        # position; Korean text uses ASCII punctuation and only needs its own Hangul.
+        layers.sort(key=lambda layer: layer[0] == "ko")
+        merged_bytes, gcount = merge_multi(lp, layers, script_meta=script_meta, latin_synth_bold_em=latin_sb, weight=w)
         base[w] = merged_bytes
         glyph_count = max(glyph_count, gcount)
         lat_tag = f" +latBold({latin_sb:.3f}em)" if latin_sb > 0 else ""
@@ -938,6 +1136,8 @@ def build_spec(combo_id, latin_family, scripts_dict, han_priority="ja"):
         for n in ("Regular", "Semibold", "Bold")
     ]
     ttc.save(os.path.join(out, f"SFS-{combo_id}-Variable.ttc"), shareTables=True)
+    with open(os.path.join(out, "engine.txt"), "w", encoding="ascii") as f:
+        f.write(str(CATALOG.get("engineVersion", "")))   # lets the GUI rebuild mixes made by an older engine
     log.append(f"  [DONE] Output: {out} (Max glyphs: {glyph_count}/{MAX_TRUETYPE_GLYPHS})")
     return "\n".join(log)
 

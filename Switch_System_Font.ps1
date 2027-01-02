@@ -306,7 +306,7 @@ if ($ApplyComboId -or $Restore -or $LegacyDialog -or $ApplyDisplayOnly) {
 $cur  = Get-RegValue "$mRoot\Fonts" "Segoe UI (TrueType)"
 $line = "=" * 84
 Write-Host $line -ForegroundColor Cyan
-Write-Host "   SYSTEM FONT SWITCHER v4.1 — OPTICALLY BALANCED WINDOWS 10/11 TYPOGRAPHY" -ForegroundColor Cyan
+Write-Host "   SYSTEM FONT SWITCHER v4.2 — OPTICALLY BALANCED WINDOWS 10/11 TYPOGRAPHY" -ForegroundColor Cyan
 Write-Host $line -ForegroundColor Cyan
 Write-Host "   Active: Segoe UI -> '$($cur.Data)'" -ForegroundColor Yellow
 Write-Host ("-" * 84) -ForegroundColor DarkGray
@@ -319,14 +319,14 @@ Write-Host "   [6]  Lexend + SUIT                    [Wide Spacing · Anti-Fatig
 Write-Host "   [7]  Be Vietnam Pro + SUIT            [Vietnamese+ · Native VN Diacritics]" -ForegroundColor White
 Write-Host "   [8]  IBM Plex Sans + IBM Plex Sans KR [Pro Tech · Unified IBM Engineering]" -ForegroundColor Cyan
 Write-Host "   [9]  Quicksand + NanumSquare Round    [Cute Rounded · Cheerful Daily UI]" -ForegroundColor Magenta
-Write-Host "   [10] Nunito + Tmoney RoundWind        [Soft Cozy · Warm Rounded Hangul]" -ForegroundColor Magenta
+Write-Host "   [10] Nunito + SUITE                   [Soft Cozy · Warm Rounded Hangul]" -ForegroundColor Magenta
 Write-Host "   [11] Inter + BIZ UDPGothic            [Japanese UD · Crisp Kana & Kanji]" -ForegroundColor Cyan
 Write-Host "   [12] Nunito + LXGW Marker Gothic      [Chinese Cute · Rounded SC/TC Hanzi]" -ForegroundColor Cyan
 Write-Host ("-" * 84) -ForegroundColor DarkGray
 Write-Host "   [R]  RESTORE Windows Default fonts & original display settings" -ForegroundColor Yellow
 Write-Host "   [L]  Fix small CJK text in Legacy Win32 Dialogs (apply a preset first)" -ForegroundColor White
 Write-Host "   [P]  HTML Preview | [T] Automated Tests | [B] ClearType Tuner | [N] noMeiryoUI | [0] Exit" -ForegroundColor Gray
-Write-Host "   Tip: Open SystemFontSwitcher.exe to mix & preview all 100 open-source fonts!" -ForegroundColor DarkCyan
+Write-Host "   Tip: Open SystemFontSwitcher.exe to mix & preview all 79 open-source fonts!" -ForegroundColor DarkCyan
 Write-Host $line -ForegroundColor Cyan
 
 $choice = Read-Host "Select option (1..12 / R / L / P / T / B / N / 0)"
@@ -341,7 +341,7 @@ try {
         "7"  { Apply-Combo "Be Vietnam Pro + SUIT"            "BeVietnamSUIT" }
         "8"  { Apply-Combo "IBM Plex Sans + IBM Plex Sans KR" "IBMPlexKR" }
         "9"  { Apply-Combo "Quicksand + NanumSquare Round"    "QuicksandRound" }
-        "10" { Apply-Combo "Nunito + Tmoney RoundWind"        "NunitoRoundWind" }
+        "10" { Apply-Combo "Nunito + SUITE"                   "NunitoSUITE" }
         "11" { Apply-Combo "Inter + BIZ UDPGothic"            "InterBIZJP" }
         "12" { Apply-Combo "Nunito + LXGW Marker Gothic"      "NunitoMarkerZH" }
         "R"  { Restore-Default }

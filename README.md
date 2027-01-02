@@ -3,7 +3,7 @@
 # System Font Switcher for Windows 10/11
 
 **Make Windows system fonts sharper, cleaner, and easier on the eyes — with unified English, Vietnamese, Korean, Japanese, and Chinese typography.**
-100 Open-Source Families (30 Latin/VN · 28 Korean · 22 Japanese · 20 Chinese SC/TC) · Native Desktop GUI · Zero DLL Injection · 100% Reversible
+79 Open-Source Families (30 Latin/VN · 22 Korean · 14 Japanese · 13 Chinese SC/TC) · Native Desktop GUI · Zero DLL Injection · 100% Reversible
 
 [![Latest release](https://img.shields.io/github/v/release/duongtx1604/System-Font-Switcher?sort=semver&label=download)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/duongtx1604/System-Font-Switcher/total)](https://github.com/duongtx1604/System-Font-Switcher/releases)
@@ -17,11 +17,11 @@
 
 ---
 
-## Desktop GUI v4.1 — 12 Standout Quick Presets & 100 Open-Source Font Families
+## Desktop GUI v4.2 — 12 Quick Presets & 79 Open-Source Font Families
 
-Launch **`SystemFontSwitcher.exe`** (a lightweight **~70 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) or the **English-default CLI (`Switch_System_Font.bat`)** to apply **12 pre-built Quick Presets** in one click (covering Sharp UI, Pro Tech, Cute Rounded, Soft Cozy, Japanese UD, and Chinese Cute), or freely mix **100 open-source font families** (**30 Latin/VN · 28 Korean · 22 Japanese · 20 Chinese SC/TC**) — all optically matched in height, stroke density, and baseline! On-demand packs download automatically from official upstream Google Fonts / GitHub sources so the repository stays lean and fast.
+Launch **`SystemFontSwitcher.exe`** (a lightweight **~70 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) or the **English-default CLI (`Switch_System_Font.bat`)** to apply **12 pre-built Quick Presets** in one click (covering Sharp UI, Pro Tech, Cute Rounded, Soft Cozy, Japanese UD, and Chinese Cute), or freely mix **79 open-source font families** (**30 Latin/VN · 22 Korean · 14 Japanese · 13 Chinese SC/TC**) — all optically matched in height, stroke density, and baseline! On-demand packs download automatically from official upstream Google Fonts / GitHub sources so the repository stays lean and fast.
 
-![System Font Switcher v4.0 Multi-Script Custom Mix GUI with 100 Open-Source Families](docs/gui-custom-mix.png)
+![System Font Switcher v4.2 multi-script Custom Mix GUI](docs/gui-custom-mix.png)
 
 <details>
 <summary><strong>View Quick Presets GUI screenshot</strong></summary>
@@ -34,29 +34,13 @@ Launch **`SystemFontSwitcher.exe`** (a lightweight **~70 KB** native .NET 4.8 WP
 
 ## Real Windows GDI Proof: Every Language & Style Stays Matched
 
-### 100-Font Showcase (v4.0): Cute, Rounded, Bouncy & Warm Mixes Across EN/VI, KO, JA & ZH
+### All 12 Quick Presets, drawn by Windows GDI
 
-![Real Windows GDI ClearType showcase across 8 diverse cute v4.0 mixes in English, Vietnamese, Korean, Japanese, and Chinese](docs/v4-cute-100-matrix.png)
+![All 12 v4.2 Quick Presets drawn by Windows GDI at 13 px and 20 px, Regular and Bold](docs/presets-v42.png)
 
-### Japanese (Gothic, Variable & Mincho), Chinese (SC/TC, Heiti & Kai) & Dual-CJK (`EN/VI + KR + JP`)
+### Single-Weight Fonts & Missing Glyphs
 
-Verified live with Windows GDI ClearType pixel measurements (`96 px` & `13 px`, Regular `400` & Bold `700`):
-
-![Real Windows GDI ClearType verification matrix across Japanese, Chinese SC/TC, and Dual-CJK mixes](docs/ja-zh-matrix.png)
-
-### 10 Cute & Cheerful Korean Font Mixes (Rounded, Bubbly, Sunny & Playful — All Matched!)
-
-![Real Windows GDI ClearType verification matrix across 10 cute and cheerful Korean font mixes](docs/korean-cute-matrix.png)
-
-### Pixel-Level Proof: Optical Synthetic Bold & 11,172 Hangul Completion for Single-Weight Fonts
-
-Even when an upstream font ships with only a single `Regular` file (such as `Gowun Dodum`, `Cafe24 Ssurround Air`, `Orbit`, `Stylish`, `Jua`, `LXGW Neo XiHei`, `LXGW Marker Gothic`, or `WD-XL Lubrifont SC`), `Build_Merged_Fonts.py` applies **height-compensated, miter-clamped anisotropic contour emboldening** for `SemiBold`/`Bold` and automatically completes all **11,172/11,172 real Hangul syllables** (zero blank placeholder glyphs):
-
-![Pixel-level GDI audit at 15px UI and 34px zoom comparing Regular vs Optical Synthetic Bold across all 8 one-weight fonts](docs/synthetic-bold-audit.png)
-
-### Latin × Korean Cross-Mix Matrix (8 Diverse Families)
-
-![Real Windows GDI ClearType verification matrix across 8 diverse Latin x Korean custom mixes](docs/custom-mix-matrix.png)
+For the few families with one weight (`Gowun Dodum`, `Kosugi Maru`, `LXGW Neo XiHei`, `LXGW Marker Gothic`), the builder draws `SemiBold`/`Bold` with height-compensated contour emboldening. Missing, blank or broken Hangul is completed to **11,172 real syllables** from `Noto Sans KR`, and symbols the Latin font lacks (`₩ → ■ ▲ ≠`, Greek, Cyrillic) come from `Inter` and `Noto Sans`.
 
 ### Visual Comparison: Before & After
 
@@ -68,12 +52,12 @@ Even when an upstream font ships with only a single `Regular` file (such as `Gow
 
 Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgun Gothic` + `Yu Gothic UI` + `Microsoft YaHei`) that often look cramped, mismatched across scripts, or blurry—especially on **1080p monitors at 100% scaling (96 DPI)** and in **Dark Mode**.
 
-- **100 Modular Open-Source Typefaces:** Mix and match freely across **30 Latin/VN** + **28 Korean** + **22 Japanese** + **20 Chinese (10 SC + 10 TC/HK)**, spanning Neo-Grotesque, Geometric, Humanist, Technical/Corporate, Universal Design, Cute Rounded, Playful Hand, Semi-Kai, and Mincho/Song Serif styles.
+- **79 Interface-Grade Typefaces:** Mix freely across **30 Latin/VN** + **22 Korean** + **14 Japanese** + **13 Chinese (6 SC + 7 TC/HK)**: neo-grotesque, geometric, humanist, technical, universal design, rounded, semi-Kai and a few screen serifs.
 - **Single-Script & Multi-Script Merging:** Build pure Latin, `Latin + KO`, `Latin + JA`, `Latin + ZH`, or **multi-script combos** like `IBM Plex Sans + KR + JP` (19,591 / 65,535 glyphs) with configurable **Hanzi/Kanji Priority (`JP > ZH` or `ZH > JP`)** and automatic TrueType `65,535` glyph-budget protection.
 - **Zero DLL Injection & 0 MB Background RAM:** Unlike hook-based renderers (`MacType`, `Windhawk`, `FontMod`), this tool runs no resident service and injects no DLLs. Safe for corporate/work laptops running enterprise EDR/DLP/DRM suites (ESET, Fasoo, MarkAny) and industrial Win32/WPF software.
-- **Measured on Live Windows, Not Just Claimed:** Includes an automated **23-case verification & live GDI pixel-measurement suite** (`Test_Font_Switcher.ps1`) verifying Vietnamese/Korean/Japanese glyph coverage, OFL licenses, protected Windows 11 icons, live OS rendering, Optical Synthetic Bold, and on-the-fly Custom Mix GDI balance.
+- **Measured on Live Windows, Not Just Claimed:** Includes an automated **24-case verification & live GDI pixel-measurement suite** (`Test_Font_Switcher.ps1`) verifying Vietnamese/Korean/Japanese glyph coverage, OFL licenses, protected Windows 11 icons, live OS rendering, Optical Synthetic Bold, and on-the-fly Custom Mix GDI balance.
 
-| Metric (Measured on Windows 11, 1080p @ 100%) | Naive Registry Swap | System Font Switcher v4.1 |
+| Metric (Measured on Windows 11, 1080p @ 100%) | Naive Registry Swap | System Font Switcher v4.2 |
 | :--- | :---: | :---: |
 | **CJK / Latin Cap-Height Ratio (`한/漢/永 ÷ H`)** | ~1.06–1.18x (visibly shrunk) | **1.28–1.33x** across KO, JA & ZH mixes |
 | **Vertical Baseline Alignment Error (`13 px` GDI)** | 2–3 px off-center | **≤ 0.5–1 px** |
@@ -85,115 +69,16 @@ Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgu
 
 ---
 
-## Modular Font Catalog (**100 Open-Source Families**)
+## Modular Font Catalog (**79 Open-Source Families**)
 
-- **30 Base Latin & Vietnamese Families** *(100% Vietnamese compound diacritics verified — 12 bundled + 18 on-demand)*:
-  - *Bundled Clean UI (12):* `Inter`, `Plus Jakarta Sans`, `Lexend`, `Be Vietnam Pro`, `Pretendard GOV`, `IBM Plex Sans`, `Roboto`, `Noto Sans`, `Manrope`, `Nunito Sans`, `Open Sans`, `Source Sans 3`.
-  - *On-Demand Cute, Rounded, Playful & Warm Serif (18):* `Quicksand`, `Nunito`, `Varela Round`, `Comfortaa`, `Baloo 2`, `Mali`, `Patrick Hand`, `Itim`, `Playpen Sans`, `Shantell Sans`, `Montserrat`, `Signika Negative`, `Bitter`, `Lora`, `Merriweather`, `Pangolin`, `Sriracha`, `Space Grotesk`.
-- **28 Korean Hangul Families** *(all 11,172/11,172 real Hangul auto-completed — 8 bundled + 20 on-demand)*:
-  - *Bundled UI & Editorial (8):* `SUIT`, `Wanted Sans`, `Pretendard GOV`, `IBM Plex Sans KR`, `Spoqa Han Sans Neo`, `LINE Seed KR`, `NanumSquare Neo`, `Noto Sans KR`.
-  - *On-Demand Cute, Rounded, Cheerful & Serif (20):* `NanumSquare Round`, `Tmoney RoundWind`, `Cafe24 Ssurround Air`, `Gowun Dodum`, `Dongle`, `Jua (Baemin)`, `Sunflower`, `Orbit`, `Stylish`, `Gaegu`, `Do Hyeon (Baemin)`, `Gamja Flower`, `Poor Story`, `Single Day`, `Hi Melody`, `Cute Font`, `Gugi`, `Gowun Batang`, `Hahmlet`, `Yeon Sung`.
-- **22 Japanese Families** *(on-demand — Gothic, UD, Maru, Cute Pop/Hand, Mincho & Kai)*:
-  - *UI & Editorial (13):* `BIZ UDPGothic`, `LINE Seed JP`, `IBM Plex Sans JP`, `Noto Sans JP`, `M PLUS 1`, `M PLUS 2`, `M PLUS Rounded 1c`, `Zen Kaku Gothic New`, `Zen Maru Gothic`, `Murecho`, `BIZ UDPMincho`, `Shippori Mincho`, `Klee One`.
-  - *Cute, Maru, Cozy & Decorative Serif (9):* `Kiwi Maru`, `Kosugi Maru`, `Yomogi`, `Hachi Maru Pop`, `Yusei Magic`, `Kaisei Decol`, `Kaisei Opti`, `Shippori Antique`, `Noto Serif JP`.
-- **20 Chinese Families** *(on-demand — balanced **10 Simplified SC + 10 Traditional TC/HK**)*:
-  - *Simplified SC (10):* `Noto Sans SC`, `LXGW WenKai (Lite)`, `LXGW Neo XiHei`, `LXGW Marker Gothic`, `WD-XL Lubrifont SC`, `Noto Serif SC`, `ZCOOL KuaiLe`, `ZCOOL HuangYou`, `ZCOOL XiaoWei`, `LXGW XiHei`.
-  - *Traditional TC/HK (10):* `Noto Sans TC`, `Noto Sans HK`, `Chiron Hei HK`, `Chiron GoRound TC`, `LXGW WenKai TC`, `Noto Serif TC`, `Open Huninn`, `Iansui`, `Chocolate Classical`, `Chiron Sung HK`.
+Every family is chosen for interface text: readable at 13 px, complete for its language, and licensed for modification. v4.2 removed handwriting, brush and display faces (for example `Sriracha`, `Dongle`, `Hachi Maru Pop`, `ZCOOL KuaiLe`), `Murecho` (797 everyday Kanji missing) and `Tmoney RoundWind` (its license forbids redistributing modified copies).
 
-*(Full per-family metadata, upstream repositories, and OFL/Apache/IPA licenses are defined in [`catalog.json`](catalog.json) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).)*
+- **30 Latin & Vietnamese** — bundled: `Inter`, `Plus Jakarta Sans`, `Lexend`, `Be Vietnam Pro`, `Pretendard GOV`, `IBM Plex Sans`, `Roboto`, `Noto Sans`, `Manrope`, `Nunito Sans`, `Open Sans`, `Source Sans 3`. On demand: `Quicksand`, `Nunito`, `Baloo 2`, `Montserrat`, `Signika Negative`, `Bitter`, `Space Grotesk`, `Work Sans`, `Public Sans`, `Mulish`, `Onest`, `Hanken Grotesk`, `Geist`, `Reddit Sans`, `Wix Madefor Text`, `Inclusive Sans`, `Fira Sans`, `Barlow`.
+- **22 Korean** (all completed to 11,172 Hangul) — bundled: `SUIT`, `Wanted Sans`, `Pretendard GOV`, `IBM Plex Sans KR`, `Spoqa Han Sans Neo`, `LINE Seed KR`, `NanumSquare Neo`, `Noto Sans KR`. On demand: `NanumSquare Round`, `Gowun Dodum`, `SUITE`, `Gothic A1`, `Asta Sans`, `Nanum Gothic`, `Nanum Barun Gothic`, `NanumSquare`, `Goorm Sans`, `Freesentation`, `Paperlogy`, `Elice DX Neolli`, `Gmarket Sans`, `Happiness Sans`.
+- **14 Japanese** (on demand) — `BIZ UDPGothic`, `LINE Seed JP`, `IBM Plex Sans JP`, `Noto Sans JP`, `M PLUS 1`, `M PLUS 2`, `M PLUS Rounded 1c`, `Zen Kaku Gothic New`, `Zen Maru Gothic`, `BIZ UDPMincho`, `Kosugi Maru`, `Noto Serif JP`, `Pretendard JP`, `Zen Kaku Gothic Antique`.
+- **13 Chinese** (on demand) — Simplified: `Noto Sans SC`, `LXGW WenKai (Lite)`, `LXGW Neo XiHei`, `LXGW Marker Gothic`, `Noto Serif SC`, `IBM Plex Sans SC`. Traditional: `Noto Sans TC`, `Noto Sans HK`, `Chiron Hei HK`, `Chiron GoRound TC`, `LXGW WenKai TC`, `Noto Serif TC`, `IBM Plex Sans TC`.
 
-<details>
-<summary><strong>Expand detailed tables of core bundled & featured packs</strong></summary>
-
-### 1. Base Latin & Vietnamese Fonts (12 Bundled — 100% Vietnamese Verified)
-
-| Font Family | Category | Character & Best For |
-| :--- | :--- | :--- |
-| **Inter** | Neo-Grotesque UI | Crisp modern UI (Figma / Linear style), high clarity at small sizes |
-| **Plus Jakarta Sans** | Rounded Geometric | Warm, friendly geometric curves for modern desktops |
-| **Lexend** | Wide / Accessible | Generous letter spacing engineered for low-fatigue 1080p reading |
-| **Be Vietnam Pro** | Vietnamese Geometric | Crafted specifically for clean Vietnamese compound diacritics |
-| **Pretendard GOV** | Unified Korean Gov UI | All-in-one Latin + Hangul with distinct `I/l/1` and `0/O` |
-| **IBM Plex Sans** | Technical Corporate | Sharp, structured engineering aesthetic with crisp punctuation |
-| **Roboto** | Material Neo-Grotesque | Neutral, compact Android/Material classic |
-| **Noto Sans** | Universal Humanist | Wide open counters for effortless multilingual readability |
-| **Manrope** | Semi-Geometric Modern | Refined, airy contemporary sans with clean proportions |
-| **Nunito Sans** | Soft Humanist | Gentle, approachable UI proportions for comfortable reading |
-| **Open Sans** | Classic Humanist | Proven high-legibility workhorse for long coding/office sessions |
-| **Source Sans 3** | Technical Humanist | Adobe's clean, compact UI typeface with tight vertical rhythm |
-
-### 2. Korean Hangul Packs (18 Families: 8 Bundled UI + 10 On-Demand Cute & Cheerful)
-
-#### Bundled Clean UI & Editorial Korean (8 Families)
-
-| Script Pack | Style | Character & Pairing Notes |
-| :--- | :--- | :--- |
-| **SUIT** | Rounded UI | Korea's #1 open, friendly rounded UI Hangul |
-| **Wanted Sans** | Wide Geometric | Sleek modern Hangul with generous horizontal presence |
-| **Pretendard GOV** | Korean Gov Standard | Clean Source Han Sans-derived UI Hangul |
-| **IBM Plex Sans KR** | Technical Corporate | Structured corporate Hangul — matches `IBM Plex Sans` |
-| **Spoqa Han Sans Neo** | Neo-Grotesque UI | High-density dashboard & UI Hangul |
-| **LINE Seed KR** | Geometric Rounded | LINE's distinctive friendly rounded-square Hangul |
-| **NanumSquare Neo** | Square Editorial | Naver's crisp square-geometric Hangul |
-| **Noto Sans KR** | Universal Standard | Google & Adobe's balanced, neutral Korean standard |
-
-#### On-Demand Cute, Rounded & Cheerful Korean (10 Families)
-
-Playful, friendly, and uplifting Hangul styles—carefully selected to remain **crisp and legible on 1080p Windows UI** and automatically matched in height & baseline with rounded/friendly Latin fonts (`Plus Jakarta Sans`, `Nunito Sans`, `Lexend`, `Manrope`, `Inter`):
-
-| Script Pack | Vibe & Weights | Character & Best Pairing |
-| :--- | :--- | :--- |
-| **NanumSquare Round** | `[Cute · Rounded]` (4 weights) | Naver's #1 soft rounded-square UI Hangul — pairs great with `Plus Jakarta Sans` |
-| **Tmoney RoundWind** | `[Cute · Breezy]` (2 weights) | Joyful soft-rounded geometric Hangul — pairs great with `Nunito Sans` |
-| **Cafe24 Ssurround Air** | `[Cute · Bubbly]` | Airy, bouncy rounded Korean loved for bright friendly UIs |
-| **Gowun Dodum** | `[Cute · Soft]` | Warm, sweet gentle Korean sans — super easy on the eyes with `Manrope` |
-| **Dongle** | `[Cute · Plump]` (3 weights) | Adorable bubble-rounded Hangul — auto-scaled cleanly to match `Nunito Sans` |
-| **Jua (Baemin)** | `[Cute · Cheerful]` | Iconic happy rounded Hangul by Woowa Brothers — fun with `Lexend` |
-| **Sunflower** | `[Cute · Sunny]` (3 weights) | Bright, bouncy yet well-structured UI Hangul — pairs great with `Be Vietnam Pro` |
-| **Orbit** | `[Cute · Quirky]` | Playful modern rounded-geometric Hangul — sharp with `Inter` |
-| **Stylish** | `[Cute · Upbeat]` | Light, lively modern Korean with charming curves — airy with `Open Sans` |
-| **Gaegu** | `[Cute · Playful]` (3 weights) | Tidy, cheerful notebook-style Hangul — cute & legible with `Nunito Sans` |
-
-### 3. Japanese Packs (13 On-Demand — Gothic, Rounded, Mincho & Kai)
-
-Auto-downloaded from official Google Fonts OFL repositories when selected:
-
-| Script Pack | Style | Character & Notes |
-| :--- | :--- | :--- |
-| **BIZ UDPGothic** | Universal Design Gothic | Morisawa UD — #1 crisp Kanji legibility on 1080p 96 DPI screens |
-| **LINE Seed JP** | Geometric Rounded | LINE's modern rounded-tech UI — pairs with `LINE Seed KR` |
-| **IBM Plex Sans JP** | Technical Corporate | Industrial corporate grotesque — pairs with `IBM Plex Sans` & `KR` |
-| **Noto Sans JP** | Universal Variable | Google & Adobe neutral standard (Variable TTF `wght`) |
-| **M PLUS 1** | Neo-Grotesque | Crisp modern Japanese UI (Variable TTF `wght`) |
-| **M PLUS 2** | Wide Humanist | Open geometric-humanist Japanese UI (Variable TTF `wght`) |
-| **M PLUS Rounded 1c** | Soft Maru-Gothic | Friendly rounded-terminal Japanese UI (5 weights) |
-| **Zen Kaku Gothic New** | Orthodox Modern | Clean, balanced contemporary Japanese sans (5 weights) |
-| **Zen Maru Gothic** | Gentle Rounded | Warm rounded Gothic for long reading comfort (5 weights) |
-| **Murecho** | Compact Contemporary | Sleek modern compact UI sans (Variable TTF `wght`) |
-| **BIZ UDPMincho** | Universal Design Mincho | Morisawa UD serif engineered for 1080p screen sharpness |
-| **Shippori Mincho** | Classic Mincho Serif | Refined editorial Japanese serif (5 weights) |
-| **Klee One** | Textbook Semi-Script | Fontworks warm Kyokasho/Kai aesthetic |
-
-### 4. Chinese Packs (12 On-Demand — Balanced 6 Simplified SC + 6 Traditional TC/HK)
-
-Auto-downloaded from official Google Fonts / GitHub Releases when selected:
-
-| Script Pack | Variant & Style | Character & Notes |
-| :--- | :--- | :--- |
-| **Noto Sans SC** | `[SC · Heiti]` | Google & Adobe universal Simplified Chinese UI (Variable TTF) |
-| **LXGW WenKai (Lite)** | `[SC · Kai]` | Beloved warm semi-Kai reading & UI font (3 weights) |
-| **LXGW Neo XiHei** | `[SC · Heiti]` | Crisp minimalist neo-heiti tuned for clean screens |
-| **LXGW Marker Gothic** | `[SC/TC · Rounded]` | Friendly modern marker-gothic UI sans |
-| **WD-XL Lubrifont SC** | `[SC · Compact]` | Compact geometric Simplified Chinese sans |
-| **Noto Serif SC** | `[SC · Song Serif]` | Google & Adobe Simplified Chinese editorial serif (Variable TTF) |
-| **Noto Sans TC** | `[TC · Heiti]` | Google & Adobe Traditional Chinese (Taiwan) UI (Variable TTF) |
-| **Noto Sans HK** | `[HK · Heiti]` | Google & Adobe Hong Kong Traditional UI (Variable TTF) |
-| **Chiron Hei HK** | `[HK/TC · Heiti]` | Modernized Source Han Sans with clean printing proportions (Variable TTF) |
-| **Chiron GoRound TC** | `[TC · Rounded]` | Soft modern rounded Traditional Chinese UI (Variable TTF) |
-| **LXGW WenKai TC** | `[TC · Kai]` | Traditional Chinese semi-Kai reading & UI font (3 weights) |
-| **Noto Serif TC** | `[TC · Song Serif]` | Google & Adobe Traditional Chinese editorial serif (Variable TTF) |
-
-</details>
+*(Styles and download sources are in [`catalog.json`](catalog.json); licenses are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).)*
 
 ---
 
@@ -212,11 +97,9 @@ All **12 standout curated presets** are pre-merged in the [portable release zip]
 | **`7`** | **Be Vietnam Pro + SUIT** | Purpose-built Vietnamese typography paired with `SUIT` Hangul |
 | **`8`** | **IBM Plex Sans + IBM Plex Sans KR** *(Pro Tech)* | Unified IBM engineering typography — crisp Latin/VN & Korean sharing identical geometric DNA |
 | **`9`** | **Quicksand + NanumSquare Round** *(Cute Rounded)* | Playful, soft-rounded daily driver with crystal-clear 13px readability & full 11,172 Hangul |
-| **`10`** | **Nunito + Tmoney RoundWind** *(Soft Cozy)* | Warm, friendly rounded Latin/VN harmonized with breezy, cheerful Korean Hangul |
-| **`11`** | **Inter + BIZ UDPGothic** *(Japanese UD)* | Sharp `Inter` paired with Morisawa Universal Design Japanese Kana & Kanji |
-| **`12`** | **Nunito + LXGW Marker Gothic** *(Chinese Cute)* | Friendly rounded Latin/VN paired with cute, crisp Simplified & Traditional Chinese Hanzi |
-
-![Real Windows GDI ClearType showcase of the 5 new standout v4.1 Quick Presets](docs/quick-presets-v41.png)
+| **`10`** | **Nunito + SUITE** *(Soft Cozy)* | Warm, friendly rounded Latin/VN harmonized with soft, even Korean Hangul |
+| **`11`** | **Inter + BIZ UDPGothic** *(Japanese UD)* | Sharp `Inter` paired with Morisawa Universal Design Japanese Kana & Kanji (`SUIT` for Korean) |
+| **`12`** | **Nunito + LXGW Marker Gothic** *(Chinese Cute)* | Friendly rounded Latin/VN paired with cute, crisp Simplified & Traditional Chinese Hanzi (`SUITE` for Korean) |
 
 ![Preview of the core English, Vietnamese, and Korean presets](docs/preview.png)
 
@@ -228,17 +111,17 @@ All **12 standout curated presets** are pre-merged in the [portable release zip]
 2. Double-click **`SystemFontSwitcher.exe`** (or **`Switch_System_Font.bat`** for the English-default console menu).
 3. Pick any of the **12 Quick Presets**, or open **Custom Mix** to combine any **Latin/VN + Korean + Japanese + Chinese** packs (click **Download, Build & Preview** to fetch on-demand packs and inspect the exact optically merged font live).
 4. Click **Apply Font** and **Restart** Windows.
-5. *(Optional)* Open **Verify & Tests** (or press **`T`** in CLI) to run all **23 automated checks & live GDI pixel measurements**.
+5. *(Optional)* Open **Verify & Tests** (or press **`T`** in CLI) to run all **24 automated checks & live GDI pixel measurements**.
 
 **Want to revert to stock Windows?** Click **Restore Default** in the GUI (or press **`R`** in CLI) and restart.
 
 ---
 
-## How the Universal Optical Matching Engine Works (`Build_Merged_Fonts.py` v3.0)
+## How the Universal Optical Matching Engine Works (`Build_Merged_Fonts.py` v4.2)
 
 - **On-Demand Downloader & Variable TTF Instancer (`ensure_font_downloaded`):** Downloads requested Japanese/Chinese TTFs on first use into local cache (`fonts/ja/`, `fonts/zh/`) and automatically instantiates Variable TTFs (`Noto Sans JP/SC/TC/HK`, `M PLUS 1/2`, `Chiron Hei/GoRound`, `Noto Serif SC/TC`) into static TrueType weights.
 - **Exact Horizontal Ray-Intersection Stem Measurement (`measure_stem_em`):** Casts horizontal rays across Latin `'T'` and script stem anchors (`'ㅣ'` for Korean, `'丨'/'川'/'十'/'木'` for Japanese, `'丨'/'中'/'丰'/'十'` for Chinese) to select the closest matching weight across any font family, backed by a **Bold-Contrast Guard** and **Optical Synthetic Bold** (`_embolden_tt_glyph` — anisotropic FreeType-style contour offset with miter limit `≤ 1.85`, aspect-ratio guard for condensed fonts, and vertical height compensation) so even single-weight fonts get crisp, artifact-free `Bold` weights.
-- **11,172/11,172 Real Hangul Auto-Completion (`_count_hangul_syllables`):** Automatically detects partial KS-X-1001 or blank-placeholder Hangul fonts (`Jua`, `Orbit`, `Sunflower`, `Gaegu`, `NanumSquare Round`, `SUIT`) and fills rare missing syllables seamlessly from bundled 6-weight `Noto Sans KR` at matched optical scale and weight.
+- **11,172/11,172 Real Hangul Auto-Completion (`_count_hangul_syllables`):** Automatically detects partial, blank or broken Hangul (`SUIT`, `SUITE`, `NanumSquare`, `NanumSquare Round`, `Paperlogy`, `Happiness Sans`) and fills rare missing syllables seamlessly from bundled 6-weight `Noto Sans KR` at matched optical scale and weight.
 - **Blended `CapHeight` + `xHeight` Optical Scaling & Multi-Glyph Midline Alignment:** Scales Hangul (`1.30×`), Japanese (`1.31×`), and Chinese (`1.31×`) while aligning script optical midpoints (`'한/가/글'`, `'漢/永/あ/ア'`, `'永/中/字'`) directly to Latin `'H'` (`≤ 0.5–1 px` GDI error).
 - **Han Unification Priority & `65,535` Glyph Budget Guard:** Configures `U+4E00–U+9FFF` priority (`--han-priority ja|zh`) when combining Japanese + Chinese, prioritizes Kana/Hangul/Bopomofo ahead of rare ideographs, sets proper `OS/2` Windows codepage bits (`8` VN, `19` KO, `17` JA, `18` ZH-SC, `20` ZH-TC), and packages 6 static weights + `Variable.ttc` under neutral `SFSwitch` names renamed to `Segoe UI` at install time.
 
@@ -265,7 +148,7 @@ python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:IBMPlexSansKR --scr
 # Tri-script with explicit Hanzi/Kanji priority:
 python Build_Merged_Fonts.py --latin Inter --script ko:SUIT --script ja:NotoSansJP --script zh:NotoSansSC --han-priority zh
 
-# Run all 23 automated checks & live GDI verification:
+# Run all 24 automated checks & live GDI verification:
 powershell -ExecutionPolicy Bypass -File Test_Font_Switcher.ps1
 ```
 
@@ -299,6 +182,6 @@ More fast, native, privacy-first tools by **Duong Truong** (`duongtx1604`):
 ## Licenses & Credits
 
 - Scripts, GUI, and documentation: [MIT License](LICENSE).
-- All 100 open-source font families (bundled & on-demand) and companion utilities (`BetterClearTypeTuner`, `noMeiryoUI`) retain their respective original licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [`licenses/`](licenses/).
+- All 79 open-source font families (bundled & on-demand) and companion utilities (`BetterClearTypeTuner`, `noMeiryoUI`) retain their respective original licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [`licenses/`](licenses/).
 
 *Independent open-source project, not affiliated with Microsoft. Segoe UI is a trademark of Microsoft Corporation.*

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>System Font Switcher v4.1 — All 12 Quick Presets Preview</title>
+<title>System Font Switcher v4.2 — All 12 Quick Presets Preview</title>
 <style>
 @font-face{font-family:InterSUIT;src:url(fonts/Merged/InterSUIT/SFS-InterSUIT-Regular.ttf);font-weight:400}
 @font-face{font-family:InterSUIT;src:url(fonts/Merged/InterSUIT/SFS-InterSUIT-Bold.ttf);font-weight:700}
@@ -22,8 +22,8 @@
 @font-face{font-family:IBMPlexKR;src:url(fonts/Merged/IBMPlexKR/SFS-IBMPlexKR-Bold.ttf);font-weight:700}
 @font-face{font-family:QuicksandRound;src:url(fonts/Merged/QuicksandRound/SFS-QuicksandRound-Regular.ttf);font-weight:400}
 @font-face{font-family:QuicksandRound;src:url(fonts/Merged/QuicksandRound/SFS-QuicksandRound-Bold.ttf);font-weight:700}
-@font-face{font-family:NunitoRoundWind;src:url(fonts/Merged/NunitoRoundWind/SFS-NunitoRoundWind-Regular.ttf);font-weight:400}
-@font-face{font-family:NunitoRoundWind;src:url(fonts/Merged/NunitoRoundWind/SFS-NunitoRoundWind-Bold.ttf);font-weight:700}
+@font-face{font-family:NunitoSUITE;src:url(fonts/Merged/NunitoSUITE/SFS-NunitoSUITE-Regular.ttf);font-weight:400}
+@font-face{font-family:NunitoSUITE;src:url(fonts/Merged/NunitoSUITE/SFS-NunitoSUITE-Bold.ttf);font-weight:700}
 @font-face{font-family:InterBIZJP;src:url(fonts/Merged/InterBIZJP/SFS-InterBIZJP-Regular.ttf);font-weight:400}
 @font-face{font-family:InterBIZJP;src:url(fonts/Merged/InterBIZJP/SFS-InterBIZJP-Bold.ttf);font-weight:700}
 @font-face{font-family:NunitoMarkerZH;src:url(fonts/Merged/NunitoMarkerZH/SFS-NunitoMarkerZH-Regular.ttf);font-weight:400}
@@ -42,7 +42,7 @@ p{margin:5px 0}
 </style>
 </head>
 <body>
-<h1>System Font Switcher v4.1 — All 12 Quick Presets Preview</h1>
+<h1>System Font Switcher v4.2 — All 12 Quick Presets Preview</h1>
 <p class="sub">12 pre-built Quick Presets (Regular 400 &amp; Bold 700) — English, Vietnamese compound diacritics, Korean, Japanese &amp; Chinese, numbers &amp; symbols.</p>
 <div class="g" id="cards"></div>
 <script>
@@ -56,7 +56,7 @@ const combos = [
   ["7 · Be Vietnam Pro + SUIT", "Vietnamese+", "BeVietnamSUIT,'Malgun Gothic'", "ko"],
   ["8 · IBM Plex Sans + IBM Plex Sans KR", "Pro Tech", "IBMPlexKR,'Malgun Gothic'", "ko"],
   ["9 · Quicksand + NanumSquare Round", "Cute Rounded", "QuicksandRound,'Malgun Gothic'", "ko"],
-  ["10 · Nunito + Tmoney RoundWind", "Soft Cozy", "NunitoRoundWind,'Malgun Gothic'", "ko"],
+  ["10 · Nunito + SUITE", "Soft Cozy", "NunitoSUITE,'Malgun Gothic'", "ko"],
   ["11 · Inter + BIZ UDPGothic", "Japanese UD", "InterBIZJP,'Meiryo'", "ja"],
   ["12 · Nunito + LXGW Marker Gothic", "Chinese Cute", "NunitoMarkerZH,'Microsoft YaHei'", "zh"]
 ];
@@ -80,7 +80,7 @@ for (const [title, badge, fam, lang] of combos) {
     <p class="s">H 한 漢 永 · Aa · The quick brown fox jumps over the lazy dog — 0123456789 | Il1| O0Q</p>
     <p class="s">${cjkLine}</p>
     <p class="m">Tiếng Việt: Bản cập nhật tối ưu hiển thị rõ nét, cân đối dấu thanh (ắ ằ ẳ ẵ ặ, ệ ề ể ễ, ộ ồ ổ ỗ, ử ừ ữ ự, ỹ đ Đ · Ắ Ệ Ộ Ử Ự Ỹ).</p>
-    <p class="m">Mixed: Windows 11 Dark Mode — C:\\Apps\\v4.1\\settings.json · €¥₩₫ +-=*/% {}[]()</p>
+    <p class="m">Mixed: Windows 11 Dark Mode — C:\\Apps\\v4.2\\settings.json · €¥₩₫ +-=*/% {}[]()</p>
     <p class="l">${bigLine}</p>`;
   box.appendChild(el);
 }

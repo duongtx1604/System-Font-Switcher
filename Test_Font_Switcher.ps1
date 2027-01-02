@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Bo 23 Test Case tu dong kiem tra toan dien System_Font_Switcher v4.0 (100 font ma nguon mo, chong mat tinh nang khi update, dam bao 0% loi app & can bang GDI cho moi Custom Mix).
+    Bo 24 Test Case tu dong kiem tra toan dien System_Font_Switcher v4.2 (79 font ma nguon mo, chong mat tinh nang khi update, dam bao 0% loi app & can bang GDI cho moi Custom Mix).
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -26,7 +26,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 23 CASE - SYSTEM FONT SWITCHER v4.1 (100 FONTS · 12 PRESETS)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 24 CASE - SYSTEM FONT SWITCHER v4.2 (79 FONTS · 12 PRESETS)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -221,7 +221,7 @@ $curFile = $hklmFonts.'Segoe UI (TrueType)'
 $live = foreach ($face in "Segoe UI", "Segoe UI Variable Text", "Malgun Gothic", "MS Shell Dlg 2", "MS Shell Dlg") { Test-MixedLine $face 400 }
 $liveBad = @($live | Where-Object { -not $_.Ok })
 if ($curFile -like "SFS-*") {
-    Assert-Test 12 "Do that tren Windows dang chay" ($liveBad.Count -eq 0) $(if ($liveBad) { "Lech: " + ($liveBad.Text -join ' | ') + "  (can Restart; MS Shell Dlg thi chon [9])" } else { $live.Text -join ' | ' })
+    Assert-Test 12 "Do that tren Windows dang chay" ($liveBad.Count -eq 0) $(if ($liveBad) { "Lech: " + ($liveBad.Text -join ' | ') + "  (can Restart; MS Shell Dlg thi chon [L])" } else { $live.Text -join ' | ' })
 } else { Write-Host "  [SKIP] TC12 - May nay chua ap dung bo font nao ('$curFile')" -ForegroundColor Yellow }
 
 $info = foreach ($face in "Tahoma", "Microsoft Sans Serif", "Consolas") { (Test-MixedLine $face 400).Text }
@@ -245,7 +245,7 @@ if ($pyText) {
 Assert-Test 14 "Build_Merged_Fonts.py hop le & loi can bang" $pyOk ("SyntaxAndUniversalOpticalEngine=$pyOk")
 
 # TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI / thong tin ca nhan trong README/GUI/docs
-$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\custom-mix-matrix.png","docs\ja-zh-matrix.png","docs\korean-cute-matrix.png","docs\synthetic-bold-audit.png","docs\v4-cute-100-matrix.png")
+$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\presets-v42.png")
 $docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 $aiLeak = @()
 foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md","Font_Preview.html","gui\MainWindow.xaml")) {
@@ -256,7 +256,7 @@ foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICE
 }
 Assert-Test 15 "Du tai lieu/anh & sach dau an AI/ca nhan" ($docMissing.Count -eq 0 -and $aiLeak.Count -eq 0) ("MissingDocs=$($docMissing.Count), Leaks=$($aiLeak.Count)")
 
-# TC16: Kiem tra catalog.json v4.0 (30 Latin + 28 Korean + 22 Japanese + 20 Chinese = 100 families!)
+# TC16: Kiem tra catalog.json (30 Latin + 22 Korean + 14 Japanese + 13 Chinese = 79)
 $catOk = $false; $catDetail = "catalog.json missing"
 if ($catalog) {
     $missCat = @()
@@ -270,10 +270,10 @@ if ($catalog) {
     $jaReal = @($catalog.scriptPacks.ja | Where-Object { $_.id -ne "None" }).Count
     $zhReal = @($catalog.scriptPacks.zh | Where-Object { $_.id -ne "None" }).Count
     $totalFam = $catalog.latinFonts.Count + $koReal + $jaReal + $zhReal
-    $catOk = ($totalFam -ge 100) -and ($catalog.latinFonts.Count -ge 30) -and ($koReal -ge 28) -and ($jaReal -ge 22) -and ($zhReal -ge 20) -and ($catalog.presets.Count -ge 7) -and ($missCat.Count -eq 0)
+    $catOk = ($totalFam -ge 79) -and ($catalog.latinFonts.Count -ge 30) -and ($koReal -ge 22) -and ($jaReal -ge 14) -and ($zhReal -ge 13) -and ($catalog.presets.Count -ge 7) -and ($missCat.Count -eq 0)
     $catDetail = "Latin=$($catalog.latinFonts.Count), KO=$koReal, JA=$jaReal, ZH=$zhReal => TOTAL=$totalFam fonts, MissingBundled=$($missCat.Count)"
 }
-Assert-Test 16 "catalog.json v4.0 (100 ho font da ngon ngu)" $catOk $catDetail
+Assert-Test 16 "catalog.json v4.2 (79 ho font da ngon ngu)" $catOk $catDetail
 
 # TC17: Kiem tra kien truc mo-dun trong Build_Merged_Fonts.py (Latin-Only, multi-script, Glyph Budget 65535)
 $modOk = ($pyText -match 'def merge_multi') -and ($pyText -match 'def build_spec') -and ($pyText -match 'MAX_TRUETYPE_GLYPHS\s*=\s*65535') -and ($pyText -match '--latin') -and ($pyText -match '--script')
@@ -324,7 +324,7 @@ if ($catalog) {
 }
 Assert-Test 20 "Du giay phep OFL cho toan bo 19 ho font goc" ($licMissing.Count -eq 0) ($(if($licMissing.Count -eq 0){"All bundled OFL license files present in licenses/"}else{"Missing: " + ($licMissing -join ', ')}))
 
-# TC21: Kiem tra toan bo 80 goi On-Demand (18 Latin + 20 KO + 22 JA + 20 ZH) va Han Priority
+# TC21: Kiem tra toan bo 59 goi On-Demand (18 Latin + 14 KO + 14 JA + 13 ZH) va Han Priority
 $latOD = @($catalog.latinFonts | Where-Object { $_.onDemand -eq $true })
 $koOD  = @($catalog.scriptPacks.ko | Where-Object { $_.onDemand -eq $true })
 $jaList = @($catalog.scriptPacks.ja | Where-Object { $_.id -ne "None" })
@@ -336,8 +336,8 @@ foreach ($e in ($latOD + $koOD + $jaList + $zhList)) {
     if (-not $e.download -or -not $e.download.files -or -not $e.download.licenseUrl) { $badMeta += $e.id }
 }
 $v4Engine = ($pyText -match '--han-priority') -and ($pyText -match 'def ensure_latin_downloaded') -and ($pyText -match 'def ensure_font_downloaded')
-$tc21Ok = ($latOD.Count -ge 18) -and ($koOD.Count -ge 20) -and ($jaList.Count -ge 22) -and ($zhSC -ge 10) -and ($zhTC -ge 10) -and ($badMeta.Count -eq 0) -and $v4Engine
-Assert-Test 21 "On-Demand 80 goi (Lat18/KO20/JA22/ZH10+10)" $tc21Ok ("LatOD=$($latOD.Count), KOOD=$($koOD.Count), JA=$($jaList.Count), ZH=${zhSC}SC+${zhTC}TC, BadMeta=$($badMeta.Count)")
+$tc21Ok = ($latOD.Count -ge 18) -and ($koOD.Count -ge 14) -and ($jaList.Count -ge 14) -and ($zhSC -ge 6) -and ($zhTC -ge 7) -and ($badMeta.Count -eq 0) -and $v4Engine
+Assert-Test 21 "On-Demand 59 goi (Lat18/KO14/JA14/ZH13)" $tc21Ok ("LatOD=$($latOD.Count), KOOD=$($koOD.Count), JA=$($jaList.Count), ZH=${zhSC}SC+${zhTC}TC, BadMeta=$($badMeta.Count)")
 
 # TC22: Do GDI thuc te 1 cap Nhat (hoac Trung) bang MixedLine (dung goi da cache neu co)
 $tc22Ok = $true; $tc22Detail = "Skipped (no on-demand JA/ZH pack cached yet)"
@@ -368,10 +368,10 @@ Assert-Test 22 "Build & kiem chung goi tieng Nhat (On-Demand)" $tc22Ok $tc22Deta
 # TC23: Kiem chung Optical Synthetic Bold + tu lap day 11,172/11,172 Hangul cho font 1-weight / KS-X-1001
 $tc23Ok = ($pyText -match 'def _embolden_tt_glyph') -and ($pyText -match 'SYNTH_BOLD_MAX_STRENGTH_EM') -and ($pyText -match 'def _count_hangul_syllables')
 $tc23Detail = "EngineSyntheticBoldAndHangulFill=$tc23Ok"
-if ($tc23Ok -and $pyRunner -and (Test-Path "$root\fonts\ko\Orbit\Orbit-Regular.ttf")) {
+if ($tc23Ok -and $pyRunner -and (Test-Path "$root\fonts\ko\GowunDodum\GowunDodum-Regular.ttf")) {
     $sbId = "TC23_SynthBoldSmoke"
     $sbDir = Join-Path "$root\fonts\Merged" $sbId
-    $sbArgs = if ($pyRunner[0] -eq "uv") { @("run", "--with", "fonttools", "python", $pyPath, "--latin", "Inter", "--script", "ko:Orbit", "--out-name", $sbId) } else { @($pyPath, "--latin", "Inter", "--script", "ko:Orbit", "--out-name", $sbId) }
+    $sbArgs = if ($pyRunner[0] -eq "uv") { @("run", "--with", "fonttools", "python", $pyPath, "--latin", "Inter", "--script", "ko:GowunDodum", "--out-name", $sbId) } else { @($pyPath, "--latin", "Inter", "--script", "ko:GowunDodum", "--out-name", $sbId) }
     $null = & $pyRunner[0] @sbArgs 2>&1
     if ($LASTEXITCODE -eq 0 -and (Test-Path "$sbDir\SFS-$sbId-Bold.ttf")) {
         $face = "SFSb0023"
@@ -387,13 +387,39 @@ if ($tc23Ok -and $pyRunner -and (Test-Path "$root\fonts\ko\Orbit\Orbit-Regular.t
         $gt = New-Object System.Windows.Media.GlyphTypeface (New-Object System.Uri("$sbDir\SFS-$sbId-Bold.ttf"))
         $hasRareHih = $gt.CharacterToGlyphMap.ContainsKey(0xD7A3)
         $tc23Ok = $r400.Ok -and $r700.Ok -and $hasRareHih
-        $tc23Detail = "Inter+Orbit(1-wt->SynthBold+11172) | $($r400.Text) | $($r700.Text) | Rare(힣)=$hasRareHih"
+        $tc23Detail = "Inter+GowunDodum(1-wt->SynthBold+11172) | $($r400.Text) | $($r700.Text) | Rare(힣)=$hasRareHih"
     } else { $tc23Ok = $false; $tc23Detail = "TC23 build failed" }
     Remove-Item -LiteralPath $sbDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 Assert-Test 23 "Optical Synthetic Bold & du 11,172 Hangul" $tc23Ok $tc23Detail
 
+# TC24: soi TUNG glyph cua moi bo gop: du 11,172 Hangul, khong glyph hong, dau tieng Viet khong bi GDI cat dinh, du ky hieu
+if (-not ("GlyphAudit" -as [type])) { Add-Type -ReferencedAssemblies PresentationCore, WindowsBase, System.Xaml @"
+using System; using System.Collections.Generic; using System.Windows.Media;
+public static class GlyphAudit {
+    public static string Check(string file, bool needHangul) {
+        var g = new GlyphTypeface(new Uri(file)); var map = g.CharacterToGlyphMap; var bad = new List<string>();
+        double asc = g.Baseline + 0.006; int hangul = 0, broken = 0, clip = 0, miss = 0;
+        for (int c = 0xAC00; c <= 0xD7A3; c++) { ushort i; if (!map.TryGetValue(c, out i)) continue;
+            double low = g.DistancesFromHorizontalBaselineToBlackBoxBottom[i], ink = g.AdvanceHeights[i] - g.TopSideBearings[i] - g.BottomSideBearings[i];
+            if (ink < 0.2 || low > 0.45 || ink - low > 1.15) broken++; else hangul++; }
+        for (int c = 0xC0; c <= 0x1EF9; c++) { if (c == 0x180) c = 0x1EA0; ushort i; if (c == 0xD7 || c == 0xF7) continue;
+            if (!map.TryGetValue(c, out i)) { if (c >= 0x1EA0) miss++; continue; }
+            double low = g.DistancesFromHorizontalBaselineToBlackBoxBottom[i], ink = g.AdvanceHeights[i] - g.TopSideBearings[i] - g.BottomSideBearings[i];
+            if (ink - low > asc) clip++; }
+        foreach (char c in "\u20A9\u20AB\u2190\u2191\u2192\u2193\u25A0\u25B2\u25BC\u25CF\u2260\u0394\u03A9\u042F") if (!map.ContainsKey(c)) miss++;
+        if (needHangul && hangul != 11172) bad.Add("Hangul=" + hangul); if (broken > 0) bad.Add("broken=" + broken);
+        if (clip > 0) bad.Add("clipped=" + clip); if (miss > 0) bad.Add("missing=" + miss);
+        return string.Join(",", bad.ToArray());
+    }
+}
+"@ }
+$glyphBad = foreach ($c in $combos) { foreach ($st in "Regular","Semibold","Bold") {
+    $r = [GlyphAudit]::Check("$root\fonts\Merged\$c\SFS-$c-$st.ttf", ($c -ne "InterMalgun")); if ($r) { "$c-$st($r)" } } }
+Assert-Test 24 "Soi tung glyph 12 bo (Hangul/dau Viet/ky hieu)" (-not $glyphBad) $(if ($glyphBad) { $glyphBad -join '; ' } else { "11172 Hangul, 0 glyph hong, 0 dau bi cat" })
+
 Write-Host "================================================================================" -ForegroundColor Cyan
 Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host ("   KET QUA TEST:  [PASS] = {0}   |   [FAIL] = {1}" -f $script:pass, $script:fail) -ForegroundColor $(if($script:fail -eq 0){"Green"}else{"Red"})
 Write-Host "================================================================================" -ForegroundColor Cyan
+exit [int]($script:fail -gt 0)   # GUI doc ma thoat nay de bao dung PASS/FAIL

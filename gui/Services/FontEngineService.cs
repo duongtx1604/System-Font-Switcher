@@ -21,6 +21,8 @@ namespace SystemFontSwitcher.Services
         public string TestScriptPath => Path.Combine(RootDir, "Test_Font_Switcher.ps1");
         public string StateFilePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SystemFontSwitcher", "state.json");
 
+        private string _engineVersion = "";
+
         public FontEngineService(string rootDir)
         {
             RootDir = rootDir;
@@ -45,6 +47,7 @@ namespace SystemFontSwitcher.Services
             var serializer = new DataContractJsonSerializer(typeof(FontCatalog), settings);
             using var fs = File.OpenRead(CatalogPath);
             var catalog = serializer.ReadObject(fs) as FontCatalog ?? new FontCatalog();
+            _engineVersion = catalog.engineVersion ?? "";
             foreach (var p in catalog.presets)
             {
                 p.IsBuilt = IsComboBuilt(p.id);
@@ -55,6 +58,12 @@ namespace SystemFontSwitcher.Services
         public bool IsComboBuilt(string comboId)
         {
             string dir = Path.Combine(RootDir, "fonts", "Merged", comboId);
+            // A custom mix built by an older engine still has that engine's defects: offer to rebuild it.
+            if (comboId.StartsWith("Custom_", StringComparison.Ordinal))
+            {
+                string stamp = Path.Combine(dir, "engine.txt");
+                if (!File.Exists(stamp) || File.ReadAllText(stamp).Trim() != _engineVersion) return false;
+            }
             return File.Exists(Path.Combine(dir, $"SFS-{comboId}-Regular.ttf"))
                 && File.Exists(Path.Combine(dir, $"SFS-{comboId}-Bold.ttf"))
                 && File.Exists(Path.Combine(dir, $"SFS-{comboId}-Variable.ttc"));
@@ -223,8 +232,8 @@ namespace SystemFontSwitcher.Services
 
         public async Task<EngineResult> RunTestsAsync()
         {
-            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{TestScriptPath}\"";
-            return await RunProcessCaptureAsync("powershell.exe", args, RootDir);
+            string encoded = EncodePsCommand($"[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'; & {PsLiteral(TestScriptPath)}; exit $LASTEXITCODE");
+            return await RunProcessCaptureAsync("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -EncodedCommand {encoded}", RootDir);
         }
 
         private async Task<EngineResult> RunPowerShellElevatedAsync(string psCommand)
@@ -291,8 +300,10 @@ namespace SystemFontSwitcher.Services
                         WorkingDirectory = workDir
                     };
                     using var proc = Process.Start(psi);
+                    // Drain both pipes at once: reading them one after the other hangs when a download fills stderr.
+                    var errTask = proc.StandardError.ReadToEndAsync();
                     string stdout = proc.StandardOutput.ReadToEnd();
-                    string stderr = proc.StandardError.ReadToEnd();
+                    string stderr = errTask.Result;
                     proc.WaitForExit();
                     return new EngineResult
                     {
