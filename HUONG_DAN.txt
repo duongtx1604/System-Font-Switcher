@@ -1,4 +1,4 @@
-﻿SYSTEM FONT SWITCHER v4.2 - BẢN PORTABLE (12 QUICK PRESETS · 79 OPEN-SOURCE FONTS)
+﻿SYSTEM FONT SWITCHER v4.3 - BẢN PORTABLE (12 QUICK PRESETS · 79 OPEN-SOURCE FONTS)
 Đổi font hệ thống Windows 10/11 sắc nét với 79 bộ font mã nguồn mở (30 Latin/VN · 22 Hàn · 14 Nhật · 13 Trung),
 tự động cân bằng kích thước, nét đậm/nhạt (kể cả Optical Synthetic Bold cho font 1 weight) và thẳng hàng giữa mọi ngôn ngữ.
 
@@ -10,7 +10,7 @@ CÁCH DÙNG (KHUYÊN DÙNG - GIAO DIỆN ĐỒ HỌA GUI)
    HOẶC sang mục Custom Mix để phối bất kỳ font Anh/Việt nào với Hàn / Nhật / Trung (79 họ font, tự tải On-Demand & cân bằng quang học).
 4. Bấm "Apply Font" (hoặc "Build & Apply Mix"), đồng ý hộp thoại UAC, lưu công việc rồi Restart máy.
 5. Nếu hộp thoại phần mềm cũ còn chữ CJK nhỏ: vào mục Display & ClearType -> bấm "Fix Legacy Win32 Dialogs [L]" rồi Restart.
-6. Vào mục Verify & Tests -> bấm "Run Automated Test Suite" để kiểm tra 24 test case tự động (tất cả PASS là đạt).
+6. Vào mục Verify & Tests -> bấm "Run Automated Test Suite" để kiểm tra 25 test case tự động (tất cả PASS là đạt).
 Font đã được chép thẳng vào C:\Windows\Fonts nên áp dụng xong có thể rút USB hoặc di chuyển thư mục.
 
 CÁCH DÙNG NHANH QUA DÒNG LỆNH (CLI / BATCH — TIẾNG ANH MẶC ĐỊNH)
@@ -22,7 +22,7 @@ CÁCH DÙNG NHANH QUA DÒNG LỆNH (CLI / BATCH — TIẾNG ANH MẶC ĐỊNH)
   [9]  Quicksand + NanumSquare Round   [10] Nunito + SUITE (Soft Cozy)
   [11] Inter + BIZ UDPGothic (JP UD)   [12] Nunito + LXGW Marker Gothic (ZH Cute)
   [R]  Restore Windows Default         [L]  Fix Legacy Win32 Dialogs
-  [P]  HTML Preview                    [T]  Run 24 Automated Tests
+  [P]  HTML Preview                    [T]  Run 25 Automated Tests
 
 KHÔI PHỤC NGUYÊN TRẠNG
 Bấm nút "Restore Default" trong SystemFontSwitcher.exe (hoặc phím [R] trong Switch_System_Font.bat) rồi Restart:
@@ -35,6 +35,7 @@ CÔNG CỤ CÒN TỐI ƯU GÌ?
 - Không dùng DLL injection, không chạy tiến trình nền, 0 MB RAM. Nút Restore Default trả lại toàn bộ.
 
 GIỚI HẠN CẦN LƯU Ý
+- Mẫu chữ demo dùng để chọn font trước khi tải; muốn tự gõ thử thì bấm Build & Preview.
 - Bản phối Custom Mix tạo bằng bản cũ cần bấm Build lại một lần để nhận các sửa lỗi của v4.2.
 - Bộ số 3 (Inter Only / Windows Korean) dùng Malgun Gothic mặc định nên phần mềm cũ có thể hiện chữ Hàn hơi nhỏ.
 - Phần mềm cũ gọi đích danh Tahoma, MS Sans Serif, Consolas vẫn dùng font gốc của app đó.

@@ -306,7 +306,7 @@ if ($ApplyComboId -or $Restore -or $LegacyDialog -or $ApplyDisplayOnly) {
 $cur  = Get-RegValue "$mRoot\Fonts" "Segoe UI (TrueType)"
 $line = "=" * 84
 Write-Host $line -ForegroundColor Cyan
-Write-Host "   SYSTEM FONT SWITCHER v4.2 — OPTICALLY BALANCED WINDOWS 10/11 TYPOGRAPHY" -ForegroundColor Cyan
+Write-Host "   SYSTEM FONT SWITCHER v4.3 — OPTICALLY BALANCED WINDOWS 10/11 TYPOGRAPHY" -ForegroundColor Cyan
 Write-Host $line -ForegroundColor Cyan
 Write-Host "   Active: Segoe UI -> '$($cur.Data)'" -ForegroundColor Yellow
 Write-Host ("-" * 84) -ForegroundColor DarkGray

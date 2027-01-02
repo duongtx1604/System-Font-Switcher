@@ -1,4 +1,4 @@
-# System Font Switcher (v4.2 — 12 Quick Presets & 79 Họ Font Đa Ngôn Ngữ)
+# System Font Switcher (v4.3 — 12 Quick Presets & 79 Họ Font Đa Ngôn Ngữ)
 
 Đổi font hệ thống Windows 10/11 để giao diện **sắc nét, dễ thương, đẹp và dễ nhìn hơn**, đồng thời chữ **Anh, Việt, Hàn, Nhật và Trung (Giản thể & Phồn thể) luôn khớp kích thước, thẳng hàng và đều nét** — tích hợp sẵn **12 Quick Presets nổi bật nhất** (áp dụng 1 click qua GUI hoặc CLI tiếng Anh mặc định) và **79 họ font mã nguồn mở (30 Latin/Việt · 22 Hàn · 14 Nhật · 13 Trung)** với **Optical Synthetic Bold** và **tự lấp đủ 11.172/11.172 âm tiết Hangul thật**.
 
@@ -11,6 +11,8 @@
 ![12 Quick Presets v4.2 vẽ bằng Windows GDI ở 13px và 20px, nét thường và đậm](docs/presets-v42.png)
 
 ## Danh mục 79 họ font
+
+**Xem trước không cần tải:** mỗi font có sẵn mẫu chữ ngay trong danh sách chọn và khung xem trước.
 
 Chỉ giữ font hợp làm giao diện: đọc rõ ở 13px, đủ chữ cho ngôn ngữ của nó và giấy phép cho phép sửa đổi. Bản v4.2 đã loại font viết tay, cọ, trang trí (`Sriracha`, `Dongle`, `Hachi Maru Pop`, `ZCOOL KuaiLe`…), `Murecho` (thiếu 797 chữ Kanji thông dụng) và `Tmoney RoundWind` (giấy phép cấm phát hành bản đã sửa).
 
@@ -25,7 +27,7 @@ Chỉ giữ font hợp làm giao diện: đọc rõ ở 13px, đủ chữ cho ng
 2. Mở **`SystemFontSwitcher.exe`** (giao diện GUI Dark/Light — hoặc `Switch_System_Font.bat` với menu dòng lệnh tiếng Anh mặc định).
 3. Chọn **Quick Presets** (**12 bộ nổi bật gộp sẵn** áp dụng 1 click: từ sắc nét kiểu Figma, IBM Plex Pro Tech, Cute bo tròn `Quicksand + NanumSquare Round` / `Nunito + SUITE` đến tiếng Nhật `BIZ UDPGothic` và tiếng Trung `LXGW Marker Gothic`) hoặc sang tab **Custom Mix** để tự phối **79 họ font Anh/Việt + Hàn + Nhật + Trung**.
 4. Bấm **Apply Font** rồi Restart. Muốn quay lại mặc định: bấm **Restore Default** (hoặc phím `R` trong CLI) rồi Restart.
-5. Vào **Verify & Tests** (hoặc phím `T` trong CLI) để chạy toàn bộ **24 bài test kiểm chứng & đo GDI thực tế**.
+5. Vào **Verify & Tests** (hoặc phím `T` trong CLI) để chạy toàn bộ **25 bài test kiểm chứng & đo GDI thực tế**.
 
 ## Tự build bằng dòng lệnh
 

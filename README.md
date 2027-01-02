@@ -17,11 +17,11 @@
 
 ---
 
-## Desktop GUI v4.2 — 12 Quick Presets & 79 Open-Source Font Families
+## Desktop GUI v4.3 — 12 Quick Presets & 79 Open-Source Font Families
 
-Launch **`SystemFontSwitcher.exe`** (a lightweight **~70 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) or the **English-default CLI (`Switch_System_Font.bat`)** to apply **12 pre-built Quick Presets** in one click (covering Sharp UI, Pro Tech, Cute Rounded, Soft Cozy, Japanese UD, and Chinese Cute), or freely mix **79 open-source font families** (**30 Latin/VN · 22 Korean · 14 Japanese · 13 Chinese SC/TC**) — all optically matched in height, stroke density, and baseline! On-demand packs download automatically from official upstream Google Fonts / GitHub sources so the repository stays lean and fast.
+Launch **`SystemFontSwitcher.exe`** (a lightweight **~70 KB** native .NET 4.8 WPF app — zero runtime install on Windows 10/11, Dark & Light themes) or the **English-default CLI (`Switch_System_Font.bat`)** to apply **12 pre-built Quick Presets** in one click (covering Sharp UI, Pro Tech, Cute Rounded, Soft Cozy, Japanese UD, and Chinese Cute), or freely mix **79 open-source font families** (**30 Latin/VN · 22 Korean · 14 Japanese · 13 Chinese SC/TC**) — all optically matched in height, stroke density, and baseline! **See any font before downloading it:** every family has a built-in demo, in the font lists and in the preview panel. On-demand packs download automatically from official upstream Google Fonts / GitHub sources so the repository stays lean and fast.
 
-![System Font Switcher v4.2 multi-script Custom Mix GUI](docs/gui-custom-mix.png)
+![Custom Mix showing a demo of four fonts that are not downloaded yet](docs/gui-demo.png)
 
 <details>
 <summary><strong>View Quick Presets GUI screenshot</strong></summary>
@@ -55,7 +55,7 @@ Windows 10 and Windows 11 ship with legacy UI font defaults (`Segoe UI` + `Malgu
 - **79 Interface-Grade Typefaces:** Mix freely across **30 Latin/VN** + **22 Korean** + **14 Japanese** + **13 Chinese (6 SC + 7 TC/HK)**: neo-grotesque, geometric, humanist, technical, universal design, rounded, semi-Kai and a few screen serifs.
 - **Single-Script & Multi-Script Merging:** Build pure Latin, `Latin + KO`, `Latin + JA`, `Latin + ZH`, or **multi-script combos** like `IBM Plex Sans + KR + JP` (19,591 / 65,535 glyphs) with configurable **Hanzi/Kanji Priority (`JP > ZH` or `ZH > JP`)** and automatic TrueType `65,535` glyph-budget protection.
 - **Zero DLL Injection & 0 MB Background RAM:** Unlike hook-based renderers (`MacType`, `Windhawk`, `FontMod`), this tool runs no resident service and injects no DLLs. Safe for corporate/work laptops running enterprise EDR/DLP/DRM suites (ESET, Fasoo, MarkAny) and industrial Win32/WPF software.
-- **Measured on Live Windows, Not Just Claimed:** Includes an automated **24-case verification & live GDI pixel-measurement suite** (`Test_Font_Switcher.ps1`) verifying Vietnamese/Korean/Japanese glyph coverage, OFL licenses, protected Windows 11 icons, live OS rendering, Optical Synthetic Bold, and on-the-fly Custom Mix GDI balance.
+- **Measured on Live Windows, Not Just Claimed:** Includes an automated **25-case verification & live GDI pixel-measurement suite** (`Test_Font_Switcher.ps1`) verifying Vietnamese/Korean/Japanese glyph coverage, OFL licenses, protected Windows 11 icons, live OS rendering, Optical Synthetic Bold, and on-the-fly Custom Mix GDI balance.
 
 | Metric (Measured on Windows 11, 1080p @ 100%) | Naive Registry Swap | System Font Switcher v4.2 |
 | :--- | :---: | :---: |
@@ -111,7 +111,7 @@ All **12 standout curated presets** are pre-merged in the [portable release zip]
 2. Double-click **`SystemFontSwitcher.exe`** (or **`Switch_System_Font.bat`** for the English-default console menu).
 3. Pick any of the **12 Quick Presets**, or open **Custom Mix** to combine any **Latin/VN + Korean + Japanese + Chinese** packs (click **Download, Build & Preview** to fetch on-demand packs and inspect the exact optically merged font live).
 4. Click **Apply Font** and **Restart** Windows.
-5. *(Optional)* Open **Verify & Tests** (or press **`T`** in CLI) to run all **24 automated checks & live GDI pixel measurements**.
+5. *(Optional)* Open **Verify & Tests** (or press **`T`** in CLI) to run all **25 automated checks & live GDI pixel measurements**.
 
 **Want to revert to stock Windows?** Click **Restore Default** in the GUI (or press **`R`** in CLI) and restart.
 
@@ -148,7 +148,7 @@ python Build_Merged_Fonts.py --latin IBMPlexSans --script ko:IBMPlexSansKR --scr
 # Tri-script with explicit Hanzi/Kanji priority:
 python Build_Merged_Fonts.py --latin Inter --script ko:SUIT --script ja:NotoSansJP --script zh:NotoSansSC --han-priority zh
 
-# Run all 24 automated checks & live GDI verification:
+# Run all 25 automated checks & live GDI verification:
 powershell -ExecutionPolicy Bypass -File Test_Font_Switcher.ps1
 ```
 

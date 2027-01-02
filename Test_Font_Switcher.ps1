@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Bo 24 Test Case tu dong kiem tra toan dien System_Font_Switcher v4.2 (79 font ma nguon mo, chong mat tinh nang khi update, dam bao 0% loi app & can bang GDI cho moi Custom Mix).
+    Bo 25 Test Case tu dong kiem tra toan dien System_Font_Switcher v4.3 (79 font ma nguon mo, chong mat tinh nang khi update, dam bao 0% loi app & can bang GDI cho moi Custom Mix).
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -26,7 +26,7 @@ function Assert-Test($id, $name, $cond, $detail) {
 }
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "   BO TEST TU DONG 24 CASE - SYSTEM FONT SWITCHER v4.2 (79 FONTS · 12 PRESETS)" -ForegroundColor Cyan
+Write-Host "   BO TEST TU DONG 25 CASE - SYSTEM FONT SWITCHER v4.3 (79 FONTS · 12 PRESETS)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # TC01: PowerShell AST syntax check & required menu options exist
@@ -245,7 +245,7 @@ if ($pyText) {
 Assert-Test 14 "Build_Merged_Fonts.py hop le & loi can bang" $pyOk ("SyntaxAndUniversalOpticalEngine=$pyOk")
 
 # TC15: Kiem tra tai lieu, anh minh hoa & khong con dau an AI / thong tin ca nhan trong README/GUI/docs
-$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-custom-mix.png","docs\presets-v42.png")
+$docFiles = @("README.md","README.vi.md","LICENSE","THIRD_PARTY_NOTICES.md","docs\before-after.png","docs\preview.png","docs\gui-presets.png","docs\gui-demo.png","docs\presets-v42.png")
 $docMissing = $docFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 $aiLeak = @()
 foreach ($df in @("README.md","README.vi.md","HUONG_DAN.txt","THIRD_PARTY_NOTICES.md","Font_Preview.html","gui\MainWindow.xaml")) {
@@ -417,6 +417,18 @@ public static class GlyphAudit {
 $glyphBad = foreach ($c in $combos) { foreach ($st in "Regular","Semibold","Bold") {
     $r = [GlyphAudit]::Check("$root\fonts\Merged\$c\SFS-$c-$st.ttf", ($c -ne "InterMalgun")); if ($r) { "$c-$st($r)" } } }
 Assert-Test 24 "Soi tung glyph 12 bo (Hangul/dau Viet/ky hieu)" (-not $glyphBad) $(if ($glyphBad) { $glyphBad -join '; ' } else { "11172 Hangul, 0 glyph hong, 0 dau bi cat" })
+
+# TC25: previews.dat co net ve demo cho moi font trong catalog (GUI xem truoc khong can tai)
+$demoBad = @(); $demoSize = 0
+try {
+    $demoPath = Join-Path $root "previews.dat"; $demoSize = [Math]::Round((Get-Item -LiteralPath $demoPath).Length / 1MB, 2)
+    $rd = New-Object IO.StreamReader((New-Object IO.Compression.GZipStream([IO.File]::OpenRead($demoPath), [IO.Compression.CompressionMode]::Decompress)), [Text.Encoding]::UTF8)
+    $demo = $rd.ReadToEnd(); $rd.Dispose()
+    $ids = @($catalog.latinFonts | ForEach-Object { "latin`t$($_.id)" })
+    foreach ($sc in "ko","ja","zh") { $ids += @($catalog.scriptPacks.$sc | Where-Object { $_.id -ne "None" } | ForEach-Object { "$sc`t$($_.id)" }) }
+    $demoBad = @($ids | Where-Object { $demo.IndexOf("@$_`t", [StringComparison]::Ordinal) -lt 0 } | ForEach-Object { $_ -replace "`t", ":" })
+} catch { $demoBad = @($_.Exception.Message) }
+Assert-Test 25 "Demo net ve xem truoc khong can tai font" ($demoBad.Count -eq 0) $(if ($demoBad) { "Thieu: " + ($demoBad -join ', ') } else { "$($ids.Count) font, $demoSize MB" })
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue

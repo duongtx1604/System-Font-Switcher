@@ -36,6 +36,7 @@ namespace SystemFontSwitcher
             try
             {
                 _catalog = _engine.LoadCatalog();
+                LoadDemoOutlines();
                 LstPresets.ItemsSource = _catalog.presets;
                 if (_catalog.presets.Count > 0) LstPresets.SelectedIndex = 0;
 
@@ -76,6 +77,28 @@ namespace SystemFontSwitcher
             {
                 MessageBox.Show($"Failed to load catalog.json:\n{ex.Message}", "System Font Switcher", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void LoadDemoOutlines()
+        {
+            try
+            {
+                DemoOutlines.Load(Path.Combine(_engine.RootDir, "previews.dat"));
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is FormatException || ex is IndexOutOfRangeException || ex is UnauthorizedAccessException)
+            {
+                // Demos are optional: without them the previews fall back to the installed or cached source fonts.
+                Debug.WriteLine($"previews.dat could not be read: {ex.Message}");
+            }
+        }
+
+        /// <summary>Shows the stored demo while a mix is not built yet; returns false when there is none for it.</summary>
+        private static bool ShowDemo(bool built, Controls.FontDemo demo, UIElement demoBox, UIElement textBox, string latinId, IEnumerable<KeyValuePair<string, string>> scripts)
+        {
+            bool show = !built && demo.Show(latinId, scripts);
+            demoBox.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            textBox.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+            return show;
         }
 
         private void RefreshSystemStatus()
@@ -223,6 +246,7 @@ namespace SystemFontSwitcher
 
             TxtPresetPreviewTitle.Text = $"Live DirectWrite Preview — {p.name}";
             TxtLivePreview.FontFamily = LoadPreviewFontFamily(p.id, latin, list);
+            ShowDemo(_engine.IsComboBuilt(p.id), DemoPreset, BoxDemoPreset, TxtLivePreview, p.latin, p.scripts ?? new Dictionary<string, string>());
         }
 
         private (LatinFontEntry latin, ScriptPackEntry ko, ScriptPackEntry ja, ScriptPackEntry zh, string hanPriority, string comboId) GetCurrentCustomSelection()
@@ -275,13 +299,17 @@ namespace SystemFontSwitcher
             needDownload.AddRange(activeEntries.Where(x => !_engine.IsScriptPackCached(x)).Select(x => x.name));
 
             string mixLabel = FormatMixLabel(latin, ko, ja, zh);
-            string previewKind = built ? "Exact Optical Merged Font" : "Source Preview (click Build & Preview for exact match)";
-            TxtCustomPreviewHeader.Text = $"{mixLabel}  ·  {previewKind}";
-
             var previewOrder = hanPriority == "zh"
                 ? new[] { ko, zh, ja }
                 : new[] { ko, ja, zh };
             TxtCustomPreview.FontFamily = LoadPreviewFontFamily(comboId, latin, previewOrder);
+
+            // Han priority decides who draws shared characters, exactly as in the merge engine.
+            var demoScripts = BuildScriptsDict(ko, ja, zh).OrderBy(x => x.Key == "ko" ? 2 : x.Key == hanPriority ? 0 : 1);
+            bool demo = ShowDemo(built, DemoCustom, BoxDemoCustom, TxtCustomPreview, latin.id, demoScripts);
+            string previewKind = built ? "Exact Optical Merged Font" : demo ? "Demo (no download needed)" : "Source Preview (click Build & Preview for exact match)";
+            TxtCustomPreviewHeader.Text = $"{mixLabel}  ·  {previewKind}";
+
 
             if (built)
                 TxtCustomStatus.Text = $"Ready (pre-built: {comboId}) — balanced height, stem & baseline";
@@ -301,26 +329,28 @@ namespace SystemFontSwitcher
         private void PreviewSize_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && double.TryParse(btn.Tag?.ToString(), out double sz))
-                TxtLivePreview.FontSize = sz;
+                TxtLivePreview.FontSize = DemoPreset.FontSize = sz;
         }
 
         private void PreviewBold_Click(object sender, RoutedEventArgs e)
         {
             bool isBold = TxtLivePreview.FontWeight == FontWeights.Bold;
             TxtLivePreview.FontWeight = isBold ? FontWeights.Normal : FontWeights.Bold;
+            DemoPreset.Bold = !isBold;
             if (BtnPresetBold != null) BtnPresetBold.Content = isBold ? "Bold" : "Regular";
         }
 
         private void CustomPreviewSize_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && double.TryParse(btn.Tag?.ToString(), out double sz))
-                TxtCustomPreview.FontSize = sz;
+                TxtCustomPreview.FontSize = DemoCustom.FontSize = sz;
         }
 
         private void CustomPreviewBold_Click(object sender, RoutedEventArgs e)
         {
             bool isBold = TxtCustomPreview.FontWeight == FontWeights.Bold;
             TxtCustomPreview.FontWeight = isBold ? FontWeights.Normal : FontWeights.Bold;
+            DemoCustom.Bold = !isBold;
             if (BtnCustomBold != null) BtnCustomBold.Content = isBold ? "Bold" : "Regular";
         }
 
@@ -410,6 +440,10 @@ namespace SystemFontSwitcher
                     return;
                 }
             }
+
+            foreach (var preset in _catalog.presets) preset.IsBuilt = _engine.IsComboBuilt(preset.id);
+            LstPresets.Items.Refresh();
+            LstPresets_SelectionChanged(null, null);   // a preset that was just built now shows its real font
 
             SetBusy(true, $"Applying {label} (UAC prompt may appear)...");
             var res = await _engine.ApplyComboAsync(comboId, label, GetTuning());
