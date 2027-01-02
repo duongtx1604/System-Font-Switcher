@@ -4,7 +4,7 @@
 
 **[⬇ Tải bản mới nhất (zip)](https://github.com/duongtx1604/System-Font-Switcher/releases/latest)** · [English](README.md)
 
-![Giao diện GUI Custom Mix v4.2 đa ngôn ngữ Anh/Việt/Hàn/Nhật/Trung](docs/gui-custom-mix.png)
+![Custom Mix hiện demo của 4 font chưa tải về](docs/gui-demo.png)
 
 ## 12 Quick Presets, vẽ bằng chính Windows GDI
 
